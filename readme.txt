@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.22.0
+Stable tag: 1.22.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 
 == Changelog ==
 
+= 1.22.1 =
+* Fixed: on hosts with open_basedir, every file ability call logged four "open_basedir restriction in effect" warnings to Site issues while resolving a path. The path checks are unchanged; the probes are silent.
+
 = 1.22.0 =
 * New: llms.txt kit (status, preview, switch on or off; never overwrites a physical file or another plugin's).
 * New: batch-read and batch-run run up to 20 abilities in one call, each with its own permission and safety checks.
@@ -312,6 +315,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.22.1 =
+Stops file abilities from logging open_basedir warnings to Site issues.
 
 = 1.22.0 =
 llms.txt, batch runs, held email and PHP warning tracking, plus MCP error reporting, Elementor editor memory and WooCommerce timezone fixes.

@@ -1,3 +1,6 @@
+v1.22.1 (2026-11-28)
+* Fixed: on hosts with open_basedir, every file ability call (list, read, write) logged four "open_basedir restriction in effect" warnings to Site issues, because resolving a path probes folders above the site root to find the nearest existing one. Those probes now stay silent; which paths are allowed is unchanged.
+
 v1.22.0 (2026-11-28)
 * New: llms.txt kit. gobuildwp/llms-txt-status says what already answers /llms.txt (a physical file, another plugin, this kit or nothing); llms-txt-preview builds one in the llmstxt.org format without saving; set-llms-txt switches it on or off. It is served from a setting, never written as a file, and it refuses to start while a physical llms.txt or another plugin's already answers.
 * New: batch-run kit. gobuildwp/batch-read and gobuildwp/batch-run run up to 20 abilities in one call, in order. Every step runs exactly as a direct call would, with its own permission check, safety profile and change-log entry, so a batch never gets past a refusal a single call would get.
