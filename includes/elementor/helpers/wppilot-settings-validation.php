@@ -290,6 +290,19 @@ function el_validate_tree_node(array $element, array &$errors): array
 function el_validate_element_settings(array $element, array &$errors): array
 {
     $widget_type = el_element_widget_type($element);
+    // Switched off in Elementor's Element Manager: Elementor does not register
+    // it, so it would not render. Refused with the reason, settings or not.
+    if ($widget_type !== '' && el_widget_is_disabled($widget_type)) {
+        $errors[] = [
+            'element_id' => (string) ($element['id'] ?? ''),
+            'widget_type' => $widget_type,
+            'dropped_keys' => [],
+            'invalid_values' => [],
+            'disabled_widget_type' => true,
+            'error' => el_disabled_widget_message($widget_type),
+        ];
+        return $element;
+    }
     if ($widget_type === '' || !is_array($element['settings'] ?? null)) {
         return $element;
     }

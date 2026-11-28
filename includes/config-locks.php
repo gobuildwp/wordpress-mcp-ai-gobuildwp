@@ -476,6 +476,9 @@ function wppilot_config_render_panel(): void
             // phpcs:enable
             ?></p></div>
         <?php } ?>
+        <?php if (function_exists('wppilot_managers_locked') && wppilot_managers_locked()) { ?>
+            <div class="notice notice-info inline"><p><?php esc_html_e('WPPILOT_MANAGERS is set in wp-config.php, so it decides who can manage GoBuildWP here. See Management access below.', domain: 'wppilot'); ?></p></div>
+        <?php } ?>
         <?php foreach (wppilot_file_constants_in_force() as $constant) { ?>
             <div class="notice notice-warning inline"><p><?php echo esc_html(sprintf(
                 /* translators: %s: DISALLOW_FILE_EDIT or DISALLOW_FILE_MODS */

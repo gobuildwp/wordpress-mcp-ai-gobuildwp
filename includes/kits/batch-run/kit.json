@@ -1,0 +1,33 @@
+{
+    "slug": "batch-run",
+    "version": "1.0.0",
+    "namespace": "GoBuildWP\\Kits\\BatchRun",
+    "tier": "free",
+    "runtime": "^1.5",
+    "requires": {
+        "php": "8.0",
+        "wp": "6.9"
+    },
+    "categories": {
+        "wordpress": {
+            "label": "WordPress",
+            "description": "Typed WordPress operations: content, taxonomies, media, comments, revisions, menus, users, and allowlisted site settings."
+        }
+    },
+    "abilities": [
+        {
+            "name": "gobuildwp/batch-read",
+            "readonly": true,
+            "destructive": false,
+            "ledger": "self"
+        },
+        {
+            "name": "gobuildwp/batch-run",
+            "readonly": false,
+            "destructive": true,
+            "ledger": "self"
+        }
+    ],
+    "skills": ["batch-run"],
+    "tests": ["tests/Unit/Kits/BatchRun"]
+}

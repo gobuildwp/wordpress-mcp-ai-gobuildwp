@@ -4,7 +4,7 @@ A log of what went wrong on the site. Read-only.
 
 | Ability | Kind | What it does |
 |---|---|---|
-| `wppilot/site-issues` | read | PHP fatal errors the site's requests hit, paused extensions (recovery mode), updates the safe-updates kit rolled back, failed backups. `days` (30, max 90), `limit` (20). |
+| `wppilot/site-issues` | read | PHP fatal errors the site's requests hit, repeated PHP warnings/notices/deprecations, paused extensions (recovery mode), updates the safe-updates kit rolled back, failed backups. `days` (30, max 90), `limit` (20). |
 
 ## The PHP error log
 
@@ -25,6 +25,19 @@ headers, bodies, stack traces.
 
 A fatal raised while a plugin that loads before this one is being included ends the request
 before the recorder exists, and is not recorded.
+
+## Warnings, notices and deprecations
+
+An error handler, chained in front of any handler already set (that handler still gets every
+error and its answer is returned), counts warnings in memory, grouped by type, file and line, at
+most 20 distinct per request. At shutdown they are merged into a second non-autoloaded option
+(`wppilot_kit_site_issues_php_warnings`, at most 50 groups) with one read and at most one write;
+the write is skipped while every group was written in the last 60 seconds, so a warning on every
+request costs one write a minute. Stored the same way as fatals, and kept apart from them so a
+noisy deprecation never evicts a fatal. Only types inside `error_reporting()` and not silenced
+with `@` are counted (with `WP_DEBUG` off WordPress reports warnings, not notices or
+deprecations). Turn it off with `add_filter('wppilot_kit_site_issues_record_warnings', '__return_false')`
+before the kits boot. The Cloud summary and `wppilot_kit_site_issues_errors` stay fatals only.
 
 ## Reading it from other kits
 

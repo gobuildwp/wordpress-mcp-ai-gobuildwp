@@ -93,7 +93,7 @@ function redirect_to_authorization_page(): void
         }
     }
 
-    $url = add_query_arg($parameters, admin_url('admin.php?page=wppilot-oauth-authorize'));
+    $url = add_query_arg($parameters, \wppilot_public_url(admin_url('admin.php?page=wppilot-oauth-authorize')));
     nocache_headers();
     if (!wp_safe_redirect($url)) {
         wp_die(esc_html__('Could not open the GoBuildWP authorization page.', domain: 'wppilot'), title: '', args: [

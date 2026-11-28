@@ -149,7 +149,7 @@ function with_issuer(string $location): string
     // Not pre-encoded: add_query_arg() runs values through build_query(), and
     // encoding here as well would deliver a double-escaped issuer that no
     // conforming client would match against its recorded value.
-    return add_query_arg('iss', home_url(), $location);
+    return add_query_arg('iss', \wppilot_public_url(home_url()), $location);
 }
 
 function render_post(string $token, array $pending, string $redirect_uri, string $state): void

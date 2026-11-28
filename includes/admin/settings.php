@@ -347,6 +347,9 @@ function wppilot_render_settings_screen(): void
         </form>
         <?php if (function_exists('wppilot_config_render_panel')) {
             wppilot_config_render_panel();
+        }
+        if (function_exists('wppilot_managers_render_panel')) {
+            wppilot_managers_render_panel();
         } ?>
     </div>
     <?php
@@ -428,6 +431,20 @@ function wppilot_render_settings_field(array $field): void
                         <?php esc_html_e('Remove the saved key', domain: 'wppilot'); ?>
                     </label>
                 <?php } ?>
+            <?php
+            } elseif ($type === 'text') {
+                ?>
+                <input
+                    type="text"
+                    id="<?php echo esc_attr($id); ?>"
+                    name="<?php echo esc_attr($name); ?>"
+                    value="<?php echo esc_attr((string) ($field['value'] ?? '')); ?>"
+                    placeholder="<?php echo esc_attr((string) ($field['placeholder'] ?? '')); ?>"
+                    autocomplete="off"
+                    spellcheck="false"
+                    class="regular-text"
+                    <?php disabled($lock_note !== '' || ($field['disabled'] ?? false) === true); ?>
+                >
             <?php
             } elseif ($type === 'select') {
                 $options = is_array($field['options'] ?? null) ? $field['options'] : [];

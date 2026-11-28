@@ -86,9 +86,15 @@
             "readonly": true,
             "destructive": false,
             "ledger": "self"
+        },
+        {
+            "name": "gobuildwp/integrity-quick-check",
+            "readonly": true,
+            "destructive": false,
+            "ledger": "self"
         }
     ],
-    "skills": [],
+    "skills": ["site-integrity"],
     "tests": [
         "tests/Unit/Kits/SecurityIntegrity"
     ]

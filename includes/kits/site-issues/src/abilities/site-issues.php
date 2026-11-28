@@ -17,7 +17,7 @@ if (Runtime\unclaimed('wppilot/site-issues')) {
     wp_register_ability('wppilot/site-issues', [
         'label' => __('Site Issues', domain: 'wppilot'),
         'description' => __(
-            'What went wrong on this site recently, read-only: the PHP fatal errors its requests hit (behind "There has been a critical error on this website"), recorded by WordPress\'s fatal error handler and deduplicated by message, file and line, each with type, message (first line, at most 300 characters), file relative to the WordPress root and line, the plugin or theme it belongs to, cause (error, memory or timeout), the request path without query string, count and first/last seen; plugins and themes WordPress paused in recovery mode; updates the safe-update ability rolled back; and backup runs that failed. days (default 30, at most 90) bounds what is returned; limit (default 20) caps errors and updates. Never returns server paths outside the WordPress root, query strings, cookies or stack traces.',
+            'What went wrong on this site recently, read-only: the PHP fatal errors its requests hit (behind "There has been a critical error on this website"), recorded by WordPress\'s fatal error handler and deduplicated by message, file and line, each with type, message (first line, at most 300 characters), file relative to the WordPress root and line, the plugin or theme it belongs to, cause (error, memory or timeout), the request path without query string, count and first/last seen; PHP warnings, notices and deprecations the site reports (php_warnings, grouped the same way, kept apart from fatals, most frequent first, count a lower bound); plugins and themes WordPress paused in recovery mode; updates the safe-update ability rolled back; and backup runs that failed. days (default 30, at most 90) bounds what is returned; limit (default 20) caps errors, warnings and updates. Never returns server paths outside the WordPress root, query strings, cookies or stack traces.',
             domain: 'wppilot',
         ),
         'category' => 'diagnostics',
@@ -36,10 +36,12 @@ if (Runtime\unclaimed('wppilot/site-issues')) {
                 'since' => ['type' => 'string'],
                 'counts' => ['type' => 'object'],
                 'php_errors' => ['type' => 'array', 'items' => ['type' => 'object']],
+                'php_warnings' => ['type' => 'array', 'items' => ['type' => 'object']],
                 'paused_extensions' => ['type' => 'array', 'items' => ['type' => 'object']],
                 'update_failures' => ['type' => 'array', 'items' => ['type' => 'object']],
                 'backup_failures' => ['type' => 'array', 'items' => ['type' => 'object']],
                 'error_log' => ['type' => 'object'],
+                'warning_log' => ['type' => 'object'],
             ],
         ],
         'execute_callback' => static fn(array $input = []): array => report($input),

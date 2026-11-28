@@ -16,8 +16,8 @@ declare(strict_types=1);
  *
  * - The first pass after this code ships records every registered name as already known, so an
  *   upgrade holds nothing that was already running.
- * - GoBuildWP's own namespace (`wppilot/`, Free, Pro and kits) and the hub-protected meta-tools are
- *   never held: a GoBuildWP update would otherwise switch off the features it ships.
+ * - GoBuildWP's own namespaces (`wppilot/` for Free and Pro, `gobuildwp/` for kits) and the
+ *   hub-protected meta-tools are never held: a GoBuildWP update would otherwise switch off the features it ships.
  * - Only an admin decides, on a nonce-checked wp-admin form. No ability can release a hold, so an
  *   agent cannot allow itself new tools. Keep off turns the abilities into ordinary switched-off
  *   rules, which the Abilities screen can switch back on later.
@@ -104,7 +104,10 @@ function wppilot_ability_hold_save_state(array $state): void
 
 function wppilot_ability_hold_exempt(string $ability_name): bool
 {
-    return str_starts_with($ability_name, 'wppilot/') || wppilot_ability_is_hub_protected($ability_name);
+    // Kits register under `gobuildwp/`; leaving that out held every kit ability after an update.
+    return str_starts_with($ability_name, 'wppilot/')
+        || str_starts_with($ability_name, 'gobuildwp/')
+        || wppilot_ability_is_hub_protected($ability_name);
 }
 
 /**

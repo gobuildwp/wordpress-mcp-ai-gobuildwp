@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 wp_register_ability('wppilot/gutenberg-write-content', [
     'label' => __('Write Gutenberg Content', domain: 'wppilot'),
     'description' => __(
-        'Directly writes Gutenberg post_content only when every supplied block is a registered GoBuildWP-owned dynamic-only block. Native/static Gutenberg blocks require browser JS finalization; queue them with gutenberg-add-pending-change, then call gutenberg-enable-batch-finalization and send the finalization link to the user.',
+        'Directly writes Gutenberg post_content only when every supplied block is a registered GoBuildWP-owned dynamic block: wppilot/* or a wppilot-generated/* block made with the code generator. Native/static Gutenberg blocks require browser JS finalization; queue them with gutenberg-add-pending-change, then call gutenberg-enable-batch-finalization and send the finalization link to the user.',
         domain: 'wppilot',
     ),
     'category' => 'gutenberg',
@@ -33,7 +33,7 @@ wp_register_ability('wppilot/gutenberg-write-content', [
             'post_type' => ['type' => 'string', 'description' => 'Alias for target_type.'],
             'block_spec' => [
                 'type' => 'array',
-                'description' => 'Top-level Gutenberg block specs: [{name, attributes, innerBlocks}]. Only registered wppilot/* dynamic-only blocks are accepted here.',
+                'description' => 'Top-level Gutenberg block specs: [{name, attributes, innerBlocks}]. Only registered GoBuildWP dynamic blocks (wppilot/* or wppilot-generated/*, the blocks codegen creates) are accepted here.',
                 'items' => ['type' => 'object', 'additionalProperties' => true],
             ],
             'confirm_content_loss' => [
@@ -92,11 +92,11 @@ function gutenberg_write_content(array $input): array|WP_Error
         return new WP_Error(
             'gutenberg_target_has_pending_change',
             sprintf(
-                '%s %d already has a non-terminal Gutenberg pending change in batch #%d: %s.',
+                '%s %d already has a non-terminal Gutenberg pending change in batch #%d%s.',
                 ucfirst($target_type),
                 $target->ID,
                 $conflict->post_parent,
-                (string) (conflict_payload($conflict)['batch_label'] ?? ''),
+                batch_label_suffix((string) (conflict_payload($conflict)['batch_label'] ?? '')),
             ),
             ['status' => 409, 'conflict' => conflict_payload($conflict)],
         );

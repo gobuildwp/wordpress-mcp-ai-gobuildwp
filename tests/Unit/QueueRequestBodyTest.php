@@ -70,9 +70,9 @@ final class QueueRequestBodyTest extends TestCase
     {
         foreach (
             [
-                'claim-next' => rest_claim_next_item(...),
-                'complete' => rest_complete_item(...),
-                'fail' => rest_fail_item(...),
+                'claim-next' => 'WPPilot\Abilities\Gutenberg\rest_claim_next_item',
+                'complete' => 'WPPilot\Abilities\Gutenberg\rest_complete_item',
+                'fail' => 'WPPilot\Abilities\Gutenberg\rest_fail_item',
             ] as $label => $endpoint
         ) {
             $result = $endpoint(new WP_REST_Request(json_params: null));

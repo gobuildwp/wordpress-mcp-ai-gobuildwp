@@ -261,6 +261,13 @@ function admit_core_public_ability(string $tool, mixed $input, WP_Error $refusal
     if (class_exists(\WP\MCP\Domain\Utils\AbilityArgumentNormalizer::class)) {
         $parameters = \WP\MCP\Domain\Utils\AbilityArgumentNormalizer::normalize($ability, $parameters);
     }
+    // What execute() will pass the permission callback on 7.2+; see wppilot_ability_permission_input().
+    if (function_exists('wppilot_ability_permission_input')) {
+        $parameters = \wppilot_ability_permission_input($ability, $parameters);
+        if ($parameters instanceof WP_Error) {
+            return $parameters;
+        }
+    }
     /** @var mixed $permitted */
     $permitted = $ability->check_permissions($parameters);
 

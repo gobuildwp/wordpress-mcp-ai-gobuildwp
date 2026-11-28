@@ -102,6 +102,71 @@ function wppilot_approvals_handle_export(): void
     exit();
 }
 
+function wppilot_approvals_handle_level(): void
+{
+    wppilot_approvals_require('wppilot_approvals_level');
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in wppilot_approvals_require().
+    $level = is_string($_POST['level'] ?? null) ? sanitize_key(wp_unslash($_POST['level'])) : '';
+    $result = wppilot_approval_level_apply($level, get_current_user_id());
+    $args = $result instanceof WP_Error
+        ? ['level_saved' => '0']
+        : ['level_saved' => '1', 'level_locked' => $result['locked'] === [] ? '0' : '1'];
+
+    wp_safe_redirect(wppilot_approvals_page_url($args));
+    exit();
+}
+
+/**
+ * The Approval level panel: three presets over confirmation mode and preview before write.
+ */
+function wppilot_approvals_render_level(): void
+{
+    $current = wppilot_approval_level_current();
+    $profiles = wppilot_safety_profiles();
+    $profile = wppilot_get_safety_profile();
+    $locks = array_filter([
+        wppilot_approval_level_lock(WPPILOT_CONFIRMATION_MODE_OPTION),
+        wppilot_approval_level_lock(WPPILOT_PREVIEW_REQUIRED_OPTION_NAME),
+    ]);
+    ?>
+    <section class="wppilot-panel" id="wppilot-approval-level">
+        <h2 class="wppilot-setting-group__title"><?php esc_html_e('Approval level', domain: 'wppilot'); ?></h2>
+        <p class="description"><?php esc_html_e('How often agents stop to ask. This sets Confirmation and Preview before write in Settings. Critical and destructive calls are confirmed at every level, and the always-ask list below still applies.', domain: 'wppilot'); ?></p>
+        <?php if ($current === 'custom') { ?>
+            <p><strong><?php esc_html_e('Current: Custom (your settings match none of the levels).', domain: 'wppilot'); ?></strong></p>
+        <?php } ?>
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+            <input type="hidden" name="action" value="wppilot_approvals_level">
+            <?php wp_nonce_field('wppilot_approvals_level'); ?>
+            <fieldset>
+                <?php foreach (wppilot_approval_levels() as $slug => $level) { ?>
+                    <p>
+                        <label>
+                            <input type="radio" name="level" value="<?php echo esc_attr($slug); ?>" <?php checked($current, $slug); ?>>
+                            <strong><?php echo esc_html($level['label']); ?></strong>
+                        </label><br>
+                        <span class="description"><?php echo esc_html($level['description']); ?></span>
+                    </p>
+                <?php } ?>
+            </fieldset>
+            <?php foreach ($locks as $constant) { ?>
+                <p class="description"><?php echo esc_html(sprintf(
+                    /* translators: %s: a wp-config constant name */
+                    __('%s is set in wp-config.php, so that setting stays as it is.', domain: 'wppilot'),
+                    $constant,
+                )); ?></p>
+            <?php } ?>
+            <p class="description"><?php echo esc_html(sprintf(
+                /* translators: %s: safety profile name, e.g. Production Safe */
+                __('What agents may do at all is the safety profile, which a level does not change. It is %s; change it under Settings > Agent access.', domain: 'wppilot'),
+                (string) ($profiles[$profile]['label'] ?? $profile),
+            )); ?></p>
+            <p><button type="submit" class="button button-primary"><?php esc_html_e('Save approval level', domain: 'wppilot'); ?></button></p>
+        </form>
+    </section>
+    <?php
+}
+
 function wppilot_approvals_user_label(int $user_id): string
 {
     if ($user_id <= 0) {
@@ -143,7 +208,15 @@ function wppilot_approvals_render_page(): void
                 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                 echo esc_html($_GET['revoked'] === '1' ? __('Session approval revoked.', domain: 'wppilot') : __('That session had already ended.', domain: 'wppilot'));
             ?></p></div>
+        <?php } // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if (isset($_GET['level_saved'])) { ?>
+            <div class="notice notice-<?php echo $_GET['level_saved'] === '1' ? 'success' : 'error'; ?> is-dismissible"><p><?php
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                echo esc_html($_GET['level_saved'] === '1' ? (($_GET['level_locked'] ?? '0') === '1' ? __('Approval level saved. A setting locked in wp-config.php was left as it is.', domain: 'wppilot') : __('Approval level saved.', domain: 'wppilot')) : __('Choose one of the levels.', domain: 'wppilot'));
+            ?></p></div>
         <?php } ?>
+
+        <?php wppilot_approvals_render_level(); ?>
 
         <?php if (wppilot_confirmation_mode() !== 'human') { ?>
             <div class="notice notice-info inline"><p><?php esc_html_e('Confirmation mode is "Agent flag", so agents confirm destructive calls themselves and nothing here is asked of a person. Switch to "A person approves" under Settings > Confirmation to use approvals.', domain: 'wppilot'); ?></p></div>
@@ -280,3 +353,4 @@ add_filter('wppilot_nav_map', 'wppilot_approvals_register_nav');
 add_action('admin_post_wppilot_approvals_always_ask', 'wppilot_approvals_handle_always_ask');
 add_action('admin_post_wppilot_approvals_revoke', 'wppilot_approvals_handle_revoke');
 add_action('admin_post_wppilot_approvals_export', 'wppilot_approvals_handle_export');
+add_action('admin_post_wppilot_approvals_level', 'wppilot_approvals_handle_level');

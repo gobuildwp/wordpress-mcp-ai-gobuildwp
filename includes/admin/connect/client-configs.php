@@ -213,6 +213,107 @@ function wppilot_openclaw_paths(): array
 }
 
 /**
+ * Hermes Agent. Source, checked 2026-11-27:
+ * https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
+ *
+ * @return array<string, string>
+ */
+function wppilot_hermes_paths(): array
+{
+    return [__('Global', domain: 'wppilot') => '~/.hermes/config.yaml'];
+}
+
+/**
+ * Warp. Source, checked 2026-11-27: https://docs.warp.dev/agents/capabilities/mcp
+ *
+ * @return array<string, string>
+ */
+function wppilot_warp_paths(): array
+{
+    return [
+        __('Global', domain: 'wppilot') => '~/.warp/.mcp.json',
+        __('Project', domain: 'wppilot') => '.warp/.mcp.json',
+        __('Via UI', domain: 'wppilot') => __('Settings, Agents, MCP servers, then Add', domain: 'wppilot'),
+    ];
+}
+
+/**
+ * Hermes config.yaml snippet: one server under `mcp_servers`.
+ *
+ * Hermes is the one client that reads YAML. Every string is written as a JSON
+ * string, which YAML accepts as a double-quoted scalar, so a password or URL
+ * with YAML-significant characters cannot change the document's shape.
+ *
+ * @param array<string, mixed> $server
+ */
+function wppilot_hermes_yaml(string $name, array $server): string
+{
+    $lines = ['mcp_servers:', '  ' . wppilot_yaml_key($name) . ':'];
+    wppilot_yaml_lines($server, 4, $lines);
+
+    return implode("\n", $lines);
+}
+
+/**
+ * A YAML mapping key: bare when it is a plain identifier, quoted otherwise.
+ */
+function wppilot_yaml_key(string $key): string
+{
+    return preg_match('/^[A-Za-z0-9_-]+$/', $key) === 1 ? $key : wppilot_yaml_scalar($key);
+}
+
+/**
+ * A YAML scalar for a string, bool, int or null value.
+ */
+function wppilot_yaml_scalar(mixed $value): string
+{
+    if (is_bool($value)) {
+        return $value ? 'true' : 'false';
+    }
+    if ($value === null) {
+        return 'null';
+    }
+    if (is_int($value)) {
+        return (string) $value;
+    }
+
+    return (string) json_encode(is_scalar($value) ? (string) $value : '', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+}
+
+/**
+ * Append a mapping's YAML lines at the given indent. Lists of scalars become
+ * "- item" sequences; nested maps indent by two more spaces.
+ *
+ * @param array<array-key, mixed> $map
+ * @param list<string>            $lines
+ */
+function wppilot_yaml_lines(array $map, int $indent, array &$lines): void
+{
+    $pad = str_repeat(' ', $indent);
+    /** @var mixed $value */
+    foreach ($map as $key => $value) {
+        $prefix = $pad . wppilot_yaml_key((string) $key) . ':';
+        if (!is_array($value)) {
+            $lines[] = $prefix . ' ' . wppilot_yaml_scalar($value);
+            continue;
+        }
+        if ($value === []) {
+            $lines[] = $prefix . ' []';
+            continue;
+        }
+        $lines[] = $prefix;
+        if ($value === array_values($value)) { // array_is_list() is PHP 8.1+; the plugin supports 8.0.
+            /** @var mixed $item */
+            foreach ($value as $item) {
+                $lines[] = $pad . '  - ' . wppilot_yaml_scalar($item);
+            }
+            continue;
+        }
+        wppilot_yaml_lines($value, $indent + 2, $lines);
+    }
+}
+
+/**
  * Build the MCPB bundle manifest (manifest.json contents) for this site.
  *
  * The bundle wraps the same npx proxy used by the JSON snippets, with the
@@ -473,6 +574,12 @@ function wppilot_build_configs(string $rest_url, string $username, string $displ
             'paths' => wppilot_openclaw_paths(),
             'isShell' => false,
         ],
+        'hermes' => [
+            'code' => wppilot_hermes_yaml($mcp_name, $npx_server),
+            'hint' => sprintf($add_to, '<code>config.yaml</code>'),
+            'paths' => wppilot_hermes_paths(),
+            'isShell' => false,
+        ],
     ];
 
     return array_merge(
@@ -635,6 +742,12 @@ function wppilot_build_cli_agent_configs(string $mcp_servers_json): array
             'code' => $mcp_servers_json,
             'hint' => __('Add through ZCode\'s MCP server manager, choosing the stdio transport.', domain: 'wppilot'),
             'paths' => [],
+            'isShell' => false,
+        ],
+        'warp' => [
+            'code' => $mcp_servers_json,
+            'hint' => sprintf($add_to, '<code>.mcp.json</code>'),
+            'paths' => wppilot_warp_paths(),
             'isShell' => false,
         ],
     ];

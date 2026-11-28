@@ -32,6 +32,8 @@ final class SiteIssuesTest extends TestCase
     protected function setUp(): void
     {
         delete_option(S\ERRORS_OPTION);
+        delete_option(S\WARNINGS_OPTION);
+        S\note_warning(0, '', '', 0, true);
         remove_all_filters(S\COLLECT_FILTER);
         \SiteIssuesPaused::$plugins = null;
     }
@@ -177,7 +179,7 @@ final class SiteIssuesTest extends TestCase
         });
 
         $report = S\report([]);
-        self::assertSame(['php_fatal' => 1, 'update_rolled_back' => 1, 'backup_failed' => 0, 'paused_extensions' => 1], $report['counts']);
+        self::assertSame(['php_fatal' => 1, 'update_rolled_back' => 1, 'backup_failed' => 0, 'paused_extensions' => 1, 'php_warning' => 0], $report['counts']);
         self::assertSame('/blog/', $report['php_errors'][0]['url_path']);
         self::assertSame('c', $report['php_errors'][0]['source']);
         self::assertSame('broken', $report['paused_extensions'][0]['slug']);
@@ -187,7 +189,7 @@ final class SiteIssuesTest extends TestCase
         self::assertSame('held1', $report['update_holds'][0]['id']);
 
         $summary = S\cloud_summary();
-        self::assertSame($report['counts'], $summary['counts']);
+        self::assertSame(array_diff_key($report['counts'], ['php_warning' => 0]), $summary['counts'], 'the Cloud summary keeps its fatal-only counts');
         self::assertSame(gmdate('c', $now - 60), $summary['newest_fatal_at']);
         $kinds = array_column($summary['recent'], 'kind');
         sort($kinds);
@@ -205,5 +207,97 @@ final class SiteIssuesTest extends TestCase
         $summary = S\cloud_summary();
         self::assertNull($summary['newest_fatal_at']);
         self::assertSame([], $summary['recent']);
+    }
+
+    public function testWarningsAreCountedInMemoryAndWrittenOnceAtShutdown(): void
+    {
+        $level = error_reporting(E_ALL);
+        $file = ABSPATH . 'wp-content/plugins/noisy/noisy.php';
+        for ($i = 0; $i < 30; $i++) {
+            S\note_warning(E_WARNING, 'Undefined array key "x" in ' . $file, $file, 12);
+        }
+        S\note_warning(E_USER_DEPRECATED, 'old_api() is deprecated', $file, 40);
+        self::assertSame([], get_option(S\WARNINGS_OPTION, []), 'nothing is written while the request runs');
+
+        S\flush_warnings();
+        $rows = S\warnings_since();
+        self::assertCount(2, $rows);
+        self::assertSame(30, $rows[0]['count'], 'most frequent first');
+        self::assertSame('E_WARNING', $rows[0]['type']);
+        self::assertSame('Undefined array key "x" in wp-content/plugins/noisy/noisy.php', $rows[0]['message']);
+        self::assertSame('noisy', $rows[0]['source']);
+        self::assertSame('E_USER_DEPRECATED', $rows[1]['type']);
+        self::assertSame([], get_option(S\ERRORS_OPTION, []), 'warnings never enter the fatal log');
+        self::assertSame([], S\note_warning(0, '', '', 0), 'the request buffer is emptied after the flush');
+    }
+
+    public function testAWarningSeenAgainWithinAMinuteIsNotRewritten(): void
+    {
+        $group = [['error' => ['type' => E_WARNING, 'message' => 'w', 'file' => '', 'line' => 1], 'count' => 3]];
+        self::assertTrue(S\record_warnings($group, '/', 1_000));
+        self::assertFalse(S\record_warnings($group, '/', 1_000 + S\WARNING_WRITE_EVERY - 1), 'a fresh group costs no write');
+        self::assertTrue(S\record_warnings($group, '/shop/', 1_000 + S\WARNING_WRITE_EVERY));
+        $row = S\stored_warnings()[array_key_first(S\stored_warnings())];
+        self::assertSame(6, $row['count'], 'the skipped request is not counted: a lower bound');
+        self::assertSame(1_000, $row['first_at']);
+        self::assertSame('/shop/', $row['url_path']);
+
+        $mixed = array_merge($group, [['error' => ['type' => E_NOTICE, 'message' => 'new', 'file' => '', 'line' => 2], 'count' => 1]]);
+        self::assertTrue(S\record_warnings($mixed, '/', 1_000 + S\WARNING_WRITE_EVERY + 1), 'a new group forces the write');
+    }
+
+    public function testOnlyReportedUnsilencedWarningTypesAreCountedAndTheRequestIsCapped(): void
+    {
+        $level = error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
+        try {
+            self::assertSame([], S\note_warning(E_DEPRECATED, 'hidden', 'a.php', 1), 'a type the site does not report');
+            self::assertSame([], S\note_warning(E_NOTICE, 'hidden', 'a.php', 1));
+            self::assertSame([], S\note_warning(E_USER_ERROR, 'fatal', 'a.php', 1), 'fatals are the other log');
+            for ($i = 0; $i < S\REQUEST_WARNINGS + 5; $i++) {
+                $seen = S\note_warning(E_WARNING, 'w' . $i, 'a.php', $i);
+            }
+            self::assertCount(S\REQUEST_WARNINGS, $seen);
+        } finally {
+            error_reporting($level);
+        }
+    }
+
+    public function testTheHandlerChainsToTheEarlierOneAndSkipsSilencedWarnings(): void
+    {
+        $calls = [];
+        $level = error_reporting(E_ALL);
+        set_error_handler(static function (int $type, string $message) use (&$calls): bool {
+            $calls[] = $message;
+            return true;
+        });
+        try {
+            // A fresh recorder instance is not possible (it installs once), so install the same
+            // closure shape here: chained in front of the handler above.
+            $previous = null;
+            $previous = set_error_handler(static function (int $type, string $message, string $file = '', int $line = 0) use (&$previous): mixed {
+                S\note_warning($type, $message, $file, $line);
+                return is_callable($previous) ? call_user_func($previous, $type, $message, $file, $line) : false;
+            });
+            trigger_error('seen', E_USER_WARNING);
+            @trigger_error('silenced', E_USER_WARNING);
+            restore_error_handler();
+        } finally {
+            restore_error_handler();
+            error_reporting($level);
+        }
+        self::assertSame(['seen', 'silenced'], $calls, 'the earlier handler still gets every error');
+        self::assertSame(['seen'], array_column(array_column(S\note_warning(0, '', '', 0), 'error'), 'message'));
+    }
+
+    public function testTheReportListsWarningsApartFromFatals(): void
+    {
+        S\record_warnings([['error' => ['type' => E_WARNING, 'message' => 'Undefined variable $a', 'file' => ABSPATH . 'wp-content/themes/t/functions.php', 'line' => 3], 'count' => 2]], '/', time());
+        $report = S\report([]);
+        self::assertSame(0, $report['counts']['php_fatal']);
+        self::assertSame(1, $report['counts']['php_warning']);
+        self::assertSame('theme:t', $report['php_warnings'][0]['source']);
+        self::assertSame(2, $report['php_warnings'][0]['count']);
+        self::assertSame([], S\cloud_summary()['recent'], 'the Cloud summary stays fatals and failures only');
+        self::assertSame([], apply_filters(S\ERRORS_FILTER, [], 0));
     }
 }

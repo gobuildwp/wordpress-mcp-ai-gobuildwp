@@ -15,6 +15,12 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+/** Meta keys one search may look in. */
+const SEARCH_META_KEYS_MAX = 10;
+
+/** Protected meta keys search-content may read: page-builder data, which holds the page text. */
+const SEARCH_META_PROTECTED_ALLOWED = ['_elementor_data', '_bricks_page_content_2'];
+
 register_core_ability('wppilot/list-content', [
     'label' => __('List WordPress Content', domain: 'wppilot'),
     'description' => __(
@@ -78,7 +84,7 @@ register_core_ability('wppilot/get-content', [
 register_core_ability('wppilot/search-content', [
     'label' => __('Search Site Content', domain: 'wppilot'),
     'description' => __(
-        'Searches public WordPress content types and returns ranked, bounded excerpts with edit targets. This is a live lexical search and creates no persistent index.',
+        'Searches WordPress content across post types (public ones by default) and returns ranked, bounded results with edit targets. fields picks where to look: title, content, excerpt (default all three). meta_keys also searches those post meta keys (at most 10; protected keys are refused except _elementor_data and _bricks_page_content_2, so Elementor and Bricks page text can be found). Each result has id, type, status, title, links, excerpt, snippet (text around the first match), matched_in (title, content, excerpt or meta:<key>) and builder (elementor, bricks, breakdance, beaver_builder, divi, gutenberg or classic). This is a live search with no index, so there is nothing to rebuild. Builder data is stored as JSON, so text with accents or slashes may only match as it is stored there.',
         domain: 'wppilot',
     ),
     'category' => 'wordpress',
@@ -87,6 +93,13 @@ register_core_ability('wppilot/search-content', [
         'properties' => [
             'query' => ['type' => 'string', 'minLength' => 1],
             'post_types' => ['type' => 'array', 'items' => ['type' => 'string']],
+            'statuses' => ['type' => 'array', 'items' => ['type' => 'string']],
+            'fields' => [
+                'type' => 'array',
+                'items' => ['type' => 'string', 'enum' => ['title', 'content', 'excerpt']],
+                'default' => ['title', 'content', 'excerpt'],
+            ],
+            'meta_keys' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => SEARCH_META_KEYS_MAX],
             'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 100, 'default' => 20],
         ],
         'required' => ['query'],
@@ -203,32 +216,209 @@ function wordpress_get_content(array $input): array|WP_Error
     return $result;
 }
 
-/** @param array<string, mixed> $input @return array<string, mixed> */
-function wordpress_search_content(array $input): array
+/** @param array<string, mixed> $input @return array<string, mixed>|WP_Error */
+function wordpress_search_content(array $input): array|WP_Error
 {
+    $search = trim((string) ($input['query'] ?? ''));
     $requested = $input['post_types'] ?? get_post_types(['public' => true], output: 'names');
     $post_types = wordpress_valid_post_types($requested);
+    $statuses = wordpress_valid_post_statuses($input['statuses'] ?? []);
     $limit = min(100, max(1, (int) ($input['limit'] ?? 20)));
-    $query = new WP_Query([
-        'post_type' => $post_types,
-        'post_status' => ['publish', 'draft', 'pending', 'private', 'future'],
-        's' => (string) $input['query'],
-        'posts_per_page' => $limit,
-        'orderby' => 'relevance',
-        'order' => 'DESC',
-        'no_found_rows' => false,
-    ]);
-    $items = [];
-    foreach ($query->posts as $post) {
-        if (!$post instanceof WP_Post) {
-            continue;
+    $fields = wordpress_search_fields($input['fields'] ?? null);
+    $meta_keys = wordpress_search_meta_keys($input['meta_keys'] ?? []);
+    if ($meta_keys instanceof WP_Error) {
+        return $meta_keys;
+    }
+    if ($search === '' || $post_types === []) {
+        return ['query' => $search, 'items' => [], 'total' => 0];
+    }
+
+    $posts = [];
+    $total = 0;
+    if ($fields !== []) {
+        $columns = ['title' => 'post_title', 'content' => 'post_content', 'excerpt' => 'post_excerpt'];
+        $query = new WP_Query([
+            'post_type' => $post_types,
+            'post_status' => $statuses,
+            's' => $search,
+            'search_columns' => array_values(array_intersect_key($columns, array_flip($fields))),
+            'posts_per_page' => $limit,
+            'orderby' => 'relevance',
+            'order' => 'DESC',
+            'no_found_rows' => false,
+        ]);
+        foreach ($query->posts as $post) {
+            if ($post instanceof WP_Post) {
+                $posts[$post->ID] = $post;
+            }
         }
+        $total = (int) $query->found_posts;
+    }
+    if ($meta_keys !== [] && count($posts) < $limit) {
+        $ids = array_values(array_diff(wordpress_search_meta_ids($search, $meta_keys, $limit * 2), array_keys($posts)));
+        if ($ids !== []) {
+            $meta_query = new WP_Query([
+                'post_type' => $post_types,
+                'post_status' => $statuses,
+                'post__in' => $ids,
+                'orderby' => 'modified',
+                'order' => 'DESC',
+                'posts_per_page' => $limit - count($posts),
+                'no_found_rows' => false,
+            ]);
+            foreach ($meta_query->posts as $post) {
+                if ($post instanceof WP_Post) {
+                    $posts[$post->ID] = $post;
+                }
+            }
+            $total += (int) $meta_query->found_posts;
+        }
+    }
+
+    $items = [];
+    foreach ($posts as $post) {
         $row = wordpress_content_summary($post);
         $plain = trim(wp_strip_all_tags(strip_shortcodes($post->post_content)));
         $row['excerpt'] = mb_substr($plain, start: 0, length: 320);
+        $texts = [
+            'title' => (string) $post->post_title,
+            'content' => $plain,
+            'excerpt' => trim(wp_strip_all_tags((string) $post->post_excerpt)),
+        ];
+        foreach ($meta_keys as $key) {
+            $texts['meta:' . $key] = wordpress_search_meta_text(get_post_meta($post->ID, $key, single: true));
+        }
+        $match = wordpress_search_match($search, $texts);
+        $row['snippet'] = $match['snippet'];
+        $row['matched_in'] = $match['matched_in'];
+        $row['builder'] = wordpress_primary_builder(wordpress_builder_signals($post->ID));
         $items[] = $row;
     }
-    return ['query' => (string) $input['query'], 'items' => $items, 'total' => (int) $query->found_posts];
+    return ['query' => $search, 'items' => $items, 'total' => $total];
+}
+
+/** @param mixed $requested @return list<string> */
+function wordpress_search_fields(mixed $requested): array
+{
+    $all = ['title', 'content', 'excerpt'];
+    if (!is_array($requested)) {
+        return $all;
+    }
+    return array_values(array_intersect($all, array_map('strval', $requested)));
+}
+
+/** @param mixed $requested @return list<string>|WP_Error */
+function wordpress_search_meta_keys(mixed $requested): array|WP_Error
+{
+    $keys = [];
+    foreach (is_array($requested) ? $requested : [] as $key) {
+        $key = is_string($key) ? trim($key) : '';
+        if ($key === '' || strlen($key) > 255) {
+            continue;
+        }
+        $protected = function_exists('is_protected_meta') ? is_protected_meta($key, 'post') : str_starts_with($key, '_');
+        if ($protected && !in_array($key, SEARCH_META_PROTECTED_ALLOWED, strict: true)) {
+            return new WP_Error('wppilot_search_meta_protected', sprintf(
+                /* translators: 1: meta key, 2: list of protected keys that may be searched */
+                __('%1$s is protected post meta and cannot be searched. Of protected keys, only %2$s can.', domain: 'wppilot'),
+                $key,
+                implode(', ', SEARCH_META_PROTECTED_ALLOWED),
+            ));
+        }
+        $keys[] = $key;
+    }
+    return array_slice(array_values(array_unique($keys)), 0, SEARCH_META_KEYS_MAX);
+}
+
+/**
+ * Post ids whose value for one of the keys contains the phrase, newest meta rows first.
+ *
+ * @param list<string> $keys
+ * @return list<int>
+ */
+function wordpress_search_meta_ids(string $search, array $keys, int $limit): array
+{
+    global $wpdb;
+    if (!isset($wpdb) || !is_object($wpdb) || $keys === []) {
+        return [];
+    }
+    $placeholders = implode(',', array_fill(0, count($keys), '%s'));
+    $like = '%' . $wpdb->esc_like($search) . '%';
+    $args = array_merge($keys, [$like, max(1, $limit)]);
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only %s placeholders are interpolated.
+    $sql = $wpdb->prepare("SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key IN ($placeholders) AND meta_value LIKE %s ORDER BY post_id DESC LIMIT %d", ...$args);
+    $ids = is_string($sql) ? $wpdb->get_col($sql) : [];
+    return array_values(array_filter(array_map('intval', (array) $ids)));
+}
+
+/** Readable text of a meta value: JSON (builder data) and arrays become their string leaves. */
+function wordpress_search_meta_text(mixed $value): string
+{
+    if (is_string($value)) {
+        $trimmed = ltrim($value);
+        if ($trimmed !== '' && ($trimmed[0] === '[' || $trimmed[0] === '{')) {
+            $decoded = json_decode($value, associative: true);
+            if (is_array($decoded)) {
+                $value = $decoded;
+            }
+        }
+    }
+    if (is_array($value)) {
+        $parts = [];
+        array_walk_recursive($value, static function (mixed $leaf) use (&$parts): void {
+            if (is_string($leaf) && trim($leaf) !== '') {
+                $parts[] = $leaf;
+            }
+        });
+        $value = implode(' ', $parts);
+    }
+    return is_scalar($value) ? trim((string) preg_replace('/\s+/u', ' ', wp_strip_all_tags((string) $value))) : '';
+}
+
+/**
+ * Where a search matched, and a snippet around the first match. The whole phrase counts first,
+ * else any of its words of two characters or more, as WordPress search does.
+ *
+ * @param array<string, string> $texts field => plain text, in priority order
+ * @return array{matched_in: list<string>, snippet: string}
+ */
+function wordpress_search_match(string $search, array $texts): array
+{
+    $needles = [$search];
+    foreach (preg_split('/\s+/u', $search) ?: [] as $word) {
+        $word = trim($word, '"');
+        if (mb_strlen($word) >= 2 && $word !== $search) {
+            $needles[] = $word;
+        }
+    }
+    $matched = [];
+    $snippet = '';
+    foreach ($texts as $field => $text) {
+        foreach ($needles as $needle) {
+            $at = mb_stripos($text, $needle);
+            if ($at === false) {
+                continue;
+            }
+            $matched[] = (string) $field;
+            if ($snippet === '') {
+                $start = max(0, $at - 80);
+                $snippet = ($start > 0 ? '…' : '') . mb_substr($text, $start, 240) . ($start + 240 < mb_strlen($text) ? '…' : '');
+            }
+            break;
+        }
+    }
+    return ['matched_in' => $matched, 'snippet' => $snippet];
+}
+
+/** @param array<string, bool> $signals */
+function wordpress_primary_builder(array $signals): string
+{
+    foreach (['elementor', 'bricks', 'breakdance', 'beaver_builder', 'divi'] as $builder) {
+        if (($signals[$builder] ?? false) === true) {
+            return $builder;
+        }
+    }
+    return ($signals['gutenberg_blocks'] ?? false) === true ? 'gutenberg' : 'classic';
 }
 
 /** @param array<string, mixed> $input @return array<string, mixed>|WP_Error */

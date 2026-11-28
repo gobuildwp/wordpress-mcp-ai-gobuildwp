@@ -33,7 +33,7 @@ function register(): void
  */
 function protected_resource_metadata_url(): string
 {
-    return home_url(PROTECTED_RESOURCE);
+    return \wppilot_public_url(home_url(PROTECTED_RESOURCE));
 }
 
 /**
@@ -179,7 +179,7 @@ function protected_resource_document(): array
 {
     return [
         'resource' => \WPPilot\OAuth\resource_identifier(),
-        'authorization_servers' => [home_url()],
+        'authorization_servers' => [\wppilot_public_url(home_url())],
         'bearer_methods_supported' => ['header'],
         'scopes_supported' => ['mcp', 'mcp:read'],
         'wppilot' => \wppilot_server_compatibility(),
@@ -191,14 +191,14 @@ function protected_resource_document(): array
  */
 function authorization_server_document(): array
 {
-    $base = rest_url('wppilot/v1/oauth');
+    $base = \wppilot_public_url(rest_url('wppilot/v1/oauth'));
 
     // The authorization endpoint runs in the wp-admin cookie context (see endpoints/authorize.php)
     // rather than under /wp-json, so it keeps working on sites where REST cookie authentication is
     // disabled. The remaining endpoints stay on REST.
     return [
-        'issuer' => home_url(),
-        'authorization_endpoint' => admin_url('admin.php?page=wppilot-oauth-authorize'),
+        'issuer' => \wppilot_public_url(home_url()),
+        'authorization_endpoint' => \wppilot_public_url(admin_url('admin.php?page=wppilot-oauth-authorize')),
         'token_endpoint' => $base . '/token',
         'registration_endpoint' => $base . '/register',
         'revocation_endpoint' => $base . '/revoke',

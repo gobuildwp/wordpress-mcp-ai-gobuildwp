@@ -273,6 +273,15 @@ function wppilot_agents_pause_admin_bar(\WP_Admin_Bar $wp_admin_bar): void
 
     $paused = wppilot_agents_paused();
     $pinned = wppilot_agents_pause_forced();
+    if ($paused && !wppilot_agents_pause_can_resume()) {
+        // Pausing is open to every administrator; resuming is for the people on Management access.
+        $wp_admin_bar->add_node([
+            'id' => 'wppilot-agents-pause',
+            'title' => esc_html__('Agents paused', domain: 'wppilot'),
+            'meta' => ['class' => 'wppilot-agents-paused-badge', 'title' => __('Every AI agent call is refused.', domain: 'wppilot')],
+        ]);
+        return;
+    }
     $url = wp_nonce_url(
         admin_url('admin-post.php?action=wppilot_agents_pause&wppilot_target=' . ($paused ? 'off' : 'on')),
         action: 'wppilot_agents_pause',
@@ -296,6 +305,15 @@ function wppilot_agents_pause_admin_bar(\WP_Admin_Bar $wp_admin_bar): void
 }
 
 /**
+ * Whether the current user may resume agents: any administrator unless Management access names
+ * a narrower list.
+ */
+function wppilot_agents_pause_can_resume(): bool
+{
+    return !function_exists('wppilot_current_user_is_manager') || wppilot_current_user_is_manager();
+}
+
+/**
  * admin-post.php?action=wppilot_agents_pause&wppilot_target=on|off.
  */
 function wppilot_agents_pause_handle_toggle(): void
@@ -308,6 +326,9 @@ function wppilot_agents_pause_handle_toggle(): void
     $target = isset($_GET['wppilot_target']) && is_string($_GET['wppilot_target'])
         ? sanitize_key(wp_unslash($_GET['wppilot_target']))
         : '';
+    if ($target === 'off' && !wppilot_agents_pause_can_resume()) {
+        wp_die(esc_html__('Only the people listed under GoBuildWP > Settings > Management access can resume agents.', domain: 'wppilot'), '', ['response' => 403]);
+    }
     $ok = ($target === 'on' || $target === 'off') && wppilot_set_agents_paused($target === 'on');
 
     $redirect = wp_get_referer();
@@ -332,6 +353,8 @@ function wppilot_agents_pause_notice(): void
         <strong><?php esc_html_e('GoBuildWP: AI agents are paused.', domain: 'wppilot'); ?></strong>
         <?php if (wppilot_agents_pause_forced()) {
             esc_html_e('Every agent call is refused until WPPILOT_AGENTS_PAUSED is removed from wp-config.php.', domain: 'wppilot');
+        } elseif (!wppilot_agents_pause_can_resume()) {
+            esc_html_e('Every agent call is refused. Connections and settings are kept.', domain: 'wppilot');
         } else {
             esc_html_e('Every agent call is refused. Connections and settings are kept.', domain: 'wppilot'); ?>
             <a href="<?php echo esc_url($resume); ?>"><?php esc_html_e('Resume agents', domain: 'wppilot'); ?></a>

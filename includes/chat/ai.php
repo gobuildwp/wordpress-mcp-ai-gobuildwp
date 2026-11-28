@@ -208,7 +208,8 @@ function wppilot_chat_build_ai_text_events(array $session): array
         if ($role === 'tool') {
             continue;
         }
-        $content = is_string($message['content'] ?? null) ? $message['content'] : '';
+        // A user turn's picked elements ride along as labelled page data after the typed text.
+        $content = wppilot_chat_message_model_content($message);
         $attachments = wppilot_chat_message_attachments($message);
         if ($content === '' && $attachments === []) {
             continue;

@@ -44,11 +44,12 @@ function wppilot_notifications_recent_changes(): array
         $agent = is_array($entry['agent'] ?? null) ? $entry['agent'] : [];
         $user = is_array($entry['user'] ?? null) ? $entry['user'] : [];
         $who = trim((string) ($agent['label'] ?? '')) ?: trim((string) ($agent['client'] ?? '')) ?: (string) ($user['login'] ?? '');
-        $ability = (string) ($entry['ability'] ?? '');
-        $registered = function_exists('wp_get_ability') && $ability !== '' ? wp_get_ability($ability) : null;
         $changes[] = [
             'id' => (string) ($entry['id'] ?? ''),
-            'ability' => $registered !== null ? (string) $registered->get_label() : $ability,
+            // The raw name only. Resolving the label here loaded the whole ability registry on
+            // every admin request, just to count the menu badge, which pushed the Elementor
+            // editor past a 256 MB memory limit. Labels are resolved where they are shown.
+            'ability' => (string) ($entry['ability'] ?? ''),
             'who' => $who,
             'at' => (int) strtotime((string) ($entry['recorded_at'] ?? '')),
             'status' => wppilot_change_status($entry),
@@ -56,6 +57,14 @@ function wppilot_notifications_recent_changes(): array
     }
 
     return $changes;
+}
+
+/** The readable label of a ledgered ability, or its name when it is not registered. */
+function wppilot_notifications_ability_label(string $ability): string
+{
+    $registered = function_exists('wp_get_ability') && $ability !== '' ? wp_get_ability($ability) : null;
+
+    return $registered !== null ? (string) $registered->get_label() : $ability;
 }
 
 /**
@@ -167,7 +176,7 @@ function wppilot_notifications_render_notice(): void
             <span class="description">
                 <?php
                 /* translators: 1: change name, 2: who made it, 3: how long ago. */
-                echo esc_html(sprintf(__('Latest: %1$s by %2$s, %3$s.', domain: 'wppilot'), $newest['ability'], $newest['who'] ?: __('an AI agent', domain: 'wppilot'), wppilot_notifications_ago($newest['at'])));
+                echo esc_html(sprintf(__('Latest: %1$s by %2$s, %3$s.', domain: 'wppilot'), wppilot_notifications_ability_label($newest['ability']), $newest['who'] ?: __('an AI agent', domain: 'wppilot'), wppilot_notifications_ago($newest['at'])));
                 ?>
             </span>
         </p>
@@ -182,6 +191,10 @@ function wppilot_notifications_render_notice(): void
 function wppilot_notifications_register_widget(): void
 {
     if (!wppilot_current_user_can_manage()) {
+        return;
+    }
+    // Its links open screens that administrators left off Management access cannot open.
+    if (function_exists('wppilot_current_user_is_manager') && !wppilot_current_user_is_manager()) {
         return;
     }
     wp_add_dashboard_widget(WPPILOT_NOTIFICATIONS_WIDGET, esc_html__('GoBuildWP: AI changes', domain: 'wppilot'), 'wppilot_notifications_render_widget');
@@ -202,7 +215,7 @@ function wppilot_notifications_render_widget(): void
                     <li style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;"<?php echo $change['at'] > $seen_at ? ' data-unseen' : ''; ?>>
                         <span aria-hidden="true" style="flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:<?php echo $change['at'] > $seen_at ? '#2271b1' : '#dcdcde'; ?>;"></span>
                         <span style="flex:1;">
-                            <a href="<?php echo esc_url(add_query_arg(['page' => 'wppilot-changes', 'change' => rawurlencode($change['id'])], admin_url('admin.php'))); ?>"><?php echo esc_html($change['ability']); ?></a>
+                            <a href="<?php echo esc_url(add_query_arg(['page' => 'wppilot-changes', 'change' => rawurlencode($change['id'])], admin_url('admin.php'))); ?>"><?php echo esc_html(wppilot_notifications_ability_label($change['ability'])); ?></a>
                             <br><span class="description">
                                 <?php echo esc_html(implode(' · ', array_filter([$change['who'], wppilot_notifications_ago($change['at']), $change['status'] === 'rolled-back' ? __('Undone', domain: 'wppilot') : '']))); ?>
                             </span>

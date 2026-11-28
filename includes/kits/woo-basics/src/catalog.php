@@ -308,7 +308,7 @@ function variation_full_to_array(WC_Product_Variation $v): array
         'downloadable' => $v->get_downloadable(),
         'shipping_class' => $v->get_shipping_class(),
         'is_default' => is_default_variation($parent_id, $v),
-        'date_modified' => $modified !== null ? $modified->date('c') : null,
+        'date_modified' => $modified !== null ? $modified->format('c') : null,
     ];
 }
 

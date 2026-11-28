@@ -27,6 +27,7 @@ foreach ([
     'includes/elementor/wppilot-schema-extractor.php',
     'includes/elementor/helpers/wppilot-tree.php',
     'includes/elementor/helpers/wppilot-settings-validation.php',
+    'includes/elementor/helpers/wppilot-element-manager.php',
     'includes/design/rendered.php',
     'includes/agent-context.php',
 ] as $wppilot_client_report_file) {

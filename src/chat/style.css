@@ -3,16 +3,90 @@
 }
 
 .wppilot-chat {
+	/* Every colour in the chat comes from these tokens, so the dark scheme below
+	   only has to redefine them. The accent follows the admin colour scheme
+	   (core sets --wp-admin-theme-color on body.admin-color-*); text in the accent
+	   uses the scheme's darker-20 shade, which passes AA on every core scheme. */
+	--wppilot-chat-text: #1d2327;
+	--wppilot-chat-text-2: #2c3338;
 	--wppilot-chat-border: #dcdcde;
+	--wppilot-chat-border-soft: #f0f0f1;
 	--wppilot-chat-border-strong: #c3c4c7;
+	--wppilot-chat-control-border: #8c8f94;
+	--wppilot-chat-neutral: #787c82;
 	--wppilot-chat-muted: #646970;
 	--wppilot-chat-panel: #fff;
+	--wppilot-chat-sidebar: #f8f9fa;
 	--wppilot-chat-soft: #f6f7f7;
+	--wppilot-chat-subtle: #f0f1f2;
 	--wppilot-chat-user: #eaf4ff;
+	--wppilot-chat-user-border: #b8d8f2;
 	--wppilot-chat-assistant: #fff;
 	--wppilot-chat-tool: #f7f2e8;
-	--wppilot-chat-accent: #2271b1;
-	color: #1d2327;
+	--wppilot-chat-tool-border: #e2d2b5;
+	--wppilot-chat-accent: var(--wp-admin-theme-color, #2271b1);
+	--wppilot-chat-accent-text: var(--wp-admin-theme-color-darker-20, #135e96);
+	--wppilot-chat-selected: color-mix(in srgb, var(--wppilot-chat-accent) 8%, var(--wppilot-chat-panel));
+	--wppilot-chat-danger: #b32d2e;
+	--wppilot-chat-star: #996800;
+	--wppilot-chat-send-bg: #050505;
+	--wppilot-chat-send-hover: #1d2327;
+	--wppilot-chat-send-fg: #fff;
+	--wppilot-chat-send-disabled: #d7d9dd;
+	/* admin.css colours every p, li, h2, h3 and link inside .wrap from these, at a
+	   specificity the chat's own rules cannot beat; pointing them at the chat
+	   tokens keeps that text readable when the tokens switch to dark. */
+	--wpp-ink: var(--wppilot-chat-text);
+	--wpp-ink-2: var(--wppilot-chat-text-2);
+	--wpp-muted: var(--wppilot-chat-muted);
+	--wpp-accent: var(--wppilot-chat-accent-text);
+	--wpp-accent-hover: var(--wppilot-chat-accent-text);
+	color: var(--wppilot-chat-text);
+}
+
+@media (prefers-color-scheme: dark) {
+	.wppilot-chat {
+		--wppilot-chat-text: #f0f0f1;
+		--wppilot-chat-text-2: #dcdcde;
+		--wppilot-chat-border: #3c434a;
+		--wppilot-chat-border-soft: #2c3338;
+		--wppilot-chat-border-strong: #50575e;
+		--wppilot-chat-control-border: #8c8f94;
+		--wppilot-chat-neutral: #8c8f94;
+		--wppilot-chat-muted: #a7aaad;
+		--wppilot-chat-panel: #1d2327;
+		--wppilot-chat-sidebar: #191e23;
+		--wppilot-chat-soft: #23282d;
+		--wppilot-chat-subtle: #2c3338;
+		--wppilot-chat-user: #1b3047;
+		--wppilot-chat-user-border: #2f5577;
+		--wppilot-chat-assistant: #1d2327;
+		--wppilot-chat-tool: #2e2a20;
+		--wppilot-chat-tool-border: #5a4b2e;
+		/* Outlines and borders need 3:1 on the dark panel; modern and ectoplasm reach only 2.8:1 raw. */
+		--wppilot-chat-accent: color-mix(in srgb, var(--wp-admin-theme-color, #2271b1) 80%, #fff);
+		--wppilot-chat-accent-text: color-mix(in srgb, var(--wp-admin-theme-color, #2271b1) 45%, #fff);
+		--wppilot-chat-selected: color-mix(in srgb, var(--wppilot-chat-accent) 22%, var(--wppilot-chat-panel));
+		--wppilot-chat-danger: #ff8085;
+		--wppilot-chat-star: #f0c33c;
+		--wppilot-chat-send-bg: #f0f0f1;
+		--wppilot-chat-send-hover: #fff;
+		--wppilot-chat-send-fg: #1d2327;
+		--wppilot-chat-send-disabled: #3c434a;
+		color-scheme: dark;
+	}
+
+	/* Core's link-style buttons colour their text with the raw theme colour,
+	   which is too dark to read on the dark panel. */
+	.wppilot-chat .components-button.is-tertiary,
+	.wppilot-chat .components-button.is-secondary,
+	.wppilot-chat .components-button.is-link {
+		color: var(--wppilot-chat-accent-text);
+	}
+
+	.wppilot-chat .components-button.is-secondary {
+		box-shadow: inset 0 0 0 1px var(--wppilot-chat-accent-text);
+	}
 }
 
 .wppilot-chat__layout {
@@ -30,7 +104,7 @@
 	min-height: 0;
 	flex-direction: column;
 	padding: 0;
-	background: #f8f9fa;
+	background: var(--wppilot-chat-sidebar);
 	border: 1px solid var(--wppilot-chat-border);
 	border-right: 0;
 	border-radius: 6px 0 0 6px;
@@ -55,7 +129,7 @@
 	flex: 0 0 auto;
 	padding: 14px;
 	border-bottom: 1px solid var(--wppilot-chat-border);
-	background: #fff;
+	background: var(--wppilot-chat-panel);
 }
 
 .wppilot-chat__sidebar-title {
@@ -65,7 +139,7 @@
 }
 
 .wppilot-chat__sidebar-title strong {
-	color: #1d2327;
+	color: var(--wppilot-chat-text);
 	font-size: 14px;
 	line-height: 1.25;
 }
@@ -115,13 +189,13 @@
 
 .wppilot-chat__session:hover,
 .wppilot-chat__session:focus-within {
-	background: #fff;
+	background: var(--wppilot-chat-panel);
 	box-shadow: 0 0 0 1px rgba(195, 196, 199, 0.7);
 }
 
 .wppilot-chat__session.is-active {
-	background: #eef5fb;
-	box-shadow: inset 3px 0 0 var(--wppilot-chat-accent), 0 0 0 1px rgba(34, 113, 177, 0.18);
+	background: var(--wppilot-chat-selected);
+	box-shadow: inset 3px 0 0 var(--wppilot-chat-accent), 0 0 0 1px color-mix(in srgb, var(--wppilot-chat-accent) 18%, transparent);
 }
 
 .wppilot-chat__session-select,
@@ -140,7 +214,7 @@
 	min-height: 58px;
 	min-width: 0;
 	padding: 10px 38px 10px 12px;
-	color: #1d2327;
+	color: var(--wppilot-chat-text);
 	font: inherit;
 	line-height: 1.25;
 	text-align: left;
@@ -180,11 +254,11 @@
 
 .wppilot-chat__session-select:hover:not(:disabled),
 .wppilot-chat__session-delete:hover:not(:disabled) {
-	background: rgba(34, 113, 177, 0.08);
+	background: color-mix(in srgb, var(--wppilot-chat-accent) 8%, transparent);
 }
 
 .wppilot-chat__session-delete:hover:not(:disabled) {
-	color: #b32d2e;
+	color: var(--wppilot-chat-danger);
 }
 
 .wppilot-chat__session-select:focus-visible,
@@ -211,7 +285,7 @@
 }
 
 .wppilot-chat__session-title {
-	color: #1d2327;
+	color: var(--wppilot-chat-text);
 	font-size: 13px;
 	font-weight: 600;
 }
@@ -224,7 +298,7 @@
 .wppilot-chat__session-empty {
 	margin: 8px 0 0;
 	padding: 16px 12px;
-	background: #fff;
+	background: var(--wppilot-chat-panel);
 	border: 1px dashed var(--wppilot-chat-border-strong);
 	border-radius: 6px;
 	color: var(--wppilot-chat-muted);
@@ -257,7 +331,7 @@
 	justify-content: flex-end;
 	padding: 12px 16px;
 	border-bottom: 1px solid var(--wppilot-chat-border);
-	background: #fff;
+	background: var(--wppilot-chat-panel);
 }
 
 .wppilot-chat__runbar > div:first-child {
@@ -269,7 +343,7 @@
 	min-height: 0;
 	padding: 18px 20px;
 	overflow: auto;
-	background: #fbfbfc;
+	background: var(--wppilot-chat-soft);
 }
 
 .wppilot-chat__timeline {
@@ -290,7 +364,7 @@
 .wppilot-chat__empty strong {
 	display: block;
 	margin-bottom: 6px;
-	color: #1d2327;
+	color: var(--wppilot-chat-text);
 	font-size: 18px;
 }
 
@@ -306,10 +380,19 @@
 	padding: 40px 16px;
 	text-align: center;
 	color: var(--wppilot-chat-muted);
+	/* Its own surface, like the consent card: it sits straight on the admin page,
+	   which stays light when the chat's tokens switch to the dark scheme. */
+	background: var(--wppilot-chat-panel);
+	border: 1px solid var(--wppilot-chat-border);
+	border-radius: 8px;
+}
+
+.wppilot-chat__unavailable p {
+	color: var(--wppilot-chat-text-2);
 }
 
 .wppilot-chat__unavailable strong {
-	color: #1d2327;
+	color: var(--wppilot-chat-text);
 	font-size: 18px;
 }
 
@@ -325,7 +408,7 @@
 .wppilot-chat__unavailable--alert strong {
 	font-size: 32px;
 	line-height: 1.2;
-	color: #d63638;
+	color: var(--wppilot-chat-danger);
 }
 
 .wppilot-chat__unavailable--alert p {
@@ -345,7 +428,7 @@
 .wppilot-chat__continue p {
 	margin: 0 0 12px;
 	font-size: 14px;
-	color: #1d2327;
+	color: var(--wppilot-chat-text);
 }
 
 .wppilot-chat__consent {
@@ -370,14 +453,14 @@
 
 .wppilot-chat__consent-card strong {
 	font-size: 20px;
-	color: #1d2327;
+	color: var(--wppilot-chat-text);
 }
 
 .wppilot-chat__consent-card p {
 	margin: 0;
 	font-size: 14px;
 	line-height: 1.6;
-	color: #3c434a;
+	color: var(--wppilot-chat-text-2);
 }
 
 .wppilot-chat__consent-actions {
@@ -426,7 +509,7 @@
 	min-height: 0;
 	padding: 0;
 	opacity: 0;
-	background: #fff;
+	background: var(--wppilot-chat-panel);
 	border: 1px solid var(--wppilot-chat-border);
 	border-radius: 50%;
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
@@ -452,8 +535,8 @@
 .wppilot-chat__message-edit.components-button.is-link:hover,
 .wppilot-chat__message-edit.components-button.is-link:focus-visible {
 	border-color: var(--wppilot-chat-accent);
-	color: var(--wppilot-chat-accent);
-	box-shadow: 0 0 0 1px rgba(34, 113, 177, 0.18);
+	color: var(--wppilot-chat-accent-text);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--wppilot-chat-accent) 18%, transparent);
 }
 
 .wppilot-chat__activity-label {
@@ -484,7 +567,7 @@
 	min-width: 82px;
 	padding: 13px 16px;
 	overflow: hidden;
-	background: linear-gradient(180deg, #fff, #f8fafc);
+	background: linear-gradient(180deg, var(--wppilot-chat-panel), var(--wppilot-chat-soft));
 	border: 1px solid var(--wppilot-chat-border);
 	border-radius: 6px;
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -493,7 +576,7 @@
 .wppilot-chat__activity-card::before {
 	position: absolute;
 	inset: 0;
-	background: linear-gradient(90deg, transparent, rgba(34, 113, 177, 0.08), transparent);
+	background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--wppilot-chat-accent) 8%, transparent), transparent);
 	animation: wppilot-chat-activity-sheen 1.6s ease-in-out infinite;
 	content: "";
 	transform: translateX(-100%);
@@ -541,7 +624,7 @@
 .wppilot-chat__message-content h5,
 .wppilot-chat__message-content h6 {
 	margin: 14px 0 8px;
-	color: #1d2327;
+	color: var(--wppilot-chat-text);
 	line-height: 1.25;
 }
 
@@ -604,7 +687,7 @@
 	margin: 0 0 10px;
 	padding: 2px 0 2px 12px;
 	border-left: 3px solid var(--wppilot-chat-border);
-	color: #50575e;
+	color: var(--wppilot-chat-text-2);
 }
 
 .wppilot-chat__message-content hr {
@@ -614,7 +697,7 @@
 }
 
 .wppilot-chat__message-content a {
-	color: #135e96;
+	color: var(--wppilot-chat-accent-text);
 }
 
 .wppilot-chat__message-table {
@@ -652,7 +735,7 @@
 	width: 132px;
 	height: 92px;
 	object-fit: cover;
-	background: #fff;
+	background: var(--wppilot-chat-panel);
 	border: 1px solid var(--wppilot-chat-border);
 	border-radius: 6px;
 }
@@ -666,7 +749,7 @@
 	height: 92px;
 	box-sizing: border-box;
 	padding: 8px;
-	background: #fff;
+	background: var(--wppilot-chat-panel);
 	border: 1px dashed var(--wppilot-chat-border);
 	border-radius: 6px;
 	color: var(--wppilot-chat-muted);
@@ -686,12 +769,12 @@
 
 .wppilot-chat__message.is-user pre {
 	background: var(--wppilot-chat-user);
-	border-color: #b8d8f2;
+	border-color: var(--wppilot-chat-user-border);
 }
 
 .wppilot-chat__message.is-tool pre {
 	background: var(--wppilot-chat-tool);
-	border-color: #e2d2b5;
+	border-color: var(--wppilot-chat-tool-border);
 }
 
 .wppilot-chat__message-editor {
@@ -699,8 +782,8 @@
 	gap: 8px;
 	width: min(760px, 100%);
 	padding: 10px;
-	background: #fff;
-	border: 1px solid #b8d8f2;
+	background: var(--wppilot-chat-panel);
+	border: 1px solid var(--wppilot-chat-user-border);
 	border-radius: 6px;
 }
 
@@ -712,9 +795,9 @@
 	padding: 10px 12px;
 	resize: vertical;
 	background: var(--wppilot-chat-user);
-	border: 1px solid #b8d8f2;
+	border: 1px solid var(--wppilot-chat-user-border);
 	border-radius: 4px;
-	color: #1d2327;
+	color: var(--wppilot-chat-text);
 	font: inherit;
 	font-size: 13px;
 	line-height: 1.5;
@@ -729,9 +812,9 @@
 .wppilot-chat__toolcall {
 	width: min(860px, 100%);
 	padding: 12px;
-	background: #fff;
+	background: var(--wppilot-chat-panel);
 	border: 1px solid var(--wppilot-chat-border);
-	border-left: 4px solid #787c82;
+	border-left: 4px solid var(--wppilot-chat-neutral);
 	border-radius: 6px;
 }
 
@@ -804,7 +887,7 @@
 	height: 18px;
 	margin: 0;
 	padding: 0;
-	background: #fff;
+	background: var(--wppilot-chat-panel);
 	border: 1px solid var(--wppilot-chat-border-strong);
 	border-radius: 3px;
 	color: var(--wppilot-chat-muted);
@@ -817,7 +900,7 @@
 
 .wppilot-chat__arguments-toggle:hover {
 	border-color: var(--wppilot-chat-accent);
-	color: var(--wppilot-chat-accent);
+	color: var(--wppilot-chat-accent-text);
 }
 
 .wppilot-chat__grid {
@@ -841,7 +924,7 @@
 
 .wppilot-chat__composer {
 	padding: 16px 18px 18px;
-	background: #fbfbfc;
+	background: var(--wppilot-chat-soft);
 }
 
 .wppilot-chat__composer-surface {
@@ -852,15 +935,15 @@
 	min-height: 128px;
 	margin: 0 auto;
 	padding: 18px 18px 16px;
-	background: #fff;
-	border: 1px solid #d0d0d0;
+	background: var(--wppilot-chat-panel);
+	border: 1px solid var(--wppilot-chat-border-strong);
 	border-radius: 28px;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .wppilot-chat__composer-surface.is-dragging {
 	border-color: var(--wppilot-chat-accent);
-	box-shadow: 0 0 0 2px rgba(34, 113, 177, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--wppilot-chat-accent) 16%, transparent), 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .wppilot-chat__attachments {
@@ -878,7 +961,7 @@
 	width: min(260px, 100%);
 	min-height: 52px;
 	padding: 4px;
-	background: #f6f7f7;
+	background: var(--wppilot-chat-soft);
 	border: 1px solid var(--wppilot-chat-border);
 	border-radius: 8px;
 }
@@ -896,7 +979,7 @@
 	min-width: 0;
 	padding: 0 8px;
 	overflow: hidden;
-	color: #2c3338;
+	color: var(--wppilot-chat-text-2);
 	font-size: 12px;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -924,7 +1007,7 @@
 }
 
 .wppilot-chat__attachment button:hover:not(:disabled) {
-	background: #fff;
+	background: var(--wppilot-chat-panel);
 }
 
 .wppilot-chat__file-input {
@@ -943,7 +1026,7 @@
 	background: transparent;
 	border: 0;
 	box-shadow: none;
-	color: #1d2327;
+	color: var(--wppilot-chat-text);
 	font: inherit;
 	font-size: 15px;
 	line-height: 1.55;
@@ -957,7 +1040,7 @@
 }
 
 .wppilot-chat__prompt::placeholder {
-	color: #8a8f98;
+	color: var(--wppilot-chat-muted);
 }
 
 .wppilot-chat__prompt:disabled {
@@ -996,11 +1079,11 @@
 .wppilot-chat__icon-button {
 	position: relative;
 	background: transparent;
-	color: #15171a;
+	color: var(--wppilot-chat-text);
 }
 
 .wppilot-chat__icon-button:hover:not(:disabled) {
-	background: #f0f1f2;
+	background: var(--wppilot-chat-subtle);
 }
 
 .wppilot-chat__icon-button:focus-visible,
@@ -1031,30 +1114,30 @@
 }
 
 .wppilot-chat__icon-button--mic.is-listening {
-	background: #eaf4ff;
-	color: var(--wppilot-chat-accent);
+	background: var(--wppilot-chat-user);
+	color: var(--wppilot-chat-accent-text);
 }
 
 .wppilot-chat__icon-button--mic.is-listening {
-	box-shadow: 0 0 0 4px rgba(34, 113, 177, 0.14);
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--wppilot-chat-accent) 14%, transparent);
 }
 
 .wppilot-chat__send-button {
-	background: #050505;
-	color: #fff;
+	background: var(--wppilot-chat-send-bg);
+	color: var(--wppilot-chat-send-fg);
 	font-size: 25px;
 	line-height: 1;
 	transition: background-color 0.12s ease, transform 0.12s ease;
 }
 
 .wppilot-chat__send-button:hover:not(:disabled) {
-	background: #1d2327;
+	background: var(--wppilot-chat-send-hover);
 	transform: translateY(-1px);
 }
 
 .wppilot-chat__send-button:disabled {
-	background: #d7d9dd;
-	color: #fff;
+	background: var(--wppilot-chat-send-disabled);
+	color: var(--wppilot-chat-send-fg);
 	cursor: default;
 	transform: none;
 }
@@ -1103,18 +1186,18 @@
 	background: transparent;
 	border-color: transparent;
 	border-radius: 999px;
-	color: #7b7f86;
+	color: var(--wppilot-chat-muted);
 	font-size: 15px;
 }
 
 .wppilot-chat__composer .wppilot-chat__model-select-control:hover:not(:disabled) {
-	background: #f2f3f4;
-	color: #4b5058;
+	background: var(--wppilot-chat-subtle);
+	color: var(--wppilot-chat-text-2);
 }
 
 .wppilot-chat__composer .wppilot-chat__model-select-control.is-open,
 .wppilot-chat__composer .wppilot-chat__model-select-control:focus {
-	background: #f2f6fa;
+	background: var(--wppilot-chat-selected);
 	border-color: transparent;
 	box-shadow: none;
 	outline: 2px solid transparent;
@@ -1138,10 +1221,10 @@
 	min-height: 36px;
 	margin: 0;
 	padding: 0 38px 0 8px;
-	background: #fff;
-	border: 1px solid #8c8f94;
+	background: var(--wppilot-chat-panel);
+	border: 1px solid var(--wppilot-chat-control-border);
 	border-radius: 4px;
-	color: #2c3338;
+	color: var(--wppilot-chat-text-2);
 	text-align: left;
 	cursor: pointer;
 }
@@ -1179,7 +1262,7 @@
 }
 
 .wppilot-chat__model-select-control:disabled {
-	background: #f0f0f1;
+	background: var(--wppilot-chat-subtle);
 	cursor: default;
 	opacity: 0.6;
 }
@@ -1200,7 +1283,7 @@
 	grid-template-rows: auto auto minmax(0, 1fr);
 	width: min(720px, 100%);
 	max-height: min(680px, calc(100vh - 48px));
-	background: #fff;
+	background: var(--wppilot-chat-panel);
 	border: 1px solid var(--wppilot-chat-border-strong);
 	border-radius: 6px;
 	box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
@@ -1320,7 +1403,7 @@
 	grid-template-columns: minmax(0, 1fr) 40px;
 	align-items: stretch;
 	min-height: 48px;
-	border-top: 1px solid #f0f0f1;
+	border-top: 1px solid var(--wppilot-chat-border-soft);
 }
 
 .wppilot-chat__model-select-option:first-of-type {
@@ -1328,7 +1411,7 @@
 }
 
 .wppilot-chat__model-select-option.is-selected {
-	background: #eaf4ff;
+	background: var(--wppilot-chat-user);
 }
 
 .wppilot-chat__model-select-option-main,
@@ -1348,7 +1431,7 @@
 
 .wppilot-chat__model-select-option-main:hover,
 .wppilot-chat__model-select-favorite:hover {
-	background: #f6f7f7;
+	background: var(--wppilot-chat-soft);
 }
 
 .wppilot-chat__model-select-option-main strong,
@@ -1368,7 +1451,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border-left: 1px solid #f0f0f1;
+	border-left: 1px solid var(--wppilot-chat-border-soft);
 }
 
 .wppilot-chat__model-select-favorite::before {
@@ -1380,7 +1463,7 @@
 
 .wppilot-chat__model-select-favorite.is-favorite::before {
 	content: "\2605";
-	color: #dba617;
+	color: var(--wppilot-chat-star);
 }
 
 .wppilot-chat__model-select-empty {
@@ -1395,6 +1478,240 @@
 
 .wppilot-chat__controls .components-base-control {
 	margin-bottom: 0;
+}
+
+.wppilot-chat__icon-button--pick::before {
+	content: "";
+	width: 20px;
+	height: 20px;
+	background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwMCIgZD0iTTMgM2g2djJINXY0SDNWM3ptMTIgMGg2djZoLTJWNWgtNFYzek0zIDE1aDJ2NGg0djJIM3YtNnptOC00IDEwIDQtNC4yIDEuNEwyMCAxOS42IDE4LjYgMjFsLTMuMi0zLjJMMTQgMjJsLTMtMTF6Ii8+PC9zdmc+") center / contain no-repeat;
+	mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwMCIgZD0iTTMgM2g2djJINXY0SDNWM3ptMTIgMGg2djZoLTJWNWgtNFYzek0zIDE1aDJ2NGg0djJIM3YtNnptOC00IDEwIDQtNC4yIDEuNEwyMCAxOS42IDE4LjYgMjFsLTMuMi0zLjJMMTQgMjJsLTMtMTF6Ii8+PC9zdmc+") center / contain no-repeat;
+}
+
+/* Picked elements, as chips above the prompt and on the sent message. */
+.wppilot-chat__element-refs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 8px;
+	padding: 0;
+	list-style: none;
+}
+
+.wppilot-chat__element-refs.is-sent {
+	margin: 0 0 6px;
+}
+
+.wppilot-chat__element-ref {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	margin: 0;
+	padding: 3px 4px 3px 8px;
+	border: 1px solid var(--wppilot-chat-user-border);
+	border-radius: 999px;
+	background: var(--wppilot-chat-user);
+	color: var(--wppilot-chat-text);
+	font-size: 12px;
+	line-height: 18px;
+}
+
+.wppilot-chat__element-refs.is-sent .wppilot-chat__element-ref {
+	padding-right: 8px;
+}
+
+.wppilot-chat__element-ref-icon {
+	flex: 0 0 auto;
+	width: 14px;
+	height: 14px;
+	background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwMCIgZD0iTTMgM2g2djJINXY0SDNWM3ptMTIgMGg2djZoLTJWNWgtNFYzek0zIDE1aDJ2NGg0djJIM3YtNnptOC00IDEwIDQtNC4yIDEuNEwyMCAxOS42IDE4LjYgMjFsLTMuMi0zLjJMMTQgMjJsLTMtMTF6Ii8+PC9zdmc+") center / contain no-repeat;
+	mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwMCIgZD0iTTMgM2g2djJINXY0SDNWM3ptMTIgMGg2djZoLTJWNWgtNFYzek0zIDE1aDJ2NGg0djJIM3YtNnptOC00IDEwIDQtNC4yIDEuNEwyMCAxOS42IDE4LjYgMjFsLTMuMi0zLjJMMTQgMjJsLTMtMTF6Ii8+PC9zdmc+") center / contain no-repeat;
+}
+
+.wppilot-chat__element-ref-label {
+	overflow: hidden;
+	font-family: Menlo, Consolas, monospace;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wppilot-chat__element-ref button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--wppilot-chat-text-2);
+	cursor: pointer;
+}
+
+.wppilot-chat__element-ref button::before {
+	content: "\00d7";
+	font-size: 16px;
+	line-height: 1;
+}
+
+.wppilot-chat__element-ref button:hover:not(:disabled) {
+	background: var(--wppilot-chat-subtle);
+	color: var(--wppilot-chat-danger);
+}
+
+.wppilot-chat__element-ref button:focus-visible {
+	outline: 2px solid var(--wppilot-chat-accent);
+	outline-offset: 1px;
+}
+
+.wppilot-chat .wppilot-chat__bug-button.components-button {
+	margin-left: auto;
+}
+
+.wppilot-chat .wppilot-chat__bug-link.components-button {
+	margin-top: 12px;
+}
+
+/* The picker and bug-report modals are portalled to <body>, outside the
+   .wppilot-chat tokens, so they keep core's light modal colours. */
+.wppilot-chat__picker-modal.components-modal__frame {
+	width: min(1400px, calc(100vw - 32px));
+	height: calc(100vh - 64px);
+	max-height: none;
+}
+
+.wppilot-chat__picker {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	height: 100%;
+	min-height: 0;
+}
+
+.wppilot-chat__picker-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+}
+
+.wppilot-chat__picker-bar .components-base-control {
+	flex: 1 1 320px;
+	margin-bottom: 0;
+}
+
+.wppilot-chat__picker-bar .components-base-control__field {
+	margin-bottom: 0;
+}
+
+.wppilot-chat__picker-help {
+	margin: 0;
+	color: #50575e;
+}
+
+.wppilot-chat__picker-body {
+	display: grid;
+	flex: 1 1 auto;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	gap: 12px;
+	min-height: 0;
+}
+
+.wppilot-chat__picker-frame {
+	width: 100%;
+	height: 100%;
+	min-height: 360px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.wppilot-chat__picker-side {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-height: 0;
+	overflow: auto;
+}
+
+.wppilot-chat__picker-walk {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.wppilot-chat__picker-current {
+	margin: 0;
+	padding: 8px;
+	border-radius: 4px;
+	background: #f6f7f7;
+	color: #1d2327;
+	font-family: Menlo, Consolas, monospace;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.wppilot-chat__picker-details {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 4px 8px;
+	margin: 0;
+	font-size: 12px;
+}
+
+.wppilot-chat__picker-details dt {
+	color: #50575e;
+	font-weight: 600;
+}
+
+.wppilot-chat__picker-details dd {
+	margin: 0;
+	font-family: Menlo, Consolas, monospace;
+	overflow-wrap: anywhere;
+}
+
+.wppilot-chat__bug-turns {
+	max-height: 320px;
+	margin: 12px 0;
+	padding: 8px 12px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	overflow: auto;
+}
+
+.wppilot-chat__bug-turns legend {
+	padding: 0 4px;
+	font-weight: 600;
+}
+
+.wppilot-chat__bug-turn-actions {
+	display: flex;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.wppilot-chat__bug-empty {
+	color: #50575e;
+}
+
+.wppilot-chat__bug-text {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 320px;
+	font-family: Menlo, Consolas, monospace;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.wppilot-chat__bug-status {
+	min-height: 1.5em;
+	margin: 6px 0;
+	color: #1d2327;
 }
 
 @media (max-width: 960px) {
@@ -1419,6 +1736,11 @@
 }
 
 @media (max-width: 782px) {
+	.wppilot-chat__picker-body {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: minmax(300px, 1fr) auto;
+	}
+
 	.wppilot-chat__grid {
 		grid-template-columns: 1fr;
 	}

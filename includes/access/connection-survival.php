@@ -136,7 +136,7 @@ function wppilot_rest_fallback_active(): bool
  */
 function wppilot_mcp_endpoint_url(string $route = 'mcp/wppilot'): string
 {
-    return wppilot_rest_fallback_active() ? wppilot_mcp_fallback_url($route) : rest_url($route);
+    return wppilot_public_url(wppilot_rest_fallback_active() ? wppilot_mcp_fallback_url($route) : rest_url($route));
 }
 
 /**

@@ -253,6 +253,10 @@ function wppilot_register_admin_bar_toggle(\WP_Admin_Bar $wp_admin_bar): void
     if (!wppilot_current_user_can_manage()) {
         return;
     }
+    // Administrators left off Management access get a 403 on every screen this menu links to.
+    if (function_exists('wppilot_current_user_is_manager') && !wppilot_current_user_is_manager()) {
+        return;
+    }
 
     $dependency_error = wppilot_get_mcp_dependency_error();
     $configured_enabled = wppilot_is_enabled();

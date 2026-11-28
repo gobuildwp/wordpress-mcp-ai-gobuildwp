@@ -111,6 +111,8 @@ function wppilot_render_oauth_config_section(string $rest_url): void
         'grok-desktop' => 'Grok Desktop',
         'gemini-desktop' => 'Gemini Desktop',
         'openclaw' => 'OpenClaw',
+        'hermes' => 'Hermes Agent',
+        'warp' => 'Warp',
     ];
     ?>
     <h2 class="wppilot-step-heading">

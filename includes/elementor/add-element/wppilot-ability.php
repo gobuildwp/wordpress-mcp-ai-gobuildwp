@@ -69,6 +69,15 @@ function el_add_widget_element(array $parsed): array
         ];
     }
 
+    if (el_widget_is_disabled($widget_type)) {
+        return [
+            'success' => false,
+            'error' => el_disabled_widget_message($widget_type),
+            'widget_type' => $widget_type,
+            'disabled_in_element_manager' => true,
+        ];
+    }
+
     $schema = el_extract_schema($widget_type);
     if ($schema === null) {
         return [

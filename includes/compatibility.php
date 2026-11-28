@@ -12,13 +12,13 @@ if (!defined('ABSPATH')) {
 /**
  * Internal compatibility contract shared by metadata, startup gates, and agent context.
  */
-define(constant_name: 'WPPILOT_VERSION', value: '1.21.0');
+define(constant_name: 'WPPILOT_VERSION', value: '1.22.0');
 define(constant_name: 'WPPILOT_REST_API_VERSION', value: 1);
 define(constant_name: 'WPPILOT_MINIMUM_WORDPRESS_VERSION', value: '6.9');
 // The newest WordPress this release was exercised against. Advertised rather
 // than enforced: a newer WordPress is served exactly as an older one is, and
 // the number exists so a client can tell "tested here" from "assumed to work".
-define(constant_name: 'WPPILOT_TESTED_WORDPRESS_VERSION', value: '7.1');
+define(constant_name: 'WPPILOT_TESTED_WORDPRESS_VERSION', value: '7.2');
 
 /**
  * Return the feature signals implemented by this build.

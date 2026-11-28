@@ -109,7 +109,7 @@ function compact_product(WC_Product $p): array
         'sale_price' => $is_variable || $raw_sale === '' ? null : $raw_sale,
         'featured' => $p->get_featured(),
         'permalink' => $p->get_permalink(),
-        'date_modified' => $modified !== null ? $modified->date('c') : null,
+        'date_modified' => $modified !== null ? $modified->format('c') : null,
     ];
 }
 
@@ -199,7 +199,7 @@ function full_product(WC_Product $p): array
         /** @var mixed $value */
         $value = $data[$key] ?? null;
         if ($value instanceof \WC_DateTime) {
-            $data[$key] = $value->date('c');
+            $data[$key] = $value->format('c');
         }
     }
     return $data;

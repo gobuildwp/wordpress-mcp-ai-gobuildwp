@@ -63,6 +63,7 @@ function register_recorder(): void
     $done = true;
     add_filter('wp_php_error_message', __NAMESPACE__ . '\\on_error_message', 1, 2);
     register_shutdown_function(__NAMESPACE__ . '\\on_shutdown');
+    register_warning_recorder();
 }
 
 /**
@@ -84,6 +85,7 @@ function on_shutdown(): void
     if (is_array($error) && in_array((int) ($error['type'] ?? 0), FATAL_TYPES, true)) {
         record_once($error);
     }
+    flush_warnings();
 }
 
 /**
@@ -268,6 +270,12 @@ function type_name(int $type): string
         E_COMPILE_ERROR => 'E_COMPILE_ERROR',
         E_USER_ERROR => 'E_USER_ERROR',
         E_RECOVERABLE_ERROR => 'E_RECOVERABLE_ERROR',
+        E_WARNING => 'E_WARNING',
+        E_NOTICE => 'E_NOTICE',
+        E_DEPRECATED => 'E_DEPRECATED',
+        E_USER_WARNING => 'E_USER_WARNING',
+        E_USER_NOTICE => 'E_USER_NOTICE',
+        E_USER_DEPRECATED => 'E_USER_DEPRECATED',
         default => 'E_' . $type,
     };
 }

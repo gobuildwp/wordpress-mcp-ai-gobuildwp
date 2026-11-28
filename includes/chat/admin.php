@@ -85,6 +85,8 @@ function wppilot_enqueue_chat_assets(string $hook): void
         'connectorsUrl' => admin_url('options-connectors.php'),
         'consented' => wppilot_chat_user_has_consented(),
         'backUrl' => add_query_arg(['page' => 'wppilot-connect'], admin_url('admin.php')),
+        // The element picker's preview frame starts here; it only loads this site's pages.
+        'homeUrl' => home_url('/'),
     ]);
     if (!is_string($settings_json)) {
         $settings_json = '{}';

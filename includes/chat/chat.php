@@ -39,6 +39,8 @@ require_once __DIR__ . '/rest.php';
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/storage.php';
 require_once __DIR__ . '/attachments.php';
+require_once __DIR__ . '/element-refs.php';
+require_once __DIR__ . '/bug-report.php';
 require_once __DIR__ . '/models.php';
 require_once __DIR__ . '/tools.php';
 require_once __DIR__ . '/meta-tools.php';

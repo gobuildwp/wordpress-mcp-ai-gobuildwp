@@ -44,6 +44,12 @@
             "readonly": true,
             "destructive": false,
             "ledger": "self"
+        },
+        {
+            "name": "wppilot/list-structured-data",
+            "readonly": true,
+            "destructive": false,
+            "ledger": "self"
         }
     ],
     "skills": ["content-audit"],

@@ -805,8 +805,12 @@ body[class*='wppilot'] .striped > tbody > :nth-child(odd) {
 
 /* ------------------------------------------------------------ typography -- */
 
-body[class*='wppilot'] .wrap p,
-body[class*='wppilot'] .wrap li {
+/*
+ * Base copy, kept at (0,1,1): enough to beat core's `p` and `.notice p`, below `.description`
+ * and the component rules. As `.wrap p` (0,2,2) it outranked them all, so muted and status text
+ * rendered as body ink on every screen.
+ */
+body[class*='wppilot'] :where(.wrap) :where(p, li) {
 	color: var(--wpp-ink-2);
 	font-size: 14px;
 	line-height: 1.6;

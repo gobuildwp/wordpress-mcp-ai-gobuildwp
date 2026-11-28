@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace WPPilot\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 if (!defined('WPPILOT_SETUP_PAGE')) {
@@ -41,5 +42,26 @@ final class AdminNotificationsTest extends TestCase
     {
         self::assertSame('3', wppilot_notifications_count_label(3));
         self::assertSame(WPPILOT_NOTIFICATIONS_LIMIT . '+', wppilot_notifications_count_label(WPPILOT_NOTIFICATIONS_LIMIT));
+    }
+
+    /**
+     * The menu count runs on every admin request, the Elementor editor included. Looking up a
+     * label there loaded the whole ability registry and took the editor past 256 MB.
+     */
+    #[RunInSeparateProcess]
+    public function testReadingChangesLeavesTheAbilityRegistryAlone(): void
+    {
+        if (function_exists('wp_get_ability')) {
+            self::markTestSkipped('wp_get_ability is already defined in this process.');
+        }
+        eval('function wp_get_ability(string $name): ?object { $GLOBALS["registry_touched"] = true; return null; }');
+        update_option(WPPILOT_CHANGE_LOG_OPTION, [['id' => 'c1', 'kind' => 'change', 'ability' => 'wppilot/update-post', 'recorded_at' => '2026-11-27 10:00:00']]);
+
+        $changes = wppilot_notifications_recent_changes();
+
+        self::assertSame('wppilot/update-post', $changes[0]['ability']);
+        self::assertArrayNotHasKey('registry_touched', $GLOBALS);
+        self::assertSame('wppilot/update-post', wppilot_notifications_ability_label('wppilot/update-post'));
+        self::assertTrue($GLOBALS['registry_touched'], 'the label is still resolved where it is shown');
     }
 }

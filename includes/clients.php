@@ -399,6 +399,38 @@ function wppilot_clients_native_oauth_extensions(): array
             'methods' => ['oauth', 'token', 'password'],
             'note' => '',
         ],
+        // Hermes Agent (Nous Research) reads MCP servers from the
+        // `mcp_servers` key of ~/.hermes/config.yaml. A remote server takes
+        // `url` plus either `headers` or `auth: oauth`, which runs OAuth 2.1
+        // with PKCE in the browser (`hermes mcp login <name>` re-runs it).
+        // Sources, checked 2026-11-27:
+        // https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp
+        // https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference
+        // The name Hermes reports in clientInfo is not documented, so the
+        // match list is a best guess.
+        'hermes' => [
+            'label' => 'Hermes Agent',
+            'match' => ['hermes-agent', 'hermes agent', 'hermes'],
+            'methods' => ['oauth', 'token', 'password'],
+            'note' => __(
+                'Servers live under mcp_servers in ~/.hermes/config.yaml. Run /reload-mcp in Hermes after editing it.',
+                domain: 'wppilot',
+            ),
+        ],
+        // Warp reads `mcpServers` from ~/.warp/.mcp.json (or .warp/.mcp.json in
+        // a project), or takes the same JSON from Settings, Agents, MCP servers.
+        // A URL server without credentials starts Warp's own browser sign-in.
+        // Source, checked 2026-11-27: https://docs.warp.dev/agents/capabilities/mcp
+        // The name Warp reports in clientInfo is not documented.
+        'warp' => [
+            'label' => 'Warp',
+            'match' => ['warp-terminal', 'warp'],
+            'methods' => ['oauth', 'token', 'password'],
+            'note' => __(
+                'Settings, Agents, MCP servers, then Add — or edit ~/.warp/.mcp.json.',
+                domain: 'wppilot',
+            ),
+        ],
     ];
 }
 

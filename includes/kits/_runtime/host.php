@@ -65,6 +65,9 @@ interface Host
      * `public-name` is a callable taking one of the kit's own names (a result code, constant,
      * folder or marker) and returning the name the host shows for it; kits reach it through
      * Runtime\public_name(). `cloud-name` is the cloud service's display name, for messages.
+     * `held-mail-count` is a callable returning how many emails the host held unsent in this
+     * request (wp_mail() still returned true for them); `ability-permission-input` a callable
+     * taking (WP_Ability, input) that returns the input the permission callback will see.
      */
     public function extension(string $point): mixed;
 

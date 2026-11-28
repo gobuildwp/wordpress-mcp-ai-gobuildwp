@@ -81,8 +81,8 @@ function order_summary(WC_Order $order, bool $full = false): array
         'billing_email' => $order->get_billing_email(),
         'payment_method' => $order->get_payment_method(),
         'payment_method_title' => $order->get_payment_method_title(),
-        'date_created' => $created !== null ? $created->date('c') : null,
-        'date_modified' => $modified !== null ? $modified->date('c') : null,
+        'date_created' => $created !== null ? $created->format('c') : null,
+        'date_modified' => $modified !== null ? $modified->format('c') : null,
     ];
     if (!$full) {
         return $data;
@@ -127,7 +127,7 @@ function refund_summary(WC_Order_Refund $refund): array
         'order_id' => $refund->get_parent_id(),
         'amount' => $refund->get_amount(),
         'reason' => $refund->get_reason(),
-        'date_created' => $created !== null ? $created->date('c') : null,
+        'date_created' => $created !== null ? $created->format('c') : null,
         'refunded_by' => $refund->get_refunded_by(),
     ];
 }
@@ -212,7 +212,7 @@ function order_notes(int $order_id): array
         $created = $note->date_created ?? null;
         $notes[] = [
             'id' => (int) ($note->id ?? 0),
-            'date_created' => $created instanceof \WC_DateTime ? $created->date('c') : null,
+            'date_created' => $created instanceof \WC_DateTime ? $created->format('c') : null,
             'content' => (string) ($note->content ?? ''),
             'customer_note' => (bool) ($note->customer_note ?? false),
             'added_by' => (string) ($note->added_by ?? ''),
@@ -253,7 +253,7 @@ function customer_summary(WC_Customer $customer): array
         'username' => $customer->get_username(),
         'orders_count' => wc_get_customer_order_count($customer->get_id()),
         'total_spent' => wc_get_customer_total_spent($customer->get_id()),
-        'date_created' => $created !== null ? $created->date('c') : null,
+        'date_created' => $created !== null ? $created->format('c') : null,
     ];
 }
 

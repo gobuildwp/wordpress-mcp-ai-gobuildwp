@@ -22,6 +22,7 @@ if (!defined('ABSPATH')) {
  * simply has nothing to report.
  */
 require_once __DIR__ . '/src/errors.php';
+require_once __DIR__ . '/src/warnings.php';
 require_once __DIR__ . '/src/issues.php';
 
 register_recorder();

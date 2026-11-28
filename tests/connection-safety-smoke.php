@@ -947,7 +947,7 @@ smoke_check(wppilot_ability_hold_enforced() === [] && ($GLOBALS['smoke_unregiste
 
 // A plugin activation adds abilities: they are held, named after the plugin, and unregistered.
 update_option(WPPILOT_ABILITY_HOLD_ACTIVATED_OPTION, ['name' => 'Acme Shop', 'at' => time()]);
-$smoke_hold_registry(['wppilot/get-post', 'acme/list-orders', 'acme/delete-orders', 'acme/refund', 'wppilot/new-free-ability', 'mcp-adapter/discover-abilities']);
+$smoke_hold_registry(['wppilot/get-post', 'acme/list-orders', 'acme/delete-orders', 'acme/refund', 'wppilot/new-free-ability', 'gobuildwp/new-kit-ability', 'mcp-adapter/discover-abilities']);
 wppilot_apply_ability_policy();
 $smoke_held = wppilot_ability_hold_enforced();
 smoke_check(array_keys($smoke_held) === ['acme/delete-orders', 'acme/refund'], 'wrong abilities held: ' . json_encode(array_keys($smoke_held)));

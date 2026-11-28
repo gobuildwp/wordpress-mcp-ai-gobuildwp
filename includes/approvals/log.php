@@ -60,6 +60,17 @@ function wppilot_approval_log_events(): array
         'app-rejected' => __('New app dismissed', domain: 'wppilot'),
         'agents-paused' => __('Agents paused from GoBuildWP Cloud', domain: 'wppilot'),
         'agents-resumed' => __('Agents resumed from GoBuildWP Cloud', domain: 'wppilot'),
+        // includes/mail-hold.php
+        'mail-held' => __('Email held', domain: 'wppilot'),
+        'mail-refused' => __('Email not sent or held', domain: 'wppilot'),
+        'mail-released' => __('Held email sent', domain: 'wppilot'),
+        'mail-discarded' => __('Held email discarded', domain: 'wppilot'),
+        'mail-expired' => __('Held email expired', domain: 'wppilot'),
+        // includes/approvals/levels.php
+        'approval-level-changed' => __('Approval level changed', domain: 'wppilot'),
+        // includes/access/managers.php
+        'managers-changed' => __('Management access changed', domain: 'wppilot'),
+        'uninstall-delete-chosen' => __('Chose to delete designs and skills on uninstall', domain: 'wppilot'),
     ];
 }
 

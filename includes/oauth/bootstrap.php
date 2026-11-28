@@ -40,7 +40,7 @@ if (defined('WP_CLI') && constant('WP_CLI') === true) {
  */
 function resource_identifier(): string
 {
-    return rest_url('mcp/wppilot-oauth');
+    return \wppilot_public_url(rest_url('mcp/wppilot-oauth'));
 }
 
 /**

@@ -33,6 +33,8 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+require_once __DIR__ . '/hosting.php';
+
 const ECHO_ROUTE = '/troubleshoot/doctor-echo';
 
 /** Carries the one-time probe id even when the web server strips Authorization. */
@@ -847,6 +849,8 @@ function run(?callable $request = null): array
         'SERVER_SOFTWARE: ' . $server_software,
         isset($anonymous_class['headers']['server']) ? 'Server header: ' . $anonymous_class['headers']['server'] : '',
     ])), $stack === 'litespeed' ? __('OpenLiteSpeed does not apply .htaccess changes by itself: rules must be added in WebAdmin and loaded with a graceful restart.', domain: 'wppilot') : '');
+
+    $checks[] = check_hosting(hosting([$anonymous_class['headers']]));
 
     $checks[] = check_mcp_probe('mcp_anonymous', __('MCP endpoint, no credentials', domain: 'wppilot'), $anonymous_class, probe_evidence('POST ' . $mcp_url, $anonymous_class, $anonymous['error']), true, $mcp_path, $home_path);
 

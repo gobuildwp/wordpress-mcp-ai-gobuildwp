@@ -98,6 +98,13 @@ function wppilot_register_chat_routes(): void
         'callback' => 'wppilot_chat_rest_approval',
         'permission_callback' => 'wppilot_chat_rest_permission',
     ]);
+
+    // POST rather than GET: the body names chat turns, and the report is built fresh each time.
+    register_rest_route(route_namespace: WPPILOT_CHAT_REST_NAMESPACE, route: '/chat/bug-report', args: [
+        'methods' => WP_REST_Server::CREATABLE,
+        'callback' => 'wppilot_chat_rest_bug_report',
+        'permission_callback' => 'wppilot_chat_rest_permission',
+    ]);
 }
 
 function wppilot_chat_rest_permission(): bool|WP_Error
@@ -145,7 +152,8 @@ function wppilot_chat_rest_create_session(WP_REST_Request $request): array|WP_Er
     if (is_wp_error($attachments)) {
         return $attachments;
     }
-    if ($message === '' && $attachments === []) {
+    $element_refs = wppilot_chat_request_element_refs($params);
+    if ($message === '' && $attachments === [] && $element_refs === []) {
         return new WP_Error('wppilot_chat_missing_message', __('Message is required.', domain: 'wppilot'), [
             'status' => 400,
         ]);
@@ -172,6 +180,7 @@ function wppilot_chat_rest_create_session(WP_REST_Request $request): array|WP_Er
                 'role' => 'user',
                 'content' => $message,
                 'attachments' => $attachments,
+                'element_refs' => $element_refs,
                 'created_at' => $now,
             ],
         ],
@@ -235,7 +244,8 @@ function wppilot_chat_rest_update_session(WP_REST_Request $request): array|WP_Er
     if (is_wp_error($attachments)) {
         return $attachments;
     }
-    if ($message === '' && $attachments === []) {
+    $element_refs = wppilot_chat_request_element_refs($params);
+    if ($message === '' && $attachments === [] && $element_refs === []) {
         $session['updated_at'] = time();
         wppilot_chat_save_session($session);
 
@@ -249,6 +259,7 @@ function wppilot_chat_rest_update_session(WP_REST_Request $request): array|WP_Er
         'role' => 'user',
         'content' => $message,
         'attachments' => $attachments,
+        'element_refs' => $element_refs,
         'created_at' => $now,
     ];
     $session['messages'] = $messages;
@@ -294,7 +305,12 @@ function wppilot_chat_rest_edit_message(
         }
     }
 
-    if ($message === '' && $attachments === []) {
+    $element_refs = wppilot_chat_message_element_refs($messages[$message_index]);
+    if (is_array($params) && array_key_exists('element_refs', $params)) {
+        $element_refs = wppilot_chat_request_element_refs($params);
+    }
+
+    if ($message === '' && $attachments === [] && $element_refs === []) {
         return new WP_Error('wppilot_chat_missing_message', __('Message is required.', domain: 'wppilot'), [
             'status' => 400,
         ]);
@@ -303,6 +319,7 @@ function wppilot_chat_rest_edit_message(
     $now = time();
     $messages[$message_index]['content'] = $message;
     $messages[$message_index]['attachments'] = $attachments;
+    $messages[$message_index]['element_refs'] = $element_refs;
     $session['messages'] = array_slice($messages, offset: 0, length: $message_index + 1);
     $session['tool_calls'] = wppilot_chat_tool_calls_for_messages(
         $session,

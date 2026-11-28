@@ -15,6 +15,10 @@ error, or an update was rolled back.
   happened to be, not the culprit. Do not tell the person to deactivate that plugin; say the site
   ran out of memory (or time), and that the PHP memory limit, or whatever made requests heavier
   at that moment, needs looking at.
+- `php_warnings`: warnings, notices and deprecations, most frequent first, same fields. They
+  did not break a page. Mention them only when they explain the problem asked about (a warning
+  from the same plugin, or one with a high `count`), and never call one a fatal. An empty list
+  can just mean the site reports no warnings (production sites hide notices and deprecations).
 - `paused_extensions`: WordPress's recovery mode paused these after a fatal. They stay paused only
   for the administrator in recovery mode; visitors still run them.
 - `update_failures`: updates the safe-update tool rolled back, with the reason it gave.

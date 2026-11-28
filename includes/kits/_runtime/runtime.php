@@ -450,11 +450,66 @@ function load_kits(string $kits_dir, array $only = []): array
                 continue;
             }
         }
-        queue($manifest, is_array($descriptor['ability_files'] ?? null) ? $descriptor['ability_files'] : []);
+        $files = is_array($descriptor['ability_files'] ?? null) ? $descriptor['ability_files'] : [];
+        seen_kit($manifest, count($files));
+        // A kit the site owner switched off still boots, so its undo strategies, jobs and live
+        // behaviour (a redirect rule, maintenance mode) keep working, but it registers no abilities.
+        $off = switched_off($slug);
+        if ($off !== '') {
+            $report['skipped'][$slug] = $off;
+            continue;
+        }
+        queue($manifest, $files);
         $report['loaded'][] = $slug;
     }
     registry($report);
     return $report;
+}
+
+/**
+ * Why the host switched this kit off, or '' when it is on. A host without the
+ * kit-switched-off extension point (the standalone host) switches nothing off.
+ */
+function switched_off(string $slug): string
+{
+    if (!has_host()) {
+        return '';
+    }
+    $check = host()->extension('kit-switched-off');
+    if (!is_callable($check)) {
+        return '';
+    }
+    try {
+        $reason = $check($slug);
+    } catch (\Throwable) {
+        return '';
+    }
+    return is_string($reason) ? $reason : '';
+}
+
+/**
+ * Every kit that booted, with what an admin screen needs to list it.
+ *
+ * @param array<string, mixed>|null $manifest
+ * @return array<string, array{slug: string, tier: string, categories: list<string>, abilities: int, dir: string}>
+ */
+function seen_kit(?array $manifest = null, int $abilities = 0): array
+{
+    /** @var array<string, array{slug: string, tier: string, categories: list<string>, abilities: int, dir: string}> $kits */
+    static $kits = [];
+    if ($manifest !== null) {
+        $slug = (string) ($manifest['slug'] ?? '');
+        // kit.json keys its categories by slug.
+        $categories = array_values(array_map('strval', array_keys((array) ($manifest['categories'] ?? []))));
+        $kits[$slug] = [
+            'slug' => $slug,
+            'tier' => (string) ($manifest['tier'] ?? ''),
+            'categories' => $categories,
+            'abilities' => $abilities,
+            'dir' => (string) ($manifest['dir'] ?? ''),
+        ];
+    }
+    return $kits;
 }
 
 /**

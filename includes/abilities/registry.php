@@ -66,6 +66,31 @@ function wppilot_ability_meta(mixed $ability): array
 }
 
 /**
+ * The input to hand check_permissions() when calling it outside execute().
+ *
+ * From WordPress 7.2, execute() runs prepare_input() - defaults, validation, then
+ * sanitization and type coercion - before the permission callback sees the input, and core
+ * documents that a direct check_permissions() call must pass that prepared input. Passing the
+ * raw input instead lets the callback judge a "5" where execute() would show it 5, or miss a
+ * schema default, so a direct check and the real call could disagree. A WP_Error here means
+ * execute() would refuse the input too; callers treat it as the refusal. Before 7.2 there is
+ * no prepare_input(), and normalize_input() (defaults only) is what execute() itself ran.
+ *
+ * @return mixed|WP_Error
+ */
+function wppilot_ability_permission_input(WP_Ability $ability, mixed $input): mixed
+{
+    if (method_exists($ability, 'prepare_input')) {
+        return $ability->prepare_input($input);
+    }
+    if (method_exists($ability, 'normalize_input')) {
+        return $ability->normalize_input($input);
+    }
+
+    return $input;
+}
+
+/**
  * Whether an ability is published to GoBuildWP's MCP surface.
  *
  * `mcp.public` is GoBuildWP's own flag and stays authoritative. WordPress 7.1 added a

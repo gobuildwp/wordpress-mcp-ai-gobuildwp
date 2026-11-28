@@ -31,6 +31,7 @@ return [
     'ability_files' => [
         __DIR__ . '/src/abilities/audit-content.php',
         __DIR__ . '/src/abilities/audit-content-status.php',
+        __DIR__ . '/src/abilities/list-structured-data.php',
     ],
     'boot' => static function (Host $host): void {
         $host->jobs()->register(JOB_KIND, __NAMESPACE__ . '\step');

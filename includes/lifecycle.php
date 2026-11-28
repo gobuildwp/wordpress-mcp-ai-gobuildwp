@@ -210,6 +210,10 @@ function wppilot_deactivate_current_site(): void
     if (defined('WPPILOT_APPROVAL_LOG_PRUNE_HOOK')) {
         wp_clear_scheduled_hook(WPPILOT_APPROVAL_LOG_PRUNE_HOOK);
     }
+    // Held email stays held while deactivated (never sent); the prune is re-scheduled when more is held.
+    if (defined('WPPILOT_HELD_MAIL_PRUNE_HOOK')) {
+        wp_clear_scheduled_hook(WPPILOT_HELD_MAIL_PRUNE_HOOK);
+    }
     // Expired restore points are copies of site files under uploads; a deactivated plugin no longer
     // runs the hourly cleanup, so drop them now. Unexpired ones stay for undo after reactivation.
     wp_clear_scheduled_hook('gobuildwp_restore_points_cleanup');

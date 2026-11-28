@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Plugin Name: GoBuildWP
  * Plugin URI: https://gobuildwp.com
  * Description: WordPress MCP server with free Elementor MCP editing. Connects Claude, Codex, Cursor and other AI clients to typed WordPress abilities over MCP, with OAuth 2.1, safety profiles, change evidence and rollback.
- * Version: 1.21.0
+ * Version: 1.22.0
  * Requires at least: 6.9
  * Requires PHP: 8.0
  * Update URI: https://gobuildwp.com/wppilot/
@@ -133,8 +133,13 @@ require_once __DIR__ . '/includes/access/drafts-only.php';
 require_once __DIR__ . '/includes/access/connection-levels.php';
 require_once __DIR__ . '/includes/access/ability-hold.php';
 require_once __DIR__ . '/includes/config-locks.php';
+require_once __DIR__ . '/includes/access/managers.php';
+require_once __DIR__ . '/includes/features.php';
 require_once __DIR__ . '/includes/access/connection-survival.php';
 wppilot_connection_survival_register_hooks();
+require_once __DIR__ . '/includes/access/login-url.php';
+require_once __DIR__ . '/includes/access/public-url.php';
+require_once __DIR__ . '/includes/access/svg-uploads.php';
 require_once __DIR__ . '/includes/output-guard.php';
 require_once __DIR__ . '/includes/rate-limit.php';
 require_once __DIR__ . '/includes/gate-pipeline.php';
@@ -143,6 +148,8 @@ require_once __DIR__ . '/includes/confirmation.php';
 require_once __DIR__ . '/includes/approvals/log.php';
 require_once __DIR__ . '/includes/approvals/session.php';
 wppilot_approval_log_register_hooks();
+require_once __DIR__ . '/includes/approvals/levels.php';
+require_once __DIR__ . '/includes/mail-hold.php';
 require_once __DIR__ . '/includes/foreign-gate.php';
 require_once __DIR__ . '/includes/change-log.php';
 require_once __DIR__ . '/includes/change-log-table.php';
@@ -252,6 +259,9 @@ if (is_admin()) {
     require_once __DIR__ . '/includes/admin/changes/changes.php';
     require_once __DIR__ . '/includes/admin/approvals.php';
     require_once __DIR__ . '/includes/admin/request-log.php';
+    require_once __DIR__ . '/includes/admin/held-mail.php';
+    require_once __DIR__ . '/includes/admin/deactivate-dialog.php';
+    require_once __DIR__ . '/includes/admin/features.php';
 }
 // Basic Elementor support. Self-gating: the module checks for Elementor and its
 // version floor before loading anything, so this require is inert on a site
@@ -272,6 +282,8 @@ wppilot_drafts_only_register_hooks();
 wppilot_connection_levels_register_hooks();
 wppilot_ability_hold_register_hooks();
 wppilot_config_locks_register_hooks();
+wppilot_managers_register_hooks();
+wppilot_held_mail_register_hooks();
 wppilot_ledger_chain_register_hooks();
 wppilot_output_guard_register_hooks();
 // WordPress 7.1 and newer. Inert on 6.9 and 7.0, where the filter never fires

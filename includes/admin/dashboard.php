@@ -927,7 +927,7 @@ function wppilot_dashboard_endpoint_rows(): array
             // people looking for a separate access-token address that does not
             // exist.
             'label' => __('MCP endpoint (application password or access token)', domain: 'wppilot'),
-            'url' => rest_url('mcp/wppilot'),
+            'url' => wppilot_public_url(rest_url('mcp/wppilot')),
         ],
     ];
 
@@ -942,7 +942,7 @@ function wppilot_dashboard_endpoint_rows(): array
 
     $rows[] = [
         'label' => __('MCP endpoint (OAuth)', domain: 'wppilot'),
-        'url' => rest_url('mcp/wppilot-oauth'),
+        'url' => wppilot_public_url(rest_url('mcp/wppilot-oauth')),
     ];
     $rows[] = [
         'label' => __('Protected resource metadata', domain: 'wppilot'),
@@ -950,7 +950,7 @@ function wppilot_dashboard_endpoint_rows(): array
     ];
     $rows[] = [
         'label' => __('Authorization server metadata', domain: 'wppilot'),
-        'url' => home_url(\WPPilot\OAuth\Endpoints\Discovery\AUTHORIZATION_SERVER),
+        'url' => wppilot_public_url(home_url(\WPPilot\OAuth\Endpoints\Discovery\AUTHORIZATION_SERVER)),
     ];
 
     return $rows;

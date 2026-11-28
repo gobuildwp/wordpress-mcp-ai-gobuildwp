@@ -113,6 +113,10 @@ require_once dirname(__DIR__) . '/includes/oauth/client-id-metadata.php';
 // digesting, and the route boundary a token identity is allowed to cross — run
 // without a database. Storage itself is integration territory.
 require_once dirname(__DIR__) . '/includes/tokens.php';
+// The server address override every advertised URL passes through. Pure string work plus
+// one option read; with no override set it returns each URL unchanged.
+require_once dirname(__DIR__) . '/includes/access/public-url.php';
+require_once dirname(__DIR__) . '/includes/access/svg-uploads.php';
 require_once dirname(__DIR__) . '/includes/device-auth.php';
 require_once dirname(__DIR__) . '/includes/oauth/middleware.php';
 

@@ -199,7 +199,7 @@ function runtime_context(): array
     $modern_urls = [];
     foreach (['wppilot', 'wppilot-oauth'] as $route) {
         if (\WPPilot\Mcp\is_mcp_route('/mcp/' . $route)) {
-            $modern_urls[] = rest_url('mcp/' . $route);
+            $modern_urls[] = \wppilot_public_url(rest_url('mcp/' . $route));
         }
     }
 
@@ -212,17 +212,17 @@ function runtime_context(): array
 
     return [
         'version' => \WPPilot\Mcp\server_version(),
-        'mcp_url' => rest_url('mcp/wppilot'),
-        'oauth_url' => $oauth ? rest_url('mcp/wppilot-oauth') : '',
-        'alias_url' => $owns_adapter ? rest_url('mcp/mcp-adapter-default-server') : '',
-        'card_url' => rest_url('mcp' . REST_ROUTE),
-        'well_known_url' => home_url(WELL_KNOWN_PATH),
+        'mcp_url' => \wppilot_public_url(rest_url('mcp/wppilot')),
+        'oauth_url' => $oauth ? \wppilot_public_url(rest_url('mcp/wppilot-oauth')) : '',
+        'alias_url' => $owns_adapter ? \wppilot_public_url(rest_url('mcp/mcp-adapter-default-server')) : '',
+        'card_url' => \wppilot_public_url(rest_url('mcp' . REST_ROUTE)),
+        'well_known_url' => \wppilot_public_url(home_url(WELL_KNOWN_PATH)),
         'modern_urls' => $modern_urls,
         'app_passwords' => function_exists('wppilot_app_passwords_status') && \wppilot_app_passwords_status()['available'],
-        'protected_resource_metadata' => $oauth ? home_url('/.well-known/oauth-protected-resource') : '',
+        'protected_resource_metadata' => $oauth ? \wppilot_public_url(home_url('/.well-known/oauth-protected-resource')) : '',
         // The OIDC append form: served by this install even when WordPress lives in a subdirectory,
         // unlike the RFC 8414 insert form, which needs the domain root (see oauth/endpoints/discovery.php).
-        'authorization_server_metadata' => $oauth ? home_url('/.well-known/openid-configuration') : '',
+        'authorization_server_metadata' => $oauth ? \wppilot_public_url(home_url('/.well-known/openid-configuration')) : '',
         'profiles' => $profiles,
         'modern_version' => \WPPilot\Mcp\VERSION_MODERN,
         'legacy_version' => \WPPilot\Mcp\VERSION_LEGACY,

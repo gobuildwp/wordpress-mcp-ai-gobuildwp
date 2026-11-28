@@ -95,6 +95,7 @@ function load(): void
             'helpers/wppilot-unknown-keys.php',
             'helpers/wppilot-atomic-values.php',
             'helpers/wppilot-settings-validation.php',
+            'helpers/wppilot-element-manager.php',
             'helpers/wppilot-variants.php',
             'helpers/wppilot-styles-map.php',
             'helpers/wppilot-page-io.php',

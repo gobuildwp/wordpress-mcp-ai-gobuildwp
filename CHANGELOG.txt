@@ -1,3 +1,21 @@
+v1.22.0 (2026-11-28)
+* New: llms.txt kit. gobuildwp/llms-txt-status says what already answers /llms.txt (a physical file, another plugin, this kit or nothing); llms-txt-preview builds one in the llmstxt.org format without saving; set-llms-txt switches it on or off. It is served from a setting, never written as a file, and it refuses to start while a physical llms.txt or another plugin's already answers.
+* New: batch-run kit. gobuildwp/batch-read and gobuildwp/batch-run run up to 20 abilities in one call, in order. Every step runs exactly as a direct call would, with its own permission check, safety profile and change-log entry, so a batch never gets past a refusal a single call would get.
+* New: held email, on by default. Email that WordPress sends during agent work (an MCP or token request, Chat, or any ability run), such as a password reset, an order note or a form autoresponder, is held instead of sent. A person sends or discards it on GoBuildWP > Held email; agents can only list it (wppilot/list-held-mails). Mail from wp-admin, cron and visitors is untouched. Held mail is discarded, never sent, after 7 days, and past 200 held mails or 1 MB per mail it is refused. Turn the hold off in settings if agent work must send mail straight away.
+* New: list-structured-data reads the JSON-LD a page actually serves, from any plugin or theme, and names problems (invalid JSON, missing @context or @type).
+* New: php-compat-check gives read-only PHP upgrade hints for the active plugins and theme. An unknown component is an error, not an empty pass.
+* New: gobuildwp/integrity-quick-check compares WordPress core and WordPress.org plugin files with their published checksums.
+* New: chat can pick a page element as a reference for the agent, and file a bug report from the conversation.
+* New: Site issues now records PHP warnings, notices and deprecations as well as fatal errors, grouped by type, file, line and message (50 kept). Writes are skipped when nothing new happened in the last minute, so counts are a lower bound.
+* Fixed: an ability that returned {success: false} was reported to the MCP client as a success, so for example an Elementor edit against a missing element read as done. It is now a tool error, and the receipt is kept.
+* Fixed: the Elementor editor died with a critical error on sites with a 256 MB memory limit, because the GoBuildWP menu count loaded the whole ability registry on every admin page. The count no longer loads it; peak memory on the editor dropped from 262 MB to 227 MB in testing.
+* Fixed: WooCommerce product, order, review, download and webhook dates came back as local time labelled +00:00, hours off on any site not on UTC. They now carry the site's real offset.
+* Fixed: gutenberg-write-content refused every dynamic block, because it accepted only wppilot/* blocks and none are registered there. It now also accepts the wppilot-generated/* blocks GoBuildWP Pro's code generator registers.
+* Fixed: administrators left off the management list saw a menu, admin bar item, dashboard widget and Pro licence notice that all led to a 403. These are hidden; such an administrator can still pause agents as an emergency stop, but only a manager can resume.
+* Fixed: behind a proxy, the server card advertised well-known and OAuth addresses on the internal URL. They now use the public URL.
+* Fixed: structured data with relative URLs now resolves them against the site address; the Approvals screen printed "Array" for the profile name; the Gutenberg pending-change conflict message ended in ": ."; safe-fetch answered a mistyped URL with a 500 instead of a 400; ledger entries filed under a label triggered a _doing_it_wrong notice.
+* Changed: admin paragraph and list colours no longer override .description and status text.
+
 v1.21.0 (2026-11-17)
 * Fixed: undoing a post change after a visitor commented on that post restored the post exactly and then reported that the restore did not match, because the comment count had moved. The comment count is no longer compared.
 * Fixed: an agent on a Read Only connection or a narrow access token that called a write ability got "blocked by the production safety profile", which sent it and its person to the wrong setting. It now gets the same connection-level or token-scope refusal that names the connection or token and where to change it.

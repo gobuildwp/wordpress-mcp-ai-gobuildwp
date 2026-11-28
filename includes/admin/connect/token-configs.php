@@ -763,6 +763,32 @@ function wppilot_build_token_vscode_family_configs(string $url, string $name, st
             sprintf($add_to, '<code>mcp.json</code>'),
             wppilot_amazon_q_kiro_paths(),
         ),
+        // Hermes takes `url` + `headers` under mcp_servers in config.yaml; Warp
+        // the same pair under mcpServers. Sources in wppilot_clients().
+        'hermes' => wppilot_token_entry(
+            wppilot_hermes_yaml($name, [
+                'url' => $url,
+                'headers' => ['Authorization' => wppilot_token_auth_header($token)],
+            ]),
+            sprintf(
+                /* translators: %s: config file name wrapped in <code> tags */
+                __('Add to %s, then run /reload-mcp in Hermes.', domain: 'wppilot'),
+                '<code>config.yaml</code>',
+            ),
+            wppilot_hermes_paths(),
+        ),
+        'warp' => wppilot_token_entry(
+            wppilot_token_json([
+                'mcpServers' => [
+                    $name => [
+                        'url' => $url,
+                        'headers' => ['Authorization' => wppilot_token_auth_header($token)],
+                    ],
+                ],
+            ]),
+            sprintf($add_to, '<code>.mcp.json</code>'),
+            wppilot_warp_paths(),
+        ),
         'opencode' => wppilot_token_entry(
             wppilot_token_opencode_json($name, $url, $token),
             sprintf($add_to, '<code>opencode.json</code>'),

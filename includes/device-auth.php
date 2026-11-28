@@ -221,7 +221,7 @@ function wppilot_device_start(string $client_name, string $ip, string $user_agen
     $index[$hash] = ['user' => $record['user'], 'expires' => $expires, 'ip' => $ip];
     wppilot_device_save_index($index);
 
-    $uri = admin_url('admin.php?page=' . WPPILOT_DEVICE_ADMIN_PAGE);
+    $uri = wppilot_public_url(admin_url('admin.php?page=' . WPPILOT_DEVICE_ADMIN_PAGE));
 
     return [
         'device_code' => $device_code,

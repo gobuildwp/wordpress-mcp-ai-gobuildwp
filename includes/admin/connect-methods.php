@@ -535,6 +535,13 @@ function wppilot_build_oauth_native_more(string $mcp_url, string $mcp_name): arr
             wppilot_oauth_add_to('mcp.json'),
             wppilot_amazon_q_kiro_paths(),
         ),
+        // https://docs.warp.dev/agents/capabilities/mcp — a URL server with no
+        // credentials makes Warp open its own browser sign-in.
+        'warp' => wppilot_oauth_code_entry(
+            wppilot_oauth_json('mcpServers', $mcp_name, ['url' => $mcp_url]),
+            wppilot_oauth_add_to('.mcp.json'),
+            wppilot_warp_paths(),
+        ),
     ];
 }
 
@@ -576,6 +583,18 @@ function wppilot_build_oauth_native_agents(string $mcp_url, string $mcp_name): a
                 /* translators: %s: sign-in command in <code> tags */
                 __('To sign in, start a new Kimi Code session and run %s.', domain: 'wppilot'),
                 '<code>/mcp-config login ' . esc_html($mcp_name) . '</code>',
+            ),
+        ),
+        // https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp —
+        // `auth: oauth` runs OAuth 2.1 with PKCE in the browser.
+        'hermes' => wppilot_oauth_code_entry(
+            wppilot_hermes_yaml($mcp_name, ['url' => $mcp_url, 'auth' => 'oauth']),
+            wppilot_oauth_add_to('config.yaml'),
+            wppilot_hermes_paths(),
+            sprintf(
+                /* translators: %s: sign-in command in <code> tags */
+                __('Run /reload-mcp in Hermes after saving. If no browser opens, run %s.', domain: 'wppilot'),
+                '<code>hermes mcp login ' . esc_html($mcp_name) . '</code>',
             ),
         ),
         // https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/ —
@@ -954,6 +973,11 @@ function wppilot_build_oauth_bridge_special(string $mcp_url, string $mcp_name, a
             wppilot_oauth_add_to('openclaw.json'),
             wppilot_openclaw_paths(),
         ),
+        'hermes' => wppilot_oauth_code_entry(
+            wppilot_hermes_yaml($mcp_name, $server),
+            wppilot_oauth_add_to('config.yaml'),
+            wppilot_hermes_paths(),
+        ),
     ];
 }
 
@@ -1037,6 +1061,11 @@ function wppilot_build_oauth_bridge_standard(string $mcp_servers_json, string $s
             $mcp_servers_json,
             wppilot_oauth_add_to('mcp.json'),
             wppilot_amazon_q_kiro_paths(),
+        ),
+        'warp' => wppilot_oauth_code_entry(
+            $mcp_servers_json,
+            wppilot_oauth_add_to('.mcp.json'),
+            wppilot_warp_paths(),
         ),
         'grok-desktop' => wppilot_oauth_code_entry($mcp_servers_json, wppilot_oauth_unverified_hint('Grok'), []),
         'gemini-desktop' => wppilot_oauth_code_entry($mcp_servers_json, wppilot_oauth_unverified_hint('Gemini'), []),

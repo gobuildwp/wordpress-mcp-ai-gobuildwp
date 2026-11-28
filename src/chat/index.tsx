@@ -6,6 +6,9 @@ import {
 	Spinner,
 	ToggleControl,
 } from '@wordpress/components';
+import { BugReportModal } from './bug-report';
+import { ElementPickerModal, MAX_ELEMENT_REFS, elementRefDescription, elementRefLabel } from './element-picker';
+import type { ElementRef, PickedImage } from './element-picker';
 import './style.css';
 
 type ChatStatus = {
@@ -19,6 +22,7 @@ type ChatMessage = {
 	role: 'user' | 'assistant' | 'tool';
 	content: string;
 	attachments?: ChatAttachment[];
+	element_refs?: ElementRef[];
 	created_at: number;
 };
 
@@ -140,6 +144,7 @@ declare global {
 			connectorsUrl: string;
 			consented: boolean;
 			backUrl: string;
+			homeUrl?: string;
 		};
 		SpeechRecognition?: SpeechRecognitionConstructor;
 		webkitSpeechRecognition?: SpeechRecognitionConstructor;
@@ -374,6 +379,9 @@ function App() {
 	const [supportsVoiceInput, setSupportsVoiceInput] = useState(false);
 	const [isListening, setIsListening] = useState(false);
 	const [pendingAttachments, setPendingAttachments] = useState<ChatAttachment[]>([]);
+	const [pendingElementRefs, setPendingElementRefs] = useState<ElementRef[]>([]);
+	const [pickerOpen, setPickerOpen] = useState(false);
+	const [bugReportOpen, setBugReportOpen] = useState(false);
 	const [pendingMessage, setPendingMessage] = useState<ChatMessage | null>(null);
 	const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 	const [awaitingContinue, setAwaitingContinue] = useState<ChatSession | null>(null);
@@ -796,7 +804,7 @@ function App() {
 
 	const sendMessage = async () => {
 		const message = draft.trim();
-		if (message === '' && pendingAttachments.length === 0) {
+		if (message === '' && pendingAttachments.length === 0 && pendingElementRefs.length === 0) {
 			return;
 		}
 		if (pendingAttachments.length > 0 && !canAttachImages) {
@@ -816,12 +824,14 @@ function App() {
 			role: 'user',
 			content: message,
 			attachments: pendingAttachments,
+			element_refs: pendingElementRefs,
 			created_at: Math.floor(Date.now() / 1000),
 		});
 		try {
 			const payload = {
 				message,
 				attachments: pendingAttachments,
+				element_refs: pendingElementRefs,
 			};
 			const body = activeSession
 				? await api<{ session: ChatSession }>(`/chat/sessions/${activeSession.id}`, {
@@ -839,6 +849,7 @@ function App() {
 			}
 			setDraft('');
 			setPendingAttachments([]);
+			setPendingElementRefs([]);
 			replaceSession(body.session);
 			setPendingMessage(null);
 			await runLoop(body.session, run);
@@ -857,7 +868,7 @@ function App() {
 		if (!activeSession || message.role !== 'user') {
 			return false;
 		}
-		if (content.trim() === '' && (message.attachments || []).length === 0) {
+		if (content.trim() === '' && (message.attachments || []).length === 0 && (message.element_refs || []).length === 0) {
 			setError('Message is required.');
 			return false;
 		}
@@ -1062,7 +1073,35 @@ function App() {
 		: 'No model selected';
 	const currentModelLabel = selectedModelLabel || activeSessionModelLabel;
 	const canPickMoreImages = status.available && !isBusy && pendingAttachments.length < MAX_ATTACHMENTS_PER_MESSAGE;
-	const hasDraftMessage = draft.trim() !== '' || pendingAttachments.length > 0;
+	const hasDraftMessage = draft.trim() !== '' || pendingAttachments.length > 0 || pendingElementRefs.length > 0;
+	const canPickElement = status.available && !isBusy && pendingElementRefs.length < MAX_ELEMENT_REFS;
+
+	const addPickedElement = (ref: ElementRef, image: PickedImage | null, note: string) => {
+		setPickerOpen(false);
+		setPendingElementRefs((current) => [...current, ref].slice(0, MAX_ELEMENT_REFS));
+		if (image) {
+			if (pendingAttachments.length >= MAX_ATTACHMENTS_PER_MESSAGE) {
+				setError(`The element was added, but not its screenshot: attach up to ${MAX_ATTACHMENTS_PER_MESSAGE} images per message.`);
+				return;
+			}
+			setPendingAttachments((current) => [...current, image].slice(0, MAX_ATTACHMENTS_PER_MESSAGE));
+		}
+		setError(note);
+	};
+
+	const requestBugReport = (body: Record<string, unknown>) => api<{ report: string; filename: string }>('/chat/bug-report', {
+		method: 'POST',
+		body: JSON.stringify(body),
+	});
+
+	const bugReportModal = bugReportOpen && (
+		<BugReportModal
+			sessionId={activeSession?.id || ''}
+			turns={activeSession?.messages || []}
+			request={requestBugReport}
+			onClose={() => setBugReportOpen(false)}
+		/>
+	);
 	const chatReady = status.available && !modelsLoading && modelOptions.length > 0;
 
 	const acceptConsent = async () => {
@@ -1116,9 +1155,13 @@ function App() {
 									Set up a provider in WordPress Connectors
 								</Button>
 							)}
+							<Button variant="link" className="wppilot-chat__bug-link" onClick={() => setBugReportOpen(true)}>
+								Report a bug
+							</Button>
 						</>
 					)}
 				</div>
+				{bugReportModal}
 			</div>
 		);
 	}
@@ -1141,6 +1184,7 @@ function App() {
 								setActiveId('');
 								setDraft('');
 								setPendingAttachments([]);
+								setPendingElementRefs([]);
 							}}
 							disabled={isBusy}
 						>
@@ -1189,6 +1233,15 @@ function App() {
 								<strong>GoBuildWP Chat</strong>
 								<span>{currentModelLabel}</span>
 							</div>
+							<Button
+								variant="tertiary"
+								size="compact"
+								className="wppilot-chat__bug-button"
+								onClick={() => setBugReportOpen(true)}
+							>
+								Report a bug
+							</Button>
+							{bugReportModal}
 							<ToggleControl
 								label="Allow everything"
 								checked={yoloMode}
@@ -1315,6 +1368,22 @@ function App() {
 										))}
 									</div>
 								)}
+								{pendingElementRefs.length > 0 && (
+									<ul className="wppilot-chat__element-refs" aria-label="Picked elements">
+										{pendingElementRefs.map((ref, index) => (
+											<li className="wppilot-chat__element-ref" key={`${ref.selector}-${index}`} title={ref.selector}>
+												<span className="wppilot-chat__element-ref-icon" aria-hidden="true" />
+												<span className="wppilot-chat__element-ref-label">{elementRefDescription(ref)}</span>
+												<button
+													type="button"
+													aria-label={`Remove picked element ${elementRefLabel(ref)}`}
+													onClick={() => setPendingElementRefs((current) => current.filter((_, i) => i !== index))}
+													disabled={isBusy}
+												/>
+											</li>
+										))}
+									</ul>
+								)}
 								<textarea
 									className="wppilot-chat__prompt"
 									aria-label="Message"
@@ -1325,7 +1394,7 @@ function App() {
 										if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.nativeEvent.isComposing) {
 											return;
 										}
-										if (!canSend || isBusy || (draft.trim() === '' && pendingAttachments.length === 0)) {
+										if (!canSend || isBusy || !hasDraftMessage) {
 											return;
 										}
 
@@ -1363,6 +1432,22 @@ function App() {
 										}}
 										disabled={!canPickMoreImages}
 									/>
+									<button
+										type="button"
+										className="wppilot-chat__icon-button wppilot-chat__icon-button--pick"
+										aria-label="Pick an element on the page"
+										title={pendingElementRefs.length >= MAX_ELEMENT_REFS ? `Up to ${MAX_ELEMENT_REFS} elements per message` : 'Pick an element on the page'}
+										onClick={() => setPickerOpen(true)}
+										disabled={!canPickElement}
+									/>
+									{pickerOpen && (
+										<ElementPickerModal
+											startUrl={config.homeUrl || '/'}
+											canCaptureImage={canAttachImages && pendingAttachments.length < MAX_ATTACHMENTS_PER_MESSAGE}
+											onPick={addPickedElement}
+											onClose={() => setPickerOpen(false)}
+										/>
+									)}
 									<div className="wppilot-chat__model-controls">
 										<ModelSelect
 											options={modelOptions}
@@ -1748,6 +1833,7 @@ function MessageBubble({
 	const [editDraft, setEditDraft] = useState(message.content);
 	const [isSaving, setIsSaving] = useState(false);
 	const attachments = message.attachments || [];
+	const elementRefs = message.element_refs || [];
 	const canEdit = message.role === 'user' && !disabled;
 
 	useEffect(() => {
@@ -1798,6 +1884,16 @@ function MessageBubble({
 					))}
 				</div>
 			)}
+			{elementRefs.length > 0 && (
+				<ul className="wppilot-chat__element-refs is-sent" aria-label="Picked elements">
+					{elementRefs.map((ref, index) => (
+						<li className="wppilot-chat__element-ref" key={`${ref.selector}-${index}`} title={ref.selector}>
+							<span className="wppilot-chat__element-ref-icon" aria-hidden="true" />
+							<span className="wppilot-chat__element-ref-label">{elementRefDescription(ref)}</span>
+						</li>
+					))}
+				</ul>
+			)}
 			{isEditing ? (
 				<div className="wppilot-chat__message-editor">
 					<textarea
@@ -1829,7 +1925,7 @@ function MessageBubble({
 						<Button
 							variant="primary"
 							onClick={() => void confirmEdit()}
-							disabled={isSaving || disabled || (editDraft.trim() === '' && attachments.length === 0)}
+							disabled={isSaving || disabled || (editDraft.trim() === '' && attachments.length === 0 && elementRefs.length === 0)}
 						>
 							Confirm edit
 						</Button>

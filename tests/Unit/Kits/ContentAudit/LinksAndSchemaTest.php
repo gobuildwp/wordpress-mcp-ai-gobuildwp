@@ -146,6 +146,33 @@ final class LinksAndSchemaTest extends TestCase
         self::assertCount(2, $result['problems'], 'nothing else is wrong with that markup');
     }
 
+    /** Each entity is one row, a @graph's members included; broken blocks are skipped, not listed. */
+    public function testEntitiesListsEveryEntityWithItsTypeIdAndName(): void
+    {
+        $html = self::page((string) json_encode([
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                ['@type' => 'WebSite', '@id' => 'https://example.test/#site', 'name' => 'Site'],
+                ['@type' => 'VacationRental', 'name' => 'Cabin', 'containsPlace' => ['@type' => 'Accommodation']],
+            ],
+        ])) . '<script type="application/ld+json">{"bad"</script>'
+            . self::page((string) json_encode(['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => 'Hello']));
+
+        $rows = Schema::entities($html);
+
+        self::assertCount(3, $rows);
+        self::assertSame(['WebSite'], $rows[0]['types']);
+        self::assertSame('https://example.test/#site', $rows[0]['id']);
+        self::assertSame(['VacationRental'], $rows[1]['types']);
+        self::assertSame(['Accommodation'], $rows[1]['nested_types']);
+        self::assertSame(1, $rows[1]['entity']);
+        self::assertSame(3, $rows[2]['block'], 'the broken second block still counts');
+        self::assertSame('Hello', $rows[2]['name']);
+        self::assertArrayNotHasKey('data', $rows[2]);
+        self::assertCount(1, Schema::entities($html, 1, true));
+        self::assertSame('Site', Schema::entities($html, 1, true)[0]['data']['name']);
+    }
+
     public function testOnlyJsonLdScriptsAreReadWhateverTheirCasingOrCharset(): void
     {
         $html = '<script type="application/json">{"bad json"</script>'

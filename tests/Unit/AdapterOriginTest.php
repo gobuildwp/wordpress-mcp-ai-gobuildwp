@@ -134,12 +134,12 @@ final class AdapterOriginTest extends TestCase
     {
         $this->temp = sys_get_temp_dir() . '/wppilot-adapter-origin-' . bin2hex(random_bytes(4));
         $adapter_dir = $this->temp . '/vendor/wordpress/mcp-adapter/includes/Core';
-        mkdir($adapter_dir, 0o777, true);
+        mkdir($adapter_dir, 0777, true);
         file_put_contents($adapter_dir . '/McpAdapter.php', "<?php\n");
 
         if ($adapter_version !== null) {
             $composer_dir = $this->temp . '/vendor/composer';
-            mkdir($composer_dir, 0o777, true);
+            mkdir($composer_dir, 0777, true);
             file_put_contents(
                 $composer_dir . '/jetpack_autoload_classmap.php',
                 sprintf(

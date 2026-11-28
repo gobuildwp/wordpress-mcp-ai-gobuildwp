@@ -123,7 +123,7 @@ final class ClientConfigsTest extends TestCase
         foreach ($sets as $set => $configs) {
             foreach ($configs as $key => $entry) {
                 $code = (string) ($entry['code'] ?? '');
-                if ($code === '' || ($entry['isShell'] ?? false) === true || str_starts_with($code, '[mcp_servers.')) {
+                if ($code === '' || ($entry['isShell'] ?? false) === true || str_starts_with($code, '[mcp_servers.') || str_starts_with($code, 'mcp_servers:')) {
                     continue;
                 }
                 self::assertNotNull(json_decode($code, true), "{$set}/{$key} is not valid JSON");
@@ -268,6 +268,43 @@ final class ClientConfigsTest extends TestCase
             self::assertStringContainsString('mcp-remote', (string) $public[$key]['code'], $key);
             self::assertArrayHasKey($key, self::oauthBridge(), $key);
         }
+    }
+
+    public function test_hermes_uses_yaml_under_mcp_servers(): void
+    {
+        self::assertSame('native', wppilot_clients()['hermes']['oauth']);
+        $expected = [
+            'token' => "mcp_servers:\n  " . self::NAME . ":\n    url: \"" . self::URL . "\"\n    headers:\n      Authorization: \"Bearer " . self::TOKEN . '"',
+            'oauth' => "mcp_servers:\n  " . self::NAME . ":\n    url: \"" . self::URL . "\"\n    auth: \"oauth\"",
+        ];
+        self::assertSame($expected['token'], (string) self::token()['hermes']['code']);
+        self::assertSame($expected['oauth'], (string) self::oauthPublic()['hermes']['code']);
+
+        $bridge = (string) self::oauthBridge()['hermes']['code'];
+        self::assertStringContainsString("    command: \"npx\"\n    args:\n      - \"-y\"\n      - \"mcp-remote\"", $bridge);
+
+        $password = (string) self::password()['hermes']['code'];
+        self::assertStringContainsString('@automattic/mcp-wordpress-remote', $password);
+        self::assertStringContainsString('      WP_API_PASSWORD: "abcd efgh"', $password);
+    }
+
+    public function test_hermes_yaml_quotes_values_that_would_break_the_document(): void
+    {
+        $yaml = wppilot_hermes_yaml('odd name', ['env' => ['P' => "a: b # c\n- d"]]);
+        self::assertSame("mcp_servers:\n  \"odd name\":\n    env:\n      P: \"a: b # c\\n- d\"", $yaml);
+    }
+
+    public function test_warp_uses_mcp_servers_with_a_bare_url_for_oauth(): void
+    {
+        self::assertSame('native', wppilot_clients()['warp']['oauth']);
+        self::assertSame(['url' => self::URL], self::json((string) self::oauthPublic()['warp']['code'])['mcpServers'][self::NAME]);
+
+        $server = self::json((string) self::token()['warp']['code'])['mcpServers'][self::NAME];
+        self::assertSame(self::URL, $server['url']);
+        self::assertSame('Bearer ' . self::TOKEN, $server['headers']['Authorization']);
+
+        self::assertStringContainsString('mcp-remote', (string) self::oauthBridge()['warp']['code']);
+        self::assertArrayHasKey('~/.warp/.mcp.json', array_flip(self::password()['warp']['paths']));
     }
 
     public function test_wording_fixes(): void

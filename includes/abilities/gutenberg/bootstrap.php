@@ -777,7 +777,10 @@ function validate_dynamic_only_blocks(array $blocks): ?WP_Error
 
 function is_wppilot_dynamic_block(string $name): bool
 {
-    if (!str_starts_with($name, 'wppilot/')) {
+    // GoBuildWP registers no dynamic block under `wppilot/` itself; the blocks it owns are
+    // the ones Pro's code generator writes under `wppilot-generated/`. Accepting only
+    // `wppilot/` left this direct-write path with nothing it could ever accept.
+    if (!str_starts_with($name, 'wppilot/') && !str_starts_with($name, 'wppilot-generated/')) {
         return false;
     }
 
@@ -1176,6 +1179,17 @@ function active_item_for_target(int $target_id, string $target_type): ?WP_Post
     ]);
 
     return $items[0] ?? null;
+}
+
+/**
+ * ` ("label")` for a conflict message, or nothing when the batch has no label, so an unlabelled
+ * batch does not end the sentence in a dangling ": .".
+ */
+function batch_label_suffix(string $label): string
+{
+    $label = trim($label);
+
+    return $label === '' ? '' : sprintf(' ("%s")', $label);
 }
 
 /**

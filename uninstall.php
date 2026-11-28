@@ -22,7 +22,9 @@ declare(strict_types=1);
  *   stays. The directory is inert once the plugin is gone.
  * - Designs and skills are documents somebody wrote, for the same reason. They
  *   are removed only when the site has explicitly opted in by setting
- *   wppilot_delete_content_on_uninstall; absent means keep.
+ *   wppilot_delete_content_on_uninstall; absent means keep. The Deactivate
+ *   dialog on the Plugins screen (includes/admin/deactivate-dialog.php) sets it
+ *   to '1' only after the person picks "delete" and types the confirm word.
  * - Nothing outside GoBuildWP's own prefixes is touched.
  */
 
@@ -143,6 +145,10 @@ function wppilot_uninstall_options(): array
         'wppilot_ability_hold',
         'wppilot_ability_hold_state',
         'wppilot_ability_hold_activated',
+        // includes/mail-hold.php (the queue itself goes in the prefix sweep below)
+        'wppilot_hold_agent_mail',
+        // includes/access/managers.php
+        'wppilot_managers',
         // includes/oauth/app-approval.php
         'wppilot_oauth_require_app_approval',
         'wppilot_oauth_approved_clients',
@@ -297,6 +303,8 @@ function wppilot_uninstall_cron_hooks(): array
         'gobuildwp_kit_sl_tick_soon',
         // includes/restore-points.php
         'gobuildwp_restore_points_cleanup',
+        // includes/mail-hold.php
+        'wppilot_held_mail_prune',
     ];
 }
 
@@ -492,6 +500,8 @@ function wppilot_uninstall_current_site(): void
         // includes/preview/store.php: one option per pending preview, plus the
         // compare-and-set lock each apply claims.
         'wppilot_preview_',
+        // includes/mail-hold.php: the held email index and one option per held email.
+        'wppilot_held_mail_',
         '_transient_wppilot_',
         '_transient_timeout_wppilot_',
         '_site_transient_wppilot_',

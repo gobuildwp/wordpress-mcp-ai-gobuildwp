@@ -154,6 +154,20 @@ final class WPPilotHost implements Host, ProfileGate
         if ($point === 'cloud-name') {
             return 'GoBuildWP Cloud';
         }
+        if ($point === 'held-mail-count') {
+            // How many emails the held-mail protection (includes/mail-hold.php) has held in this
+            // request. A held wp_mail() returns true without sending, so a send-test compares it.
+            return function_exists('wppilot_held_mail_held_count') ? 'wppilot_held_mail_held_count' : null;
+        }
+        if ($point === 'ability-permission-input') {
+            // The input WordPress 7.2+ hands an ability's permission callback: coerced, defaulted,
+            // or a WP_Error. A dry run checks permission against what execute() would pass.
+            return function_exists('wppilot_ability_permission_input') ? 'wppilot_ability_permission_input' : null;
+        }
+        if ($point === 'kit-switched-off') {
+            // The Features screen (includes/features.php): kits the site owner switched off.
+            return function_exists('wppilot_features_switched_off_reason') ? 'wppilot_features_switched_off_reason' : null;
+        }
         return apply_filters('wppilot_kit_extension', null, $point);
     }
 

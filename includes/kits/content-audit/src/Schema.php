@@ -73,6 +73,72 @@ final class Schema
     }
 
     /**
+     * Every JSON-LD entity in a page, one row each: where it sits, its @type, @id and name, its
+     * top-level keys, and the types it nests. With $with_data the entity itself is included too.
+     * Blocks that do not decode are left to inspect(), which reports them.
+     *
+     * @return list<array{block: int, item: int, entity: int, types: list<string>, id: string, name: string, keys: list<string>, nested_types: list<string>, data?: array<array-key, mixed>}>
+     */
+    public static function entities(string $html, int $max = 100, bool $with_data = false): array
+    {
+        $rows = [];
+        $document = Page::parse($html);
+        if ($document === null) {
+            return $rows;
+        }
+        $scripts = (new DOMXPath($document))->query('//script[@type]');
+        $block = 0;
+        foreach ($scripts === false ? [] : $scripts as $script) {
+            if (!$script instanceof \DOMElement) {
+                continue;
+            }
+            if (strtolower(trim(explode(';', $script->getAttribute('type'))[0])) !== 'application/ld+json') {
+                continue;
+            }
+            $block++;
+            /** @var mixed $data */
+            $data = json_decode(trim((string) $script->textContent), true);
+            if (!is_array($data)) {
+                continue;
+            }
+            $top = array_is_list_compat($data) ? $data : [$data];
+            foreach ($top as $position => $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $entities = isset($item['@graph']) && is_array($item['@graph']) ? $item['@graph'] : [$item];
+                foreach ($entities as $entity_index => $entity) {
+                    if (!is_array($entity)) {
+                        continue;
+                    }
+                    if (count($rows) >= $max) {
+                        return $rows;
+                    }
+                    $types = self::types($entity['@type'] ?? null);
+                    $found = [];
+                    self::collect_types($entity, $found, 0);
+                    $name = $entity['name'] ?? ($entity['headline'] ?? '');
+                    $row = [
+                        'block' => $block,
+                        'item' => (int) $position,
+                        'entity' => (int) $entity_index,
+                        'types' => $types,
+                        'id' => is_string($entity['@id'] ?? null) ? $entity['@id'] : '',
+                        'name' => is_string($name) ? mb_substr($name, 0, 200) : '',
+                        'keys' => array_slice(array_map('strval', array_keys($entity)), 0, 40),
+                        'nested_types' => array_values(array_diff($found, $types)),
+                    ];
+                    if ($with_data) {
+                        $row['data'] = $entity;
+                    }
+                    $rows[] = $row;
+                }
+            }
+        }
+        return $rows;
+    }
+
+    /**
      * @param array<array-key, mixed> $data
      * @param array{blocks: int, types: list<string>, problems: list<array{type: string, severity: string, evidence: array<string, mixed>}>} $result
      */

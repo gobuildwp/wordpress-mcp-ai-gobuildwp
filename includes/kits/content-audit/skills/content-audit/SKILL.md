@@ -1,6 +1,6 @@
 ---
 name: content-audit
-description: Audit a site's published content for broken internal links, orphan pages, thin content, missing SEO meta and JSON-LD problems, then plan fixes with the person. Activate when the user asks for a content, SEO or link audit, asks what is broken on the site, or wants to find orphaned or thin pages.
+description: Audit a site's published content for broken internal links, orphan pages, thin content, missing SEO meta and JSON-LD problems, then plan fixes with the person. Activate when the user asks for a content, SEO or link audit, asks what is broken on the site, wants to find orphaned or thin pages, or asks what structured data (schema, JSON-LD) a page has.
 ---
 
 # Auditing content
@@ -49,6 +49,15 @@ available, so you can tell the person what Pro or a plugin would add.
 
 Only links stored in post content and Elementor data are seen. Links a theme, a menu or a
 shortcode prints are not, and the report should not claim the site has no other broken links.
+
+## Listing one page's structured data
+
+`wppilot/list-structured-data` reads one page's JSON-LD as served (`post_id`, or a `url` on this
+site), whichever SEO plugin or theme printed it. Each entity comes back with its `types`, `@id`,
+`name`, top-level `keys` and `nested_types`; `include_data: true` adds the entity itself.
+`problems` uses the same types as the audit. It checks structure only, not every schema.org
+property rule or Google's per-type requirements: say so when you report a page as clean. It
+never changes markup; changing structured data goes through the SEO plugin.
 
 ## Fixing
 

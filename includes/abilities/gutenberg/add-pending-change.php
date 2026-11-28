@@ -196,11 +196,11 @@ function gutenberg_pending_conflict_error(WP_Post $existing, WP_Post $target, st
     return new WP_Error(
         'gutenberg_target_has_pending_change',
         sprintf(
-            '%s %d already has a non-terminal Gutenberg pending change in batch #%d: %s.',
+            '%s %d already has a non-terminal Gutenberg pending change in batch #%d%s.',
             ucfirst($target_type),
             $target->ID,
             (int) $conflict['batch_id'],
-            (string) $conflict['batch_label'],
+            batch_label_suffix((string) $conflict['batch_label']),
         ),
         ['status' => 409, 'conflict' => $conflict],
     );

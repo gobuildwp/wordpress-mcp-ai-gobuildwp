@@ -549,7 +549,9 @@ function wppilot_ledger_record_items(string $ability_name, array $items, ?string
     $group = $group !== null && $group !== '' ? $group : wp_generate_uuid4();
     $user = wp_get_current_user();
     $agent = function_exists('wppilot_current_agent') ? wppilot_current_agent() : [];
-    $ability = function_exists('wp_get_ability') ? wp_get_ability($ability_name) : null;
+    // Some ledger entries are filed under a label, not an ability (wppilot/ability-hold), and
+    // wp_get_ability() logs a _doing_it_wrong notice for every name it does not know.
+    $ability = function_exists('wp_get_ability') && (!function_exists('wp_has_ability') || wp_has_ability($ability_name)) ? wp_get_ability($ability_name) : null;
     $risk = $ability instanceof WP_Ability ? wppilot_ability_risk($ability) : 'write';
     $budget = WPPILOT_CHANGE_BULK_SNAPSHOT_BUDGET_BYTES;
     // Read, not cleared: the call's own after-hook still runs and clears it.

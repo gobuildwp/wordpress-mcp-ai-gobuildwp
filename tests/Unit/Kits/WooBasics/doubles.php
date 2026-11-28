@@ -338,6 +338,11 @@ namespace {
             {
                 return $this->iso;
             }
+
+            public function format(string $format): string
+            {
+                return $this->iso;
+            }
         }
     }
 

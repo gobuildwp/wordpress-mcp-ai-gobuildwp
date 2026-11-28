@@ -1,0 +1,39 @@
+{
+    "slug": "llms-txt",
+    "version": "1.0.0",
+    "namespace": "GoBuildWP\\Kits\\LlmsTxt",
+    "tier": "free",
+    "runtime": "^1.5",
+    "requires": {
+        "php": "8.0",
+        "wp": "6.9"
+    },
+    "categories": {
+        "seo": {
+            "label": "SEO",
+            "description": "One post's SEO title, meta description and robots (index and follow) in whichever SEO plugin the site runs: Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO or SmartCrawl. Every write is recorded with a before-image the Changes screen can restore."
+        }
+    },
+    "abilities": [
+        {
+            "name": "gobuildwp/llms-txt-status",
+            "readonly": true,
+            "destructive": false,
+            "ledger": "self"
+        },
+        {
+            "name": "gobuildwp/llms-txt-preview",
+            "readonly": true,
+            "destructive": false,
+            "ledger": "self"
+        },
+        {
+            "name": "gobuildwp/set-llms-txt",
+            "readonly": false,
+            "destructive": false,
+            "ledger": "restore:kits/llms-txt"
+        }
+    ],
+    "skills": ["llms-txt"],
+    "tests": ["tests/Unit/Kits/LlmsTxt"]
+}

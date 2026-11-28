@@ -46,11 +46,16 @@ function report(array $input = []): array
     $holds = array_values(array_filter($other, static fn(array $i): bool => $i['kind'] === 'update_held_for_review'));
     $backups = backup_failures($since);
 
+    // Warnings are their own list and count, never folded into php_fatal: a deprecation repeated
+    // on every request is not a broken page.
+    $warnings = array_map(__NAMESPACE__ . '\public_error', warnings_since($since, $limit));
+
     $iso = static fn(array $item): array => array_merge($item, ['at' => gmdate('c', (int) $item['at'])]);
     return [
         'since' => gmdate('c', $since),
-        'counts' => counts($errors, $updates, $backups, $paused),
+        'counts' => array_merge(counts($errors, $updates, $backups, $paused), ['php_warning' => count($warnings)]),
         'php_errors' => $errors,
+        'php_warnings' => $warnings,
         'paused_extensions' => $paused,
         'update_failures' => array_map($iso, array_slice($updates, 0, $limit)),
         'update_holds' => array_map($iso, array_slice($holds, 0, $limit)),
@@ -58,6 +63,10 @@ function report(array $input = []): array
         'error_log' => [
             'kept' => MAX_ERRORS,
             'note' => 'Fatal errors are recorded by WordPress\'s fatal error handler on this site, deduplicated by message, file and line; count is a lower bound. A fatal in a plugin that loads before this one, while it is being loaded, is not recorded.',
+        ],
+        'warning_log' => [
+            'kept' => MAX_WARNINGS,
+            'note' => 'Warnings, notices and deprecations are recorded only where the site reports them (error_reporting; with WP_DEBUG off that is warnings only) and not when silenced with @, grouped by message, file and line, most frequent first. They are kept apart from fatals. A request writes at most once a minute per warning, so count is a lower bound. A handler another plugin installs later without passing errors on hides them from this log.',
         ],
     ];
 }

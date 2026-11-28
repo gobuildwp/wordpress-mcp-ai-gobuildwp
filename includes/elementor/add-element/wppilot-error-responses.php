@@ -128,7 +128,7 @@ function build_single_element_error_response(string $element_type, string $widge
  * unknown and thus has no dropped_keys to flag.
  *
  * @param list<array<string, mixed>> $errors
- * @return array{dropped: int, invalid: int, style: int, unknown_widgets: int}
+ * @return array{dropped: int, invalid: int, style: int, unknown_widgets: int, disabled_widgets: int}
  */
 function el_count_tree_issues(array $errors): array
 {
@@ -136,6 +136,7 @@ function el_count_tree_issues(array $errors): array
     $invalid = 0;
     $style = 0;
     $unknown_widgets = 0;
+    $disabled_widgets = 0;
     foreach ($errors as $error) {
         if (is_array($error['dropped_keys'] ?? null)) {
             $dropped += count($error['dropped_keys']);
@@ -149,8 +150,11 @@ function el_count_tree_issues(array $errors): array
         if (($error['unknown_widget_type'] ?? false) === true) {
             $unknown_widgets++;
         }
+        if (($error['disabled_widget_type'] ?? false) === true) {
+            $disabled_widgets++;
+        }
     }
-    return ['dropped' => $dropped, 'invalid' => $invalid, 'style' => $style, 'unknown_widgets' => $unknown_widgets];
+    return ['dropped' => $dropped, 'invalid' => $invalid, 'style' => $style, 'unknown_widgets' => $unknown_widgets, 'disabled_widgets' => $disabled_widgets];
 }
 
 /**
@@ -159,13 +163,16 @@ function el_count_tree_issues(array $errors): array
  * subtree whose widget type doesn't exist can't be recovered by just
  * fixing a few keys.
  *
- * @param array{dropped: int, invalid: int, style: int, unknown_widgets: int} $counts
+ * @param array{dropped: int, invalid: int, style: int, unknown_widgets: int, disabled_widgets: int} $counts
  */
 function el_build_tree_error_message(array $counts, int $dynamic_tag_errors): string
 {
     $parts = [];
     if ($dynamic_tag_errors > 0) {
         $parts[] = sprintf('%d dynamic tag parse error(s)', $dynamic_tag_errors);
+    }
+    if ($counts['disabled_widgets'] > 0) {
+        $parts[] = sprintf('%d widget(s) switched off in Elementor > Element Manager', $counts['disabled_widgets']);
     }
     if ($counts['unknown_widgets'] > 0) {
         $parts[] = sprintf('%d unknown widget type(s)', $counts['unknown_widgets']);
@@ -235,6 +242,12 @@ function el_summarize_tree_errors(array $errors, array $dynamic_tag_errors, int 
 function el_append_tree_error_summary(array $error, int $limit, array &$picked): void
 {
     $widget_type = is_string($error['widget_type'] ?? null) ? $error['widget_type'] : '';
+
+    if (($error['disabled_widget_type'] ?? false) === true) {
+        $element_id = is_string($error['element_id'] ?? null) ? $error['element_id'] : '';
+        $picked[] = sprintf('widget_type="%s" element_id="%s" is switched off in Elementor > Element Manager', $widget_type, $element_id);
+        return;
+    }
 
     if (($error['unknown_widget_type'] ?? false) === true) {
         $element_id = is_string($error['element_id'] ?? null) ? $error['element_id'] : '';

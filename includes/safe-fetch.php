@@ -40,21 +40,22 @@ function wppilot_safe_fetch_target(string $url): array|WP_Error
     $scheme = is_array($parts) ? strtolower((string) ($parts['scheme'] ?? '')) : '';
     $host = is_array($parts) ? strtolower((string) ($parts['host'] ?? '')) : '';
     if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
-        return new WP_Error('wppilot_invalid_media_url', __('A public HTTP(S) URL is required.', domain: 'wppilot'));
+        return new WP_Error('wppilot_invalid_media_url', __('A public HTTP(S) URL is required.', domain: 'wppilot'), ['status' => 400]);
     }
     if (isset($parts['user']) || isset($parts['pass'])) {
-        return new WP_Error('wppilot_invalid_media_url', __('URLs with a user name or password in them are not fetched.', domain: 'wppilot'));
+        return new WP_Error('wppilot_invalid_media_url', __('URLs with a user name or password in them are not fetched.', domain: 'wppilot'), ['status' => 400]);
     }
     $port = isset($parts['port']) ? (int) $parts['port'] : ($scheme === 'https' ? 443 : 80);
     $bare_host = trim($host, '[]');
 
     $addresses = \WPPilot\OAuth\ClientIdMetadata\resolve_host($bare_host);
     if ($addresses === []) {
+        // The caller's input, not a server fault: without a status the REST layer reports a 500.
         return new WP_Error('wppilot_media_url_unresolvable', sprintf(
             /* translators: %s: host name */
             __('%s does not resolve to any address, so nothing was downloaded.', domain: 'wppilot'),
             $bare_host,
-        ));
+        ), ['status' => 400]);
     }
     foreach ($addresses as $address) {
         if (\WPPilot\OAuth\ClientIdMetadata\is_blocked_ip($address)) {

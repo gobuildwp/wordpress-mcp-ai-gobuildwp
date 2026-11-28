@@ -1,0 +1,29 @@
+{
+    "slug": "cache-clear",
+    "version": "1.0.0",
+    "namespace": "WPPilot\\Kits\\CacheClear",
+    "tier": "free",
+    "runtime": "^1.1",
+    "requires": {
+        "php": "8.0",
+        "wp": "6.9"
+    },
+    "categories": {
+        "cache": {
+            "label": "Cache",
+            "description": "Clear the caches on this site: Elementor's CSS files, page-cache plugins, asset optimisers and the object cache."
+        }
+    },
+    "abilities": [
+        {
+            "name": "wppilot/cache-purge",
+            "readonly": false,
+            "destructive": false,
+            "ledger": "irreversible:Caches rebuild on the next visit; nothing is kept to put back"
+        }
+    ],
+    "skills": [],
+    "tests": [
+        "tests/Unit/Kits/CacheClear"
+    ]
+}

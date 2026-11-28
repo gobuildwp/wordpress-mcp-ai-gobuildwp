@@ -2,9 +2,9 @@
 Contributors: gobuildwp
 Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.21.0
+Stable tag: 1.22.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,15 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 
 == Changelog ==
 
+= 1.22.0 =
+* New: llms.txt kit (status, preview, switch on or off; never overwrites a physical file or another plugin's).
+* New: batch-read and batch-run run up to 20 abilities in one call, each with its own permission and safety checks.
+* New: email sent during agent work is held until a person sends it (on by default; wp-admin, cron and visitor mail untouched); list-structured-data, php-compat-check and integrity-quick-check.
+* New: chat element picking and bug reports; Site issues records PHP warnings, notices and deprecations.
+* Fixed: {success: false} results reach MCP clients as errors; the Elementor editor no longer runs out of memory at 256 MB.
+* Fixed: WooCommerce dates carry the site's real timezone offset; Gutenberg write-content accepts code-generator blocks.
+* Fixed: no dead-end menus for administrators outside the management list; public URLs in the server card behind a proxy.
+
 = 1.21.0 =
 * New: maintenance mode with a 503 page and Retry-After for 1 minute to 7 days, switching itself off, and scheduled windows up to 30 days ahead. Administrators still see the site.
 * New: admin IP lock for wp-login.php and wp-admin, with Cloudflare and proxy support. A list that would lock out the address saving it is refused.
@@ -303,6 +312,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.22.0 =
+llms.txt, batch runs, held email and PHP warning tracking, plus MCP error reporting, Elementor editor memory and WooCommerce timezone fixes.
 
 = 1.21.0 =
 Maintenance mode, admin IP lock, redirects, widgets, single-block edits, Markdown import, PDF reading, child themes, a REST bridge and Pause agents, plus content-loss, stale-read and editor-lock guards, write receipts and a hash-chained audit log.

@@ -855,7 +855,7 @@ function call_tool(array $params, mixed $id): array
         return tool_error($result, $id);
     }
 
-    return success(guarded_tool_result($ability->get_name(), $result), $id, 'tools/call');
+    return success(guarded_tool_result($ability->get_name(), $result, (array) $ability->get_output_schema()), $id, 'tools/call');
 }
 
 /**
@@ -867,13 +867,13 @@ function call_tool(array $params, mixed $id): array
  *
  * @return array<string, mixed>
  */
-function guarded_tool_result(string $ability_name, mixed $result): array
+function guarded_tool_result(string $ability_name, mixed $result, array $output_schema = []): array
 {
     if (!function_exists('wppilot_output_guard')) {
-        return tool_result($result);
+        return tool_result($result, $output_schema);
     }
     $guarded = \wppilot_output_guard($ability_name, $result, 'mcp');
-    $payload = tool_result($guarded['result']);
+    $payload = tool_result($guarded['result'], $output_schema);
     $meta = \wppilot_output_guard_meta($guarded);
     if ($meta === null) {
         return $payload;
@@ -907,13 +907,24 @@ const RESULT_CONTENT_KEY = '_mcp_content';
 const RESULT_IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
 
 /**
- * A successful tools/call result: the JSON text block, the structured result, and any image
- * blocks the ability returned under RESULT_CONTENT_KEY.
+ * A tools/call result: the JSON text block, the structured result, and any image blocks the
+ * ability returned under RESULT_CONTENT_KEY.
  *
- * @return array{content: list<array<string, string>>, structuredContent: mixed, isError: false}
+ * isError is true when the ability reported failure as `{success: false, error: "..."}` rather
+ * than a WP_Error, as the Elementor abilities do. The MCP adapter's own handler treats that shape
+ * as a tool error; without the same rule here, a call that changed nothing reached the client as a
+ * success and an agent carried on as if the edit had landed. The structured result is kept, since
+ * its receipt says why nothing changed.
+ *
+ * @return array{content: list<array<string, string>>, structuredContent: mixed, isError: bool}
  */
-function tool_result(mixed $result): array
+function tool_result(mixed $result, array $output_schema = []): array
 {
+    $failed = is_array($result)
+        && array_key_exists('success', $result)
+        && $result['success'] === false
+        && is_string($result['error'] ?? null)
+        && trim($result['error']) !== '';
     $images = [];
     if (is_array($result) && array_key_exists(RESULT_CONTENT_KEY, $result)) {
         $images = image_content($result[RESULT_CONTENT_KEY]);
@@ -921,11 +932,12 @@ function tool_result(mixed $result): array
         // content, and a second base64 copy would be read as text at full token cost.
         unset($result[RESULT_CONTENT_KEY]);
     }
+    $result = prepare_for_client($result, $output_schema);
 
     return [
         'content' => array_merge([['type' => 'text', 'text' => encode_result($result)]], $images),
         'structuredContent' => $result,
-        'isError' => false,
+        'isError' => $failed,
     ];
 }
 
@@ -1030,6 +1042,28 @@ function empty_input_for(WP_Ability $ability): mixed
 /**
  * Render an ability result as the text block MCP clients display.
  */
+/**
+ * The result as WordPress 7.2+ would send it: an empty PHP array the output schema declares
+ * as an object becomes {} rather than [].
+ *
+ * Core applies this on its own Abilities REST route only; a custom transport has to call it
+ * itself. Without it a client that validates structuredContent against the advertised
+ * outputSchema rejects every empty object as the wrong type. It runs last, after the output
+ * guard and the image lift, because it can turn arrays into stdClass objects that code
+ * reading the result as an array would no longer see. Older WordPress lacks the function and
+ * the result goes out unchanged, as before.
+ *
+ * @param array<string, mixed> $output_schema
+ */
+function prepare_for_client(mixed $result, array $output_schema): mixed
+{
+    if ($output_schema === [] || !function_exists('wp_prepare_json_value_for_client')) {
+        return $result;
+    }
+
+    return \wp_prepare_json_value_for_client($result, $output_schema);
+}
+
 function encode_result(mixed $result): string
 {
     if (is_string($result)) {
