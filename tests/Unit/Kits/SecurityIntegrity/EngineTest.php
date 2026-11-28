@@ -308,6 +308,9 @@ final class EngineTest extends TestCase
             if (!@symlink($target, $this->site->root . '/linked')) {
                 self::markTestSkipped('This system cannot make symlinks.');
             }
+            // WordPress's own folders exist on every site; without them the walk reports them unreadable.
+            $this->site->dir('wp-admin');
+            $this->site->dir('wp-includes');
             $this->site->put('index.php', 'x');
             TestNet::$transients[SI\core_transient(SI\wp_version(), 'en_US')] = ['index.php' => md5('x')];
             $lines = summary(run_files(['scope' => 'core'])['items']);

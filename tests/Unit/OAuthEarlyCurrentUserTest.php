@@ -100,6 +100,9 @@ final class OAuthEarlyCurrentUserTest extends TestCase
         $result = reject_invalid_bearer(null);
 
         self::assertInstanceOf(WP_Error::class, $result);
+        // 401, not 500: the credential reached the real resource server and was refused as an
+        // invalid token, rather than the validator crashing on a missing dependency.
+        self::assertSame(401, $result->get_error_data()['status'] ?? null);
         self::assertSame(0, \get_current_user_id());
     }
 
@@ -111,6 +114,12 @@ final class OAuthEarlyCurrentUserTest extends TestCase
     {
         // The challenge a refused Bearer credential carries names the discovery document.
         require_once dirname(__DIR__, 2) . '/includes/oauth/endpoints/discovery.php';
+        // Validation builds the resource server from GoBuildWP's own key and token repository, as
+        // bootstrap.php loads them on a real site. Without them the validator fatals instead of
+        // refusing the token.
+        foreach (['keys.php', 'repositories/access-token-repository.php', 'server-factory.php', 'bridge.php'] as $file) {
+            require_once dirname(__DIR__, 2) . '/includes/oauth/' . $file;
+        }
         if (!class_exists('WP_Rewrite', false)) {
             eval('class WP_Rewrite { public function using_index_permalinks(): bool { return false; } }');
         }
