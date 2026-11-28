@@ -625,6 +625,21 @@ function gobuildwp_cloud_signing_pre_dispatch(mixed $result, mixed $server, mixe
         return $result;
     }
 
+    // A nested rest_do_request() made by an ability while serving a verified Cloud request. The
+    // synthetic request has no signature headers, so re-checking it would refuse every write the
+    // signed call legitimately performs. Safe because the flag is set only below, after a request
+    // that carried a signature passed verify() in this same PHP process (one request per process):
+    // an unsigned top-level request, an unsigned read included, never sets it, so its nested
+    // writes are still checked here and refused. A request that presents signature headers of its
+    // own is still verified in full (a replayed or forged one is refused as usual).
+    if (
+        gobuildwp_cloud_request_verified()
+        && $request->get_header('X-GoBuildWP-Sig') === null
+        && $request->get_header('X-GoBuildWP-Site-Sig') === null
+    ) {
+        return $result;
+    }
+
     $presented = function_exists('wppilot_current_token_id') ? wppilot_current_token_id() : 0;
     if (!wppilot_cloud_token_is_linked($presented, wppilot_cloud_link())) {
         return $result;
@@ -663,7 +678,8 @@ function gobuildwp_cloud_signing_pre_dispatch(mixed $result, mixed $server, mixe
  * run them directly.
  *
  * Request-scoped: it lives in this PHP process only, which serves one request. A nested
- * rest_do_request() leaves it as it is, so an ability that dispatches internally keeps it.
+ * rest_do_request() leaves it as it is, so an ability that dispatches internally keeps it, and
+ * gobuildwp_cloud_signing_pre_dispatch() lets such a nested request through unchecked.
  */
 function gobuildwp_cloud_request_verified(): bool
 {

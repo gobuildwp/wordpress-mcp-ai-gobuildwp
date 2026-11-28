@@ -432,6 +432,39 @@ final class CloudRequestSigningTest extends TestCase
         self::assertTrue(gobuildwp_cloud_request_verified(), 'a signed tools/call');
     }
 
+    /**
+     * An ability serving a signed Cloud call may write through a nested rest_do_request(), which
+     * carries no signature headers; it must not be refused. An unsigned outer request (a read
+     * included) never unlocks nested writes.
+     */
+    public function testNestedDispatchesInsideASignedRequestNeedNoSignatureOfTheirOwn(): void
+    {
+        self::trustVectorKey();
+        $nested = '/wppilot/v1/abilities/wppilot/update-post/run';
+
+        // Unsigned outer read: passes, but a nested write it triggers is still refused.
+        self::assertNull(self::dispatch(self::MCP, '{"jsonrpc":"2.0","id":1,"method":"tools/list"}', []));
+        self::assertNull(self::dispatch('/wppilot/v1/cloud/status', '', [], 'GET'));
+        self::assertRefused('gobuildwp_signature_required', self::dispatch($nested, '{}', []));
+        // A refused outer request does not unlock it either.
+        self::assertRefused('gobuildwp_signature_required', self::dispatch(self::POLICY, '{}', []));
+        self::assertRefused('gobuildwp_signature_required', self::dispatch($nested, '{}', []));
+        self::assertFalse(gobuildwp_cloud_request_verified());
+
+        // Signed outer tools/call: its nested writes go through, REST and MCP alike.
+        $mcp = self::call('wppilot_update_post');
+        self::assertNull(self::dispatch(self::MCP, $mcp, $this->sign('POST', self::MCP, $mcp, 'wppilot_update_post')));
+        self::assertTrue(gobuildwp_cloud_request_verified());
+        self::assertNull(self::dispatch($nested, '{}', []));
+        self::assertNull(self::dispatch($nested, '{}', [], 'DELETE'));
+        self::assertNull(self::dispatch(self::MCP, self::call('wppilot_delete_post'), []));
+
+        // One that presents signature headers of its own is still checked in full.
+        $bad = $this->sign('POST', $nested, '{}', 'wppilot/update-post');
+        $bad['X-GoBuildWP-Sig'] = base64_encode(str_repeat("", 64));
+        self::assertRefused('gobuildwp_signature_invalid', self::dispatch($nested, '{}', $bad));
+    }
+
     public function testAnotherTokensSignatureNeverMarksTheRequest(): void
     {
         self::trustVectorKey();
@@ -586,7 +619,10 @@ final class CloudRequestSigningTest extends TestCase
         self::assertInstanceOf(WP_REST_Response::class, $result);
         self::assertSame('gobuildwp_signature_invalid', $result->data['error']['message']);
 
-        // The write next to it still needs one, and a batch is held to its strictest call.
+        // The write next to it still needs one, and a batch is held to its strictest call. Each is a
+        // new top-level request: the signed read above marked this process verified, which would
+        // otherwise let the unsigned ones through as nested dispatches.
+        gobuildwp_cloud_request_set_verified(false);
         $write = self::call('wppilot_delete_post');
         self::assertInstanceOf(WP_REST_Response::class, self::dispatch(self::MCP, $write, []));
         $batch = '[' . $read . ',' . $write . ']';

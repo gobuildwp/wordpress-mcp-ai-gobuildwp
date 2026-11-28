@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.23.0
+Stable tag: 1.23.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 
 == Changelog ==
 
+= 1.23.1 =
+* Fixed: GoBuildWP Cloud calls that write through a nested REST request (block themes, site header, Site Kit sharing, PageSpeed and the REST bridge) were refused as unsigned, because the inner request carries no signature of its own. A nested request inside a verified Cloud call now goes through; one that presents its own signature is still checked in full, and an unsigned outer request still cannot write.
+
 = 1.23.0 =
 * Security: a bearer token sent with ?rest_route= was honoured on any PHP entry point, including wp-comments-post.php and admin-ajax.php, so a token could act outside the REST API. It now counts only on the front index.php.
 * Security: comment abilities read, listed and created comments on drafts, private posts and password-protected posts the token's user could not see. They now require that the user can read the parent post; site-wide lists skip comments on posts the user cannot read.
@@ -324,6 +327,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.23.1 =
+Fixes Cloud writes that run through a nested REST request being refused as unsigned.
 
 = 1.23.0 =
 Security release: tokens on ?rest_route=, comment visibility, preview apply gating and upload links bound to their creator and site. Existing upload links stop working.
