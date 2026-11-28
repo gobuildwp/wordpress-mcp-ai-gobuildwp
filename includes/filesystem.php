@@ -46,7 +46,9 @@ function wppilot_resolve_path($path, $must_exist = false)
 
     // For paths that must exist, override with realpath.
     if ($must_exist) {
-        $resolved = realpath($path);
+        // open_basedir turns a probe outside the allowed tree into a warning; false is the answer.
+        // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+        $resolved = @realpath($path);
         if ($resolved === false) {
             /* translators: %s: the path that was not found */
             return new WP_Error('path_not_found', sprintf(__('Path does not exist: %s', domain: 'wppilot'), $path));
@@ -78,7 +80,11 @@ function wppilot_resolve_path($path, $must_exist = false)
  */
 function wppilot_resolve_candidate_path(string $path): string
 {
-    $resolved_parent = realpath(dirname($path));
+    // Resolving the site root itself reads its parent, which open_basedir usually forbids: that
+    // probe is a "no", and the containment check below still decides. Without the silence every
+    // file ability logged a PHP warning per call on such hosts.
+    // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+    $resolved_parent = @realpath(dirname($path));
     if ($resolved_parent !== false) {
         return wppilot_normalize_absolute_path($resolved_parent . DIRECTORY_SEPARATOR . basename($path));
     }
@@ -97,7 +103,9 @@ function wppilot_normalize_missing_path(string $path): string
     $found_existing_ancestor = false;
 
     while ($cursor !== '' && $cursor !== '.' && $cursor !== dirname($cursor)) {
-        $real_cursor = realpath($cursor);
+        // open_basedir turns a probe outside the allowed tree into a warning; false is the answer.
+        // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+        $real_cursor = @realpath($cursor);
         if ($real_cursor !== false) {
             $tail[] = $real_cursor;
             $found_existing_ancestor = true;
@@ -109,7 +117,8 @@ function wppilot_normalize_missing_path(string $path): string
     }
 
     if (!$found_existing_ancestor) {
-        $real_cursor = realpath($cursor);
+        // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+        $real_cursor = @realpath($cursor);
         if ($real_cursor !== false) {
             $tail[] = $real_cursor;
         }
