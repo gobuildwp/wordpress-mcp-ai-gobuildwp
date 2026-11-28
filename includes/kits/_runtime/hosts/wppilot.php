@@ -85,6 +85,25 @@ final class WPPilotHost implements Host, ProfileGate
             // '' when the configured URL may not be used (plain HTTP outside a local environment).
             return function_exists('wppilot_cloud_url') ? \wppilot_cloud_url() : null;
         }
+        if ($point === 'agent-access-refusal') {
+            // Why a request that reaches a kit's own REST route, outside GoBuildWP's MCP routes and
+            // the rest_pre_dispatch guards, must be refused: the wp-config.php kill switch, Pause
+            // Agents, and (for a write) Read Mode. Content sync's paired pushes authenticate inside
+            // their handler, so those guards never saw them. Not filterable, for the same reason
+            // as ability-runner: a filter that could swap it would switch the three off.
+            return static function (bool $writes): ?\WP_Error {
+                if (function_exists('wppilot_mcp_disabled') && \wppilot_mcp_disabled()) {
+                    return \wppilot_mcp_disabled_error();
+                }
+                if (function_exists('wppilot_agents_paused') && \wppilot_agents_paused()) {
+                    return \wppilot_agents_paused_error();
+                }
+                if ($writes && function_exists('wppilot_read_mode_enabled') && \wppilot_read_mode_enabled()) {
+                    return \wppilot_read_mode_write_error();
+                }
+                return null;
+            };
+        }
         if ($point === 'cloud-sign') {
             return [$this, 'sign_cloud_payload'];
         }

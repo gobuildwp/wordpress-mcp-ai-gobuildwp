@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.22.1
+Stable tag: 1.23.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,15 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 
 == Changelog ==
 
+= 1.23.0 =
+* Security: a bearer token sent with ?rest_route= was honoured on any PHP entry point, including wp-comments-post.php and admin-ajax.php, so a token could act outside the REST API. It now counts only on the front index.php.
+* Security: comment abilities read, listed and created comments on drafts, private posts and password-protected posts the token's user could not see. They now require that the user can read the parent post; site-wide lists skip comments on posts the user cannot read.
+* Security: applying a saved preview checked only the safety profile and confirm, so human confirmation mode, config locks, the design gate and Pro's pre-execute checks did not run on the write. The write now goes through the full gate.
+* Security: upload links carried no creator or site, and were signed with salts every site of a multisite network shares, so a link made on one site could write on another and kept working after its creator lost their rights. Links now name their creator, site and a one-time ID, run as their creator, re-check the kill switch, Pause Agents, Read Mode, the safety profile and the creator's rights, and work once. Links issued before 1.23.0 are refused; make a new one.
+* Fixed: apps that use a URL as their client ID (Client ID Metadata Documents) were missing from Connected Apps and could not be revoked, because the ID was cut to a key. They are listed by host and can be revoked. The OAuth tables' client_id column widens to 2048 characters on the next page load.
+* Fixed: PHP 8.0 sites hit a fatal on array_is_list(), which only exists from PHP 8.1. A fallback is now defined.
+* New: kits get an agent-access refusal from the host (kill switch, Pause Agents, Read Mode), which Pro's content sync now honours.
+
 = 1.22.1 =
 * Fixed: on hosts with open_basedir, every file ability call logged four "open_basedir restriction in effect" warnings to Site issues while resolving a path. The path checks are unchanged; the probes are silent.
 
@@ -315,6 +324,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.23.0 =
+Security release: tokens on ?rest_route=, comment visibility, preview apply gating and upload links bound to their creator and site. Existing upload links stop working.
 
 = 1.22.1 =
 Stops file abilities from logging open_basedir warnings to Site issues.

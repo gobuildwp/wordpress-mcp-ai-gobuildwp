@@ -230,6 +230,35 @@ function wordpress_require_comment(int $comment_id): WP_Comment|WP_Error
 }
 
 /**
+ * Whether the connected account may see the post a comment belongs to.
+ *
+ * An approved comment is only public while its post is: the comments of a draft, a private post
+ * or a password-protected one are not, and any logged-in account (a Subscriber's token) could
+ * otherwise read them, or post to a post it cannot see, by naming the post or comment ID.
+ */
+function wordpress_comment_post_read_error(int $post_id): ?WP_Error
+{
+    $post = $post_id > 0 ? get_post($post_id) : null;
+    if (!$post instanceof WP_Post) {
+        // A comment with no post is not public either; moderators still reach it.
+        return current_user_can('moderate_comments')
+            ? null
+            : new WP_Error('cannot_read_comment_post', 'This comment belongs to no post you are allowed to read.', ['status' => 403]);
+    }
+    $type = get_post_type_object($post->post_type);
+    $public = $post->post_status === 'publish' && $post->post_password === '' && $type !== null && is_post_type_viewable($type);
+    if ($public || current_user_can('edit_post', $post_id) || ($post->post_password === '' && current_user_can('read_post', $post_id))) {
+        return null;
+    }
+
+    return new WP_Error(
+        'cannot_read_comment_post',
+        sprintf('Post %d is not public and you are not allowed to read it or its comments.', $post_id),
+        ['status' => 403],
+    );
+}
+
+/**
  * Whether the connected account may read a comment that is not publicly visible.
  *
  * An unapproved, spammed, or trashed comment is not public, so reading it needs
@@ -237,6 +266,10 @@ function wordpress_require_comment(int $comment_id): WP_Comment|WP_Error
  */
 function wordpress_comment_read_error(WP_Comment $comment): ?WP_Error
 {
+    $post_error = wordpress_comment_post_read_error((int) $comment->comment_post_ID);
+    if ($post_error !== null) {
+        return $post_error;
+    }
     if (wp_get_comment_status($comment) === 'approved') {
         return null;
     }
@@ -291,9 +324,23 @@ function wordpress_list_comments(array $input): array|WP_Error
         $args['author_email'] = (string) $input['author_email'];
     }
 
+    if (isset($args['post_id'])) {
+        $post_error = wordpress_comment_post_read_error((int) $args['post_id']);
+        if ($post_error !== null) {
+            return $post_error;
+        }
+    }
+
     $items = [];
+    $readable_posts = [];
     foreach (get_comments($args) as $comment) {
         if ($comment instanceof WP_Comment) {
+            // A site-wide list skips the comments of posts this account cannot see.
+            $post_id = (int) $comment->comment_post_ID;
+            $readable_posts[$post_id] ??= wordpress_comment_post_read_error($post_id) === null;
+            if (!$readable_posts[$post_id]) {
+                continue;
+            }
             $items[] = wordpress_comment_summary($comment);
         }
     }
@@ -320,6 +367,10 @@ function wordpress_create_comment(array $input): array|WP_Error
     $post = get_post($post_id);
     if (!$post instanceof WP_Post) {
         return new WP_Error('post_not_found', sprintf('Post %d was not found.', $post_id), ['status' => 404]);
+    }
+    $post_error = wordpress_comment_post_read_error($post_id);
+    if ($post_error !== null) {
+        return $post_error;
     }
     if (!comments_open($post_id)) {
         return new WP_Error(

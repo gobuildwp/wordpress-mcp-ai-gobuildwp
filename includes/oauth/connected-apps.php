@@ -64,7 +64,7 @@ function handle_post(int $user_id): void
     $action = is_string($_POST['wppilot_action'] ?? null) ? sanitize_text_field(wp_unslash($_POST['wppilot_action'])) : '';
     if ($action === 'delete_admin_client') {
         check_admin_referer('wppilot_connected_apps_delete');
-        $client_id = is_string($_POST['client_id'] ?? null) ? sanitize_key(wp_unslash($_POST['client_id'])) : '';
+        $client_id = posted_client_id();
         if ($client_id !== '') {
             // Belt and braces: revoke any tokens the row may have picked up, then drop it.
             revoke_client_access($client_id, $user_id);
@@ -76,13 +76,36 @@ function handle_post(int $user_id): void
 
     check_admin_referer('wppilot_connected_apps_revoke');
 
-    $client_id = is_string($_POST['client_id'] ?? null) ? sanitize_key(wp_unslash($_POST['client_id'])) : '';
+    $client_id = posted_client_id();
     if ($client_id !== '') {
         revoke_client_access($client_id, $user_id);
     }
 
     wp_safe_redirect(add_query_arg(['revoked' => '1'], admin_url('admin.php?page=wppilot-connected-apps')));
     exit();
+}
+
+/**
+ * The client ID a revoke or delete form posted.
+ *
+ * Not sanitize_key(): a Client ID Metadata Document client's ID is its HTTPS URL, and
+ * sanitize_key() strips it to "httpsexamplecomclientjson", which matches no token, so Revoke
+ * reported success and the app stayed connected. A DCR ID is already a key, and anything else
+ * matches nothing; the value only ever reaches $wpdb->prepare().
+ */
+function posted_client_id(): string
+{
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Both callers check the nonce first.
+    $raw = is_string($_POST['client_id'] ?? null) ? trim((string) wp_unslash($_POST['client_id'])) : '';
+    if ($raw === '' || strlen($raw) > 2048) {
+        return '';
+    }
+    require_once __DIR__ . '/client-id-metadata.php';
+    if (\WPPilot\OAuth\ClientIdMetadata\is_metadata_document_client_id($raw)) {
+        return wp_http_validate_url($raw) === false ? '' : $raw;
+    }
+
+    return sanitize_key($raw);
 }
 
 function revoke_client_access(string $client_id, int $user_id): void
@@ -145,7 +168,7 @@ function render_page(int $user_id): void
             'SELECT c.client_name, at.client_id, at.scopes, MAX(rt.expires_at) AS expires_at
          FROM %i rt
          JOIN %i at ON at.identifier_hash = rt.access_token_hash
-         JOIN %i c ON c.client_id = at.client_id
+         LEFT JOIN %i c ON c.client_id = at.client_id
          WHERE at.user_id = %d AND rt.revoked = 0 AND rt.expires_at > %s
          GROUP BY at.client_id, c.client_name, at.scopes
          ORDER BY expires_at DESC',
@@ -202,8 +225,13 @@ function render_page(int $user_id): void
     echo '</tr></thead><tbody>';
 
     foreach ($apps as $app) {
-        $name = (string) $app['client_name'];
         $cid = (string) $app['client_id'];
+        // A Client ID Metadata Document client has no row in the clients table (its ID is its
+        // URL), so the inner JOIN this list used left it out: the app held a live grant the
+        // person could neither see nor revoke here. Name it by its URL's host instead.
+        $name = is_string($app['client_name'] ?? null) && $app['client_name'] !== ''
+            ? (string) $app['client_name']
+            : (string) (wp_parse_url($cid, PHP_URL_HOST) ?: $cid);
         $scopes_raw = (string) $app['scopes'];
         $expires = (string) $app['expires_at'];
 

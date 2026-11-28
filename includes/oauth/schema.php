@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 
 const SCHEMA_VERSION_OPTION = 'wppilot_oauth_schema_version';
 
-const CURRENT_SCHEMA_VERSION = '2';
+const CURRENT_SCHEMA_VERSION = '3';
 
 function maybe_install(): void
 {
@@ -46,7 +46,7 @@ function maybe_install(): void
 
     dbDelta("CREATE TABLE {$p}auth_codes (
         identifier_hash CHAR(64) NOT NULL,
-        client_id VARCHAR(64) NOT NULL,
+        client_id VARCHAR(2048) NOT NULL,
         user_id BIGINT UNSIGNED NOT NULL,
         expires_at DATETIME NOT NULL,
         scopes TEXT NOT NULL,
@@ -58,7 +58,7 @@ function maybe_install(): void
 
     dbDelta("CREATE TABLE {$p}access_tokens (
         identifier_hash CHAR(64) NOT NULL,
-        client_id VARCHAR(64) NOT NULL,
+        client_id VARCHAR(2048) NOT NULL,
         user_id BIGINT UNSIGNED NOT NULL,
         expires_at DATETIME NOT NULL,
         scopes TEXT NOT NULL,

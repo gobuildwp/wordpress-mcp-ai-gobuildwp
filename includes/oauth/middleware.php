@@ -125,9 +125,12 @@ function is_rest_request(): bool
     if (defined('REST_REQUEST') && REST_REQUEST) {
         return true;
     }
+    // Core serves ?rest_route= only through the front controller. Any script accepts the query string,
+    // so trusting it alone let a token act as its user on wp-comments-post.php or admin-ajax.php, where
+    // no REST scope, route or profile check ever runs.
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Routing test only; nothing is read into state.
     if (isset($_GET['rest_route'])) {
-        return true;
+        return is_front_controller();
     }
 
     // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only the URI path is used, and only for a prefix comparison with the REST URL prefix; sanitize_text_field() would rewrite its percent-encoding.
@@ -137,6 +140,20 @@ function is_rest_request(): bool
     $home_path = rtrim((string) wp_parse_url(home_url('/'), PHP_URL_PATH), '/');
 
     return $path !== '' && str_starts_with($path, $home_path . $prefix);
+}
+
+/**
+ * Whether this request runs WordPress's front controller (index.php), the only entry point that
+ * dispatches ?rest_route= to the REST server. wp-admin, admin-ajax and cron are never it.
+ */
+function is_front_controller(): bool
+{
+    if ((defined('WP_ADMIN') && WP_ADMIN) || (defined('DOING_AJAX') && DOING_AJAX) || (defined('DOING_CRON') && DOING_CRON)) {
+        return false;
+    }
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Compared by basename only.
+    $script = isset($_SERVER['SCRIPT_NAME']) ? (string) wp_unslash($_SERVER['SCRIPT_NAME']) : '';
+    return basename($script) === 'index.php';
 }
 
 /**

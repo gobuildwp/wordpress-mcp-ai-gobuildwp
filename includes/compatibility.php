@@ -12,13 +12,33 @@ if (!defined('ABSPATH')) {
 /**
  * Internal compatibility contract shared by metadata, startup gates, and agent context.
  */
-define(constant_name: 'WPPILOT_VERSION', value: '1.22.1');
+define(constant_name: 'WPPILOT_VERSION', value: '1.23.0');
 define(constant_name: 'WPPILOT_REST_API_VERSION', value: 1);
 define(constant_name: 'WPPILOT_MINIMUM_WORDPRESS_VERSION', value: '6.9');
 // The newest WordPress this release was exercised against. Advertised rather
 // than enforced: a newer WordPress is served exactly as an older one is, and
 // the number exists so a client can tell "tested here" from "assumed to work".
 define(constant_name: 'WPPILOT_TESTED_WORDPRESS_VERSION', value: '7.2');
+
+if (!function_exists('array_is_list')) {
+    /**
+     * array_is_list() is PHP 8.1, but the plugin supports 8.0. Several files call it, some from inside
+     * a namespace, where PHP falls back to this global one. Without it every REST response fatals on 8.0.
+     *
+     * @param array<mixed> $array
+     */
+    function array_is_list(array $array): bool
+    {
+        $expected = 0;
+        foreach ($array as $key => $_) {
+            if ($key !== $expected) {
+                return false;
+            }
+            $expected++;
+        }
+        return true;
+    }
+}
 
 /**
  * Return the feature signals implemented by this build.

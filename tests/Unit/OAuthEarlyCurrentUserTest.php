@@ -42,13 +42,15 @@ final class OAuthEarlyCurrentUserTest extends TestCase
         WPPilot_Test_State::$current_user_id = 0;
         reset_request_context();
         $_GET['rest_route'] = self::MCP_ROUTE;
+        // ?rest_route= only counts on the front controller, as a real request reaches it.
+        $_SERVER['SCRIPT_NAME'] = '/index.php';
         // An OAuth access token is a JWT, never a GoBuildWP token's fixed prefix.
         $_SERVER['HTTP_AUTHORIZATION'] = 'Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln';
     }
 
     protected function tearDown(): void
     {
-        unset($_GET['rest_route'], $_SERVER['HTTP_AUTHORIZATION'], $GLOBALS['wp_rewrite']);
+        unset($_GET['rest_route'], $_SERVER['HTTP_AUTHORIZATION'], $_SERVER['SCRIPT_NAME'], $GLOBALS['wp_rewrite']);
         reset_request_context();
     }
 

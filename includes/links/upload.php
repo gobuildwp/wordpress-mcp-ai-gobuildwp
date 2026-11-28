@@ -84,6 +84,9 @@ function wppilot_verify_upload_token(string $token): array|WP_Error
         'max_bytes' => $decoded['max_bytes'] ?? null,
         'overwrite' => $decoded['overwrite'] ?? null,
         'create_directories' => $decoded['create_directories'] ?? null,
+        'user_id' => $decoded['user_id'] ?? null,
+        'blog_id' => $decoded['blog_id'] ?? null,
+        'link_id' => $decoded['link_id'] ?? null,
     ];
 
     $expires_at = (int) $payload['expires_at'];
@@ -91,7 +94,65 @@ function wppilot_verify_upload_token(string $token): array|WP_Error
         return new WP_Error('upload_token_expired', 'Upload token has expired.', ['status' => 401]);
     }
 
+    // A link made before links named their creator carries no one to re-check; it expires within
+    // the hour anyway, and a new one costs one call.
+    if (!is_int($payload['user_id']) || $payload['user_id'] <= 0 || !is_int($payload['blog_id']) || !is_string($payload['link_id']) || $payload['link_id'] === '') {
+        return new WP_Error('invalid_upload_token', 'This upload link predates per-user links. Create a new one with wppilot/create-upload-link.', ['status' => 401]);
+    }
+
     return $payload;
+}
+
+/**
+ * Whether the person who made an upload link may still use it, on this site, now.
+ *
+ * The signing secret is the site's salts, which every site of a multisite network shares, and the
+ * token named no one: a link made on one network site wrote on any other, and kept working for
+ * its whole lifetime after its creator was demoted or deleted, the token revoked, or agents
+ * paused. The upload now runs as its creator, under the same checks as the call that made it.
+ *
+ * @param array<string, mixed> $payload Verified upload token payload.
+ */
+function wppilot_upload_link_access_error(array $payload): ?WP_Error
+{
+    if ((int) $payload['blog_id'] !== get_current_blog_id()) {
+        return new WP_Error('invalid_upload_token', 'This upload link was made for another site.', ['status' => 401]);
+    }
+    if (get_transient(wppilot_upload_link_used_key((string) $payload['link_id'])) !== false) {
+        return new WP_Error('upload_token_used', 'This upload link was already used. Create a new one for another upload.', ['status' => 401]);
+    }
+    if (function_exists('wppilot_mcp_disabled') && wppilot_mcp_disabled()) {
+        return wppilot_mcp_disabled_error();
+    }
+    if (function_exists('wppilot_agents_paused') && wppilot_agents_paused()) {
+        return wppilot_agents_paused_error('wppilot/create-upload-link');
+    }
+    if (function_exists('wppilot_read_mode_enabled') && wppilot_read_mode_enabled()) {
+        return wppilot_read_mode_write_error();
+    }
+
+    $user = get_userdata((int) $payload['user_id']);
+    if (!$user instanceof WP_User) {
+        return new WP_Error('upload_link_creator_gone', 'The account that made this upload link no longer exists.', ['status' => 403]);
+    }
+    wp_set_current_user($user->ID);
+    if (!wppilot_current_user_can_manage()) {
+        return new WP_Error('upload_link_creator_cannot', 'The account that made this upload link may no longer use GoBuildWP on this site.', ['status' => 403]);
+    }
+    $ability = function_exists('wp_get_ability') ? wp_get_ability('wppilot/create-upload-link') : null;
+    if ($ability instanceof WP_Ability && function_exists('wppilot_safety_check_ability')) {
+        $allowed = wppilot_safety_check_ability($ability);
+        if ($allowed instanceof WP_Error) {
+            return $allowed;
+        }
+    }
+
+    return null;
+}
+
+function wppilot_upload_link_used_key(string $link_id): string
+{
+    return 'wppilot_upload_used_' . md5($link_id);
 }
 
 /**
@@ -113,6 +174,10 @@ function wppilot_handle_signed_upload(WP_REST_Request $request)
     $payload = wppilot_verify_upload_token($token);
     if (is_wp_error($payload)) {
         return $payload;
+    }
+    $access = wppilot_upload_link_access_error($payload);
+    if ($access !== null) {
+        return $access;
     }
 
     $destination = wppilot_prepare_upload_destination($payload);
@@ -143,6 +208,9 @@ function wppilot_handle_signed_upload(WP_REST_Request $request)
     if (is_wp_error($result)) {
         return $result;
     }
+
+    // Spent once a file was written; a failed attempt can still be retried with the same link.
+    set_transient(wppilot_upload_link_used_key((string) $payload['link_id']), '1', max(60, (int) $payload['expires_at'] - time() + 60));
 
     clearstatcache(clear_realpath_cache: true, filename: $destination['path']);
 

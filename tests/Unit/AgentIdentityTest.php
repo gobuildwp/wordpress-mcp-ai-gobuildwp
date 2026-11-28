@@ -241,6 +241,7 @@ final class AgentIdentityTest extends TestCase
         $saved_get = $_GET;
         $_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $secret;
         $_GET['rest_route'] = '/mcp/wppilot';
+        $_SERVER['SCRIPT_NAME'] = '/index.php';
         // The refusal carries a WWW-Authenticate challenge naming the metadata URL, which the
         // discovery module (not loaded in unit tests) builds.
         if (!function_exists('WPPilot\\OAuth\\Endpoints\\Discovery\\protected_resource_metadata_url')) {
@@ -319,6 +320,7 @@ final class AgentIdentityTest extends TestCase
         $saved_get = $_GET;
         $_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $secret;
         $_GET['rest_route'] = '/wppilot/v1/cloud/status';
+        $_SERVER['SCRIPT_NAME'] = '/index.php';
         try {
             $outer = \WPPilot\OAuth\Middleware\resolve_bearer_identity(0);
         } finally {
@@ -329,6 +331,57 @@ final class AgentIdentityTest extends TestCase
         self::assertSame([0], $inner, 'the nested lookup returns the identity it was given, once');
         self::assertSame(1, $outer);
         self::assertSame(1, \WPPilot_Test_State::$current_user_id);
+    }
+
+    /**
+     * ?rest_route= is honoured by core only through index.php. Any other script takes the query
+     * string too, so a token sent to wp-comments-post.php?rest_route=x became its administrator there,
+     * with no REST scope, route or profile check. Only the front controller may resolve a token.
+     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testATokenIsNotResolvedOnANonRestScriptCarryingRestRoute(): void
+    {
+        require_once \dirname(__DIR__) . '/doubles/cloud.php';
+        require_once \dirname(__DIR__, 2) . '/includes/capabilities.php';
+        if (!\defined('MINUTE_IN_SECONDS')) {
+            \define('MINUTE_IN_SECONDS', 60);
+        }
+        if (!function_exists('wp_set_current_user')) {
+            eval('function wp_set_current_user(int $id, string $name = ""): void { \WPPilot_Test_State::$current_user_id = $id; }');
+        }
+        $GLOBALS['wppilot_test_managers'] = [1];
+        $secret = 'wpp_comment-post-secret';
+        $this->wpdb->rows[22] = [
+            'id' => 22,
+            'user_id' => 1,
+            'name' => 'Read only',
+            'token_hash' => wppilot_token_hash($secret),
+            'expires' => null,
+            'scope' => null,
+            'ceiling' => '',
+        ];
+        $saved_server = $_SERVER;
+        $saved_get = $_GET;
+        $_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $secret;
+        $_SERVER['REQUEST_URI'] = '/wp-comments-post.php?rest_route=/x';
+        $_GET['rest_route'] = '/x';
+        try {
+            $_SERVER['SCRIPT_NAME'] = '/wp-comments-post.php';
+            $comment_post = \WPPilot\OAuth\Middleware\resolve_bearer_identity(0);
+            $_SERVER['SCRIPT_NAME'] = '/wp-admin/admin-ajax.php';
+            $ajax = \WPPilot\OAuth\Middleware\resolve_bearer_identity(0);
+            $_SERVER['SCRIPT_NAME'] = '/index.php';
+            $_SERVER['REQUEST_URI'] = '/?rest_route=/x';
+            $front = \WPPilot\OAuth\Middleware\resolve_bearer_identity(0);
+        } finally {
+            $_SERVER = $saved_server;
+            $_GET = $saved_get;
+        }
+
+        self::assertSame(0, $comment_post);
+        self::assertSame(0, $ajax);
+        self::assertSame(1, $front, 'the front controller still accepts the plain-permalink REST form');
     }
 
     /**

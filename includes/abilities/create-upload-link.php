@@ -129,6 +129,11 @@ function wppilot_create_upload_link($input)
         'max_bytes' => $max_bytes,
         'overwrite' => $overwrite,
         'create_directories' => $create_directories,
+        // Who made the link, on which site, and which link it is: the upload re-checks that this
+        // person may still manage GoBuildWP here, and a used link cannot be replayed.
+        'user_id' => get_current_user_id(),
+        'blog_id' => get_current_blog_id(),
+        'link_id' => wp_generate_uuid4(),
     ];
     $token = wppilot_sign_upload_payload($payload);
     if (is_wp_error($token)) {

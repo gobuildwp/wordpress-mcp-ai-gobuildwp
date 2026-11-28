@@ -347,8 +347,19 @@ function apply(string $preview_id, bool $confirm): array|WP_Error
 
         apply_in_progress(true);
         try {
+            // The whole gate pipeline, not just the two checks above: the human confirmation mode,
+            // the file-constant locks, the design gate and every other wppilot_pre_ability_execute
+            // control. Executing directly skipped them all, so apply-preview ran a write any of
+            // them would have refused. `nested`, because the apply-preview call that carried this
+            // one already passed the pipeline itself (and was rate-limited and held there).
+            /** @var mixed $gated */
+            $gated = \wppilot_gate_ability_call($ability, $confirm ? array_merge($input, ['confirm' => true]) : $input, transport: 'nested');
+            if ($gated instanceof WP_Error) {
+                Store\update($preview_id, ['status' => Store\STATUS_PENDING]);
+                return $gated;
+            }
             /** @var mixed $result */
-            $result = $ability->execute($input);
+            $result = $ability->execute($gated);
         } finally {
             apply_in_progress(false);
         }
