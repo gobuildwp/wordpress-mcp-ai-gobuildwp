@@ -102,7 +102,9 @@ function wppilot_normalize_missing_path(string $path): string
     $cursor = dirname($path);
     $found_existing_ancestor = false;
 
-    while ($cursor !== '' && $cursor !== '.' && $cursor !== dirname($cursor)) {
+    // Stop at a drive root ("Z:" or "Z:\"). On Linux, dirname("Z:") is ".", and resolving "."
+    // would put the current working directory in front of a Windows path.
+    while ($cursor !== '' && $cursor !== '.' && $cursor !== dirname($cursor) && preg_match('/^[A-Za-z]:[\\\\\/]?$/', $cursor) !== 1) {
         // open_basedir turns a probe outside the allowed tree into a warning; false is the answer.
         // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
         $real_cursor = @realpath($cursor);
