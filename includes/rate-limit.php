@@ -183,12 +183,24 @@ function wppilot_rate_pre_mcp_tool_call(mixed $args, string $tool_name): mixed
  */
 function wppilot_rate_pre_ability_execute(mixed $input, WP_Ability $ability, string $transport): mixed
 {
-    // 'mcp' is the modern transport and 'chat' the admin Chat; both reach this
-    // through wppilot_gate_ability_call(). 'approval' is deliberately absent: a
-    // held call was charged when the agent sent it, and charging the approver
-    // again would refuse an approval for a reason they cannot act on. 'nested'
-    // is absent for the same reason: the kit ability that runs it was charged.
-    if (!in_array($transport, ['rest', 'mcp', 'chat'], strict: true) || wppilot_ability_is_readonly($ability)) {
+    if (wppilot_ability_is_readonly($ability)) {
+        return $input;
+    }
+
+    // Batch-run executes its inner steps on 'nested'; charge each write step below instead
+    // of double-charging the outer envelope or letting 20 writes count as 1.
+    if (
+        $ability->get_name() === 'gobuildwp/batch-run'
+        && in_array($transport, ['rest', 'mcp', 'chat'], strict: true)
+    ) {
+        return $input;
+    }
+
+    $in_batch = $transport === 'nested'
+        && function_exists('GoBuildWP\\Kits\\BatchRun\\depth')
+        && \GoBuildWP\Kits\BatchRun\depth() > 0;
+
+    if (!in_array($transport, ['rest', 'mcp', 'chat'], strict: true) && !$in_batch) {
         return $input;
     }
 

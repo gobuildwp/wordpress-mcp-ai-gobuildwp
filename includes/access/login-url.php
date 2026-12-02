@@ -125,7 +125,89 @@ function wppilot_login_gate_applies(): bool
     $matches = ($pagenow === 'admin.php' && in_array($page, wppilot_login_gate_pages(), true))
         || ($pagenow === 'admin-post.php' && $action === 'wppilot_cloud_return');
 
-    return $matches && !is_user_logged_in();
+    return $matches
+        && !is_user_logged_in()
+        && wppilot_login_gate_has_pending_flow((string) $pagenow, $page, $action);
+}
+
+/**
+ * Verify that an unauthenticated request to a gate entrypoint carries a live,
+ * verifiable handshake or pending record so random visitors cannot force a
+ * redirect to a hidden login slug.
+ */
+function wppilot_login_gate_has_pending_flow(string $pagenow, string $page, string $action): bool
+{
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Pre-auth routing check only; validates pending state/token presence before deciding whether to redirect to wp_login_url().
+    if ($pagenow === 'admin-post.php' && $action === 'wppilot_cloud_return') {
+        $state = isset($_GET['state']) && is_string($_GET['state']) ? trim((string) wp_unslash($_GET['state'])) : '';
+        return preg_match('/^[a-f0-9]{64}$/', $state) === 1
+            && is_array(get_transient('wppilot_cloud_pair_' . $state));
+    }
+
+    if ($pagenow === 'admin.php' && $page === 'wppilot-oauth-consent') {
+        $token = isset($_GET['token']) && is_string($_GET['token']) ? trim((string) wp_unslash($_GET['token'])) : '';
+        return preg_match('/^[a-f0-9]{32}$/', $token) === 1
+            && is_array(get_transient('wppilot_oauth_pending_' . $token));
+    }
+
+    if ($pagenow === 'admin.php' && $page === 'wppilot-confirm') {
+        $request_id = isset($_GET['request']) && is_string($_GET['request']) ? trim((string) wp_unslash($_GET['request'])) : '';
+        if (preg_match('/^[a-f0-9]{32}$/', $request_id) === 1) {
+            return function_exists('wppilot_confirmation_requests') && isset(wppilot_confirmation_requests()[$request_id]);
+        }
+        $job = isset($_GET['job']) && is_string($_GET['job']) ? trim((string) wp_unslash($_GET['job'])) : '';
+        if (preg_match('/^[A-Za-z0-9_-]{1,64}$/', $job) === 1) {
+            return function_exists('wppilot_cloud_approval_job_requests') && wppilot_cloud_approval_job_requests($job) !== [];
+        }
+        return false;
+    }
+
+    if ($pagenow === 'admin.php' && $page === 'wppilot-device') {
+        $user_code = isset($_GET['user_code']) && is_string($_GET['user_code']) ? trim((string) wp_unslash($_GET['user_code'])) : '';
+        return $user_code !== ''
+            && function_exists('wppilot_device_find_by_user_code')
+            && wppilot_device_find_by_user_code($user_code) !== null;
+    }
+
+    if ($pagenow === 'admin.php' && $page === 'wppilot-oauth-authorize') {
+        $response_type = isset($_GET['response_type']) && is_string($_GET['response_type']) ? (string) wp_unslash($_GET['response_type']) : '';
+        $method = isset($_GET['code_challenge_method']) && is_string($_GET['code_challenge_method']) ? (string) wp_unslash($_GET['code_challenge_method']) : '';
+        $challenge = isset($_GET['code_challenge']) && is_string($_GET['code_challenge']) ? (string) wp_unslash($_GET['code_challenge']) : '';
+        $client_id = isset($_GET['client_id']) && is_string($_GET['client_id']) ? (string) wp_unslash($_GET['client_id']) : '';
+        $redirect_uri = isset($_GET['redirect_uri']) && is_string($_GET['redirect_uri']) ? (string) wp_unslash($_GET['redirect_uri']) : '';
+
+        if (
+            $response_type !== 'code'
+            || $method !== 'S256'
+            || preg_match('/^[A-Za-z0-9_-]{43,128}$/', $challenge) !== 1
+            || $client_id === ''
+            || $redirect_uri === ''
+        ) {
+            return false;
+        }
+
+        $repo_file = dirname(__DIR__) . '/oauth/repositories/client-repository.php';
+        $cimd_file = dirname(__DIR__) . '/oauth/client-id-metadata.php';
+        if (!class_exists('WPPilot\\OAuth\\Repositories\\ClientRepository') && file_exists($repo_file)) {
+            require_once $repo_file;
+        }
+        if (!function_exists('WPPilot\\OAuth\\ClientIdMetadata\\normalize_loopback_uri') && file_exists($cimd_file)) {
+            require_once $cimd_file;
+        }
+        if (!class_exists('WPPilot\\OAuth\\Repositories\\ClientRepository') || !class_exists('League\\OAuth2\\Server\\RedirectUriValidators\\RedirectUriValidator')) {
+            return false;
+        }
+        $client = (new \WPPilot\OAuth\Repositories\ClientRepository())->getLocalClientEntity($client_id);
+        if ($client === null) {
+            return false;
+        }
+        $normalized_uri = \WPPilot\OAuth\ClientIdMetadata\normalize_loopback_uri($redirect_uri);
+        return (new \League\OAuth2\Server\RedirectUriValidators\RedirectUriValidator($client->getRedirectUri()))
+            ->validateRedirectUri($normalized_uri);
+    }
+    // phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+    return (bool) apply_filters('wppilot_login_gate_has_pending_flow', false, $pagenow, $page, $action);
 }
 
 /**

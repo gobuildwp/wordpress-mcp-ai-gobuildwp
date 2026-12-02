@@ -129,7 +129,7 @@ function is_rest_request(): bool
     // so trusting it alone let a token act as its user on wp-comments-post.php or admin-ajax.php, where
     // no REST scope, route or profile check ever runs.
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Routing test only; nothing is read into state.
-    if (isset($_GET['rest_route'])) {
+    if (isset($_GET['rest_route']) && is_string($_GET['rest_route']) && trim((string) wp_unslash($_GET['rest_route'])) !== '') {
         return is_front_controller();
     }
 

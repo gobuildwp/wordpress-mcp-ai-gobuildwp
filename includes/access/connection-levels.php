@@ -484,7 +484,7 @@ function wppilot_connection_level_rows(): array
 function wppilot_connection_level_handle_save(): void
 {
     if (!wppilot_current_user_can_manage()) {
-        wp_die(esc_html__('You are not allowed to change connection levels.', domain: 'wppilot'), status_code: 403);
+        wp_die(esc_html__('You are not allowed to change connection levels.', domain: 'wppilot'), '', ['response' => 403]);
     }
     check_admin_referer(WPPILOT_CONNECTION_LEVEL_SAVE_ACTION);
 

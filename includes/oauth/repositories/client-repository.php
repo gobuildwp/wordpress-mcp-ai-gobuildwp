@@ -75,8 +75,27 @@ final class ClientRepository implements ClientRepositoryInterface
         // League's 8.5 ClientRepositoryInterface declares this parameter untyped, so the
         // signature must widen to mixed; narrow back to string for the query below.
         $clientIdentifier = (string) $clientIdentifier;
+        $local = $this->getLocalClientEntity($clientIdentifier);
+        if ($local !== null) {
+            return $local;
+        }
+        // Not a locally registered client. Under MCP 2026-07-28 an HTTPS
+        // client_id is a Client ID Metadata Document URL, which is resolved
+        // by fetching it rather than by prior registration. Anything else
+        // is an unknown Dynamic Client Registration identifier.
+        return $this->metadata_document_client($clientIdentifier);
+    }
+
+    /**
+     * Synchronous local-only lookup in wppilot_oauth_clients with zero network I/O.
+     */
+    public function getLocalClientEntity(string $clientIdentifier): ?ClientEntityInterface
+    {
         // @mago-expect lint:no-global
         global $wpdb;
+        if (!isset($wpdb) || !is_object($wpdb)) {
+            return null;
+        }
         /** @var \wpdb $wpdb */
         // @mago-expect analysis:possibly-invalid-argument
         // @mago-expect analysis:possibly-invalid-argument
@@ -84,11 +103,7 @@ final class ClientRepository implements ClientRepositoryInterface
                  FROM %i
                  WHERE client_id = %s", $wpdb->prefix . 'wppilot_oauth_clients', $clientIdentifier), ARRAY_A);
         if (!is_array($row)) {
-            // Not a locally registered client. Under MCP 2026-07-28 an HTTPS
-            // client_id is a Client ID Metadata Document URL, which is resolved
-            // by fetching it rather than by prior registration. Anything else
-            // is an unknown Dynamic Client Registration identifier.
-            return $this->metadata_document_client($clientIdentifier);
+            return null;
         }
         $entity = new ClientEntity();
         $entity->setIdentifier($row['client_id']);

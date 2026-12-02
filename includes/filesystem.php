@@ -27,8 +27,8 @@ if (!defined('ABSPATH')) {
  */
 function wppilot_resolve_path($path, $must_exist = false)
 {
-    // Prepend ABSPATH to relative paths.
-    if (!str_starts_with($path, '/') && !str_starts_with($path, '\\')) {
+    // Prepend ABSPATH to relative paths (recognizing POSIX leading slashes and Windows drive-letter roots).
+    if (!str_starts_with($path, '/') && !str_starts_with($path, '\\') && preg_match('/^[A-Za-z]:[\\\\\/]/', $path) !== 1) {
         $path = ABSPATH . $path;
     }
 
@@ -121,8 +121,9 @@ function wppilot_normalize_missing_path(string $path): string
         $real_cursor = @realpath($cursor);
         if ($real_cursor !== false) {
             $tail[] = $real_cursor;
-        }
-        if ($real_cursor === false && str_starts_with($path, DIRECTORY_SEPARATOR)) {
+        } elseif (preg_match('/^[A-Za-z]:[\\\\\/]?$/', $cursor) === 1) {
+            $tail[] = rtrim($cursor, '/\\');
+        } elseif (str_starts_with($path, DIRECTORY_SEPARATOR)) {
             $tail[] = DIRECTORY_SEPARATOR;
         }
     }
@@ -135,7 +136,7 @@ function wppilot_normalize_missing_path(string $path): string
  */
 function wppilot_normalize_absolute_path(string $path): string
 {
-    $path = str_replace(search: '\\', replace: DIRECTORY_SEPARATOR, subject: $path);
+    $path = str_replace(search: ['/', '\\'], replace: DIRECTORY_SEPARATOR, subject: $path);
     $is_absolute = str_starts_with($path, DIRECTORY_SEPARATOR);
     /** @var list<string> $parts */
     $parts = [];

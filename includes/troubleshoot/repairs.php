@@ -60,7 +60,7 @@ function take_result(): ?array
 function authorize(string $action): void
 {
     if (!\wppilot_current_user_can_manage()) {
-        wp_die(esc_html__('You are not allowed to run GoBuildWP repairs.', domain: 'wppilot'), status_code: 403);
+        wp_die(esc_html__('You are not allowed to run GoBuildWP repairs.', domain: 'wppilot'), '', ['response' => 403]);
     }
     check_admin_referer($action);
 }

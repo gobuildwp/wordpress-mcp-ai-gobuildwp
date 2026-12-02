@@ -349,7 +349,7 @@ function wppilot_ip_allowlist_rest_guard(mixed $result, mixed $server, mixed $re
 function wppilot_ip_allowlist_handle_save(): void
 {
     if (!wppilot_current_user_can_manage()) {
-        wp_die(esc_html__('You are not allowed to change the GoBuildWP IP allowlist.', domain: 'wppilot'), status_code: 403);
+        wp_die(esc_html__('You are not allowed to change the GoBuildWP IP allowlist.', domain: 'wppilot'), '', ['response' => 403]);
     }
     check_admin_referer(WPPILOT_IP_ALLOWLIST_SAVE_ACTION);
 

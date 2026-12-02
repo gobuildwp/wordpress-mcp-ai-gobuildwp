@@ -108,6 +108,25 @@ final class OAuthEarlyCurrentUserTest extends TestCase
         self::assertSame(0, \get_current_user_id());
     }
 
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function test_empty_or_non_string_rest_route_is_not_treated_as_rest_request(): void
+    {
+        $_SERVER['SCRIPT_NAME'] = '/index.php';
+        $_SERVER['REQUEST_URI'] = '/?rest_route=';
+        $_GET['rest_route'] = '';
+        self::assertFalse(\WPPilot\OAuth\Middleware\is_rest_request());
+
+        $_GET['rest_route'] = '   ';
+        self::assertFalse(\WPPilot\OAuth\Middleware\is_rest_request());
+
+        $_GET['rest_route'] = ['/mcp/wppilot-oauth'];
+        self::assertFalse(\WPPilot\OAuth\Middleware\is_rest_request());
+
+        $_GET['rest_route'] = '/mcp/wppilot-oauth';
+        self::assertTrue(\WPPilot\OAuth\Middleware\is_rest_request());
+    }
+
     /**
      * Core's rest_url() reaches $wp_rewrite->using_index_permalinks() when pretty permalinks are on;
      * this double fails the same way, so a validator that runs too early fails here as on a real site.
@@ -130,6 +149,9 @@ final class OAuthEarlyCurrentUserTest extends TestCase
                 $prefix = $GLOBALS["wp_rewrite"]->using_index_permalinks() ? "/index.php/wp-json/" : "/wp-json/";
                 return "http://example.test" . $prefix . ltrim($path, "/");
             }');
+        }
+        if (!function_exists('rest_get_url_prefix')) {
+            eval('function rest_get_url_prefix(): string { return "wp-json"; }');
         }
         if (!function_exists('wp_set_current_user')) {
             eval('function wp_set_current_user(int $id): object {

@@ -1,3 +1,10 @@
+v1.23.2 (2026-12-02)
+* Security: `wppilot_login_gate()` now requires a live pending flow (state, consent token, confirmation request, device code or registered local OAuth client + PKCE + redirect URI) before redirecting unauthenticated visitors to the sign-in URL, preventing hidden login slug disclosure.
+* Security: `gobuildwp/batch-run` now charges write rate-limit tokens per inner write step instead of letting a single batch run up to 20 writes on one token.
+* Fixed: PHP 8 fatal `Unknown named parameter $status_code` on permission errors in connection levels, IP allowlist and troubleshooting repairs.
+* Fixed: an empty `?rest_route=` query parameter on `index.php` is no longer treated as a REST request during Bearer authentication.
+* Fixed: Windows drive-letter roots are preserved during missing-ancestor path normalization under `open_basedir`.
+
 v1.23.1 (2026-11-29)
 * Fixed: GoBuildWP Cloud calls that write through a nested REST request (block themes, site header, Site Kit sharing, PageSpeed and the REST bridge) were refused as unsigned, because the inner request carries no signature of its own. A nested request inside a verified Cloud call now goes through; one that presents its own signature is still checked in full, and an unsigned outer request still cannot write.
 

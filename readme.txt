@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.23.1
+Stable tag: 1.23.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,13 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 
 == Changelog ==
 
+= 1.23.2 =
+* Security: `wppilot_login_gate()` now requires a live pending flow or registered local OAuth client + PKCE + redirect URI before redirecting signed-out visitors, preventing hidden login URL disclosure.
+* Security: `gobuildwp/batch-run` charges write rate-limit tokens per inner write step.
+* Fixed: PHP 8 fatal `Unknown named parameter $status_code` on connection levels, IP allowlist and troubleshooting repair guards.
+* Fixed: empty `?rest_route=` query parameter is no longer treated as a REST request during Bearer authentication.
+* Fixed: Windows drive-letter roots are preserved under `open_basedir` path normalization.
+
 = 1.23.1 =
 * Fixed: GoBuildWP Cloud calls that write through a nested REST request (block themes, site header, Site Kit sharing, PageSpeed and the REST bridge) were refused as unsigned, because the inner request carries no signature of its own. A nested request inside a verified Cloud call now goes through; one that presents its own signature is still checked in full, and an unsigned outer request still cannot write.
 
@@ -327,6 +334,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.23.2 =
+Security and bugfix release: stops hidden login URL disclosure on bare unauthenticated requests, enforces per-step batch write rate limits, fixes PHP 8 `wp_die` fatals, ignores empty `?rest_route=`, and preserves Windows `open_basedir` drive roots.
 
 = 1.23.1 =
 Fixes Cloud writes that run through a nested REST request being refused as unsigned.

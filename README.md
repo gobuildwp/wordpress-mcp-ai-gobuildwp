@@ -1,7 +1,7 @@
 # GoBuildWP: WordPress MCP server and AI website builder for Claude, ChatGPT, Cursor and Codex
 
 <!-- current-releases:start -->
-Current releases: **GoBuildWP Free 1.23.1 / Pro 1.17.0**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
+Current releases: **GoBuildWP Free 1.23.2 / Pro 1.17.1**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
 <!-- current-releases:end -->
 
 [![Version](https://img.shields.io/github/v/release/gobuildwp/wordpress-mcp-ai-gobuildwp?color=6D28D9&label=version)](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases)
@@ -21,39 +21,31 @@ Website: <https://gobuildwp.com> · Docs: <https://gobuildwp.com/docs> · Client
 
 ---
 
-## What's new in 1.22.0
+## What's new in 1.23.2
 
-AI agents can now serve an llms.txt, run up to 20 abilities in one call, and work on a site without sending email behind your back. Full list: [CHANGELOG.txt](CHANGELOG.txt) and the [1.22.0 release notes](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/tag/v1.22.0).
+Security hardening and stability fixes across OAuth, batch runs, permission guards, and Windows `open_basedir` path resolution. Full list: [CHANGELOG.txt](CHANGELOG.txt) and the [1.23.2 release notes](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/tag/v1.23.2).
 
-**New**
+**Security**
 
-- **llms.txt kit.** `gobuildwp/llms-txt-status` says what already answers /llms.txt (a physical file, another plugin, this kit or nothing), `gobuildwp/llms-txt-preview` builds one in the llmstxt.org format without saving, and `gobuildwp/set-llms-txt` switches it on or off. It is served from a setting, never written as a file, and refuses to start while a physical llms.txt or another plugin's already answers.
-- **Batch runs.** `gobuildwp/batch-read` and `gobuildwp/batch-run` run up to 20 abilities in one call, in order. Every step runs exactly as a direct call would, with its own permission check, safety profile and change-log entry, and a batch that names an unknown ability, or a write in `batch-read`, is refused before anything runs.
-- **Held email, on by default.** Email WordPress sends during agent work (an MCP or token request, Chat, or any ability run) is held instead of sent. A person sends or discards it on **GoBuildWP → Held email**; agents can only list it (`wppilot/list-held-mails`). Mail from wp-admin, cron and visitors is untouched, and held mail is discarded, never sent, after 7 days.
-- **Checks.** `wppilot/list-structured-data` reads the JSON-LD a page serves and names problems; `wppilot/php-compat-check` gives read-only PHP upgrade hints for the active plugins and theme; `gobuildwp/integrity-quick-check` compares WordPress core and WordPress.org plugin files with their published checksums and lists modified and missing files; premium plugins are reported as not comparable, not as clean.
-- **Chat.** Pick an element on the page as a reference for the agent, and file a bug report from the conversation.
-- **Site issues** now records PHP warnings, notices and deprecations as well as fatal errors, grouped by type, file, line and message.
+- **Login gate pending-flow check.** `wppilot_login_gate()` now requires a live pending flow (Cloud pairing state, OAuth consent token, confirmation request or job, device user code, or a locally registered OAuth client with matching PKCE challenge and `redirect_uri`) before redirecting signed-out visitors to the site login URL, preventing hidden login slugs from being disclosed on unauthenticated `GET` requests.
+- **Per-step batch write rate limits.** `gobuildwp/batch-run` now charges write rate-limit tokens per inner write step instead of letting a single batch execute up to 20 writes on one token.
 
 **Fixes**
 
-- An ability that returned `{success: false}` reached the MCP client as a success, so a failed Elementor edit read as done. It is now a tool error, and the receipt is kept.
-- The Elementor editor no longer dies with a critical error on sites with a 256 MB memory limit.
-- WooCommerce product, order, review, download and webhook dates carry the site's real time zone offset instead of local time labelled +00:00.
-- `gutenberg-write-content` accepts the blocks GoBuildWP Pro's code generator registers.
+- **PHP 8 `wp_die()` permission guards.** Replaced unsupported `status_code: 403` named arguments with WordPress's `['response' => 403]` parameter on connection levels, IP allowlist, and troubleshooting repair permission errors.
+- **Empty `?rest_route=` handling.** Bare or empty `?rest_route=` query parameters on `index.php` are no longer treated as REST requests during Bearer token authentication.
+- **Windows `open_basedir` paths.** Preserved Windows drive-letter roots when normalizing missing ancestor paths under `open_basedir`.
 
-**GoBuildWP Pro 1.16.0** (released alongside):
+**GoBuildWP Pro 1.17.1** (released alongside):
 
-- **Static export deploy** to Netlify, Vercel and Cloudflare Pages, to a target a person set up in settings. The agent never sees the token, and a deploy replaces what is live on that provider.
-- **Breakpoint review**: how an Elementor or block-editor page changes across the site's breakpoints, custom Elementor breakpoints included, plus a Breakpoints screen in wp-admin.
-- **Theme templates**: create a header, footer, single, archive or 404 template with display conditions on Elementor Pro, Bricks or a block theme.
-- **Page designs**: start a new Elementor or Bricks draft from a ready-made design. An existing page is never changed.
-- **Backup restore** through All-in-One WP Migration's own restore, with confirmation. **Structured data**: build JSON-LD for one post from the site's own data and save it.
-- New integrations: **Brizy**, **Ollie**, **Uncode**, **Blocksy** post options and content blocks, **Spectra** block usage, and the listing fields of the **Voxel** and **MyListing** directory themes.
-
-Watch the new features in action on the [GoBuildWP YouTube channel](https://www.youtube.com/@Gobuildwpai/videos).
+- Enforces Approval Policy holds, self-loosening/restore-loosening refusals, self-held ability guards, and lapsed-licence holds on `nested` executions (including `gobuildwp/batch-run`).
+- Fixes admin `wp_die()` guards in Preview links, Code Builder, Native Site admin, and Ghost Mode to pass `['response' => 403|404|405]` instead of returning HTTP 500.
 
 ## Earlier releases
 
+- **1.23.1**: Let verified GoBuildWP Cloud calls that write through a nested REST request (block themes, site header, Site Kit sharing, PageSpeed, REST bridge) succeed while keeping unsigned direct callers refused.
+- **1.23.0**: Enforced front-controller checks on `?rest_route=` bearer tokens, parent-post read permissions on comment abilities, full gate pipeline checks on preview applies, and creator/site-bound one-time upload links; widened the OAuth `client_id` column for URL metadata clients and added a PHP 8.0 `array_is_list()` fallback.
+- **1.22.0 / 1.22.1**: Served `llms.txt` from settings (`gobuildwp/llms-txt-*`), added `gobuildwp/batch-read` and `gobuildwp/batch-run` (up to 20 abilities in one call), held agent-sent email by default on **GoBuildWP → Held email**, added `list-structured-data`, `php-compat-check`, and `integrity-quick-check`, element picking in Chat, PHP warning/notice tracking in Site issues, silenced `open_basedir` path probe warnings, and fixed tool error propagation and Elementor memory usage. (Released alongside **Pro 1.16.0** with static export deploy, Breakpoints, Theme templates, Page designs, Backup restore, and Brizy/Ollie/Uncode support.)
 - **1.21.0**: maintenance mode with scheduled windows, an admin IP lock, redirects, classic widgets, single-block Gutenberg edits and Markdown to blocks, a REST bridge, WP-CLI without a wp binary, and agent safety guards: pause agents, an in-chat approval card, content-loss and stale-read guards, write receipts and a hash-chained change ledger.
 - **1.20.1**: GoBuildWP and Pro stay active during native WordPress updates, so Cloud reconnects and verifies the new version; plugin startup asks for WordPress's higher memory limit.
 - **1.19.0**: security scans with GoBuildWP Cloud (file integrity, PHP in uploads, injected scripts and spam links), undoable fixes, firewall and login lockouts, two-factor sign-in, database cleanup, a 404 log and AI change notifications in wp-admin.
