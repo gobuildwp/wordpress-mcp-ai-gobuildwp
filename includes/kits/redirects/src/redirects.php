@@ -34,9 +34,43 @@ const MAX_PATH_LENGTH = 400;
 
 const MAX_TARGET_LENGTH = 2000;
 
-const TYPES = [301, 302, 410];
+/** 301/308 permanent, 302/307 temporary (307 and 308 keep the request method), 410/451 no target. */
+const TYPES = [301, 302, 307, 308, 410, 451];
 
-const BUILTIN_MATCHES = ['exact', 'prefix'];
+/** Types answered with their status and no Location: 410 gone, 451 unavailable for legal reasons. */
+const GONE_TYPES = [410, 451];
+
+const TYPE_MESSAGE = 'type must be 301 (moved permanently), 302 (found, temporary), 307 (temporary, same method), 308 (permanent, same method), 410 (gone) or 451 (unavailable for legal reasons).';
+
+const BUILTIN_MATCHES = ['exact', 'prefix', 'regex'];
+
+/**
+ * Regex rules, at most. Each one is a PCRE match on every front-end request no exact or prefix
+ * rule answered, so the cap bounds that cost (50 patterns under REGEX_BACKTRACK_LIMIT is well
+ * under a millisecond) while leaving room for the handful of URL-scheme moves regex is for.
+ */
+const MAX_REGEX_RULES = 50;
+
+const MAX_REGEX_LENGTH = 200;
+
+/**
+ * pcre.backtrack_limit (and pcre.recursion_limit) while a stored pattern runs, restored after.
+ * PHP's default is 1,000,000; a path-sized subject needs a few hundred steps, so a pattern that
+ * passes this is backtracking catastrophically and is treated as not matching.
+ */
+const REGEX_BACKTRACK_LIMIT = 20000;
+
+/** Decoded paths longer than this are never handed to a regex rule. */
+const REGEX_SUBJECT_MAX = 1000;
+
+/**
+ * Paths no regex may match: the home page and two made-up paths. A pattern matching them would
+ * catch any URL (`^/.*`, `^/(.+)$`), which is a site-wide redirect, not a rule.
+ */
+const REGEX_CATCH_ALL_PROBES = ['/', '/zq-gbwp-probe-7f3a', '/zq-gbwp-probe-7f3a/x9-k2'];
+
+/** What each $n in a regex target is filled with when the rule is traced for loops and chains. */
+const REGEX_SAMPLE = 'sample';
 
 /** Seconds between writes of the hit counts, whichever redirects the hits are for. */
 const HIT_WRITE_INTERVAL = 1;
@@ -175,9 +209,12 @@ function source_refusal(string $source, string $match): ?string
     return null;
 }
 
-/** @return string|WP_Error The source path, as given minus query, host and fragment. */
+/** @return string|WP_Error The source path, as given minus query, host and fragment; for a regex, the pattern. */
 function clean_source(mixed $raw, string $match): string|WP_Error
 {
+    if ($match === 'regex') {
+        return clean_pattern($raw);
+    }
     if (!is_string($raw) || trim($raw) === '') {
         return new WP_Error('kit_redirect_bad_source', 'source must be a path on this site, for example /old-page/.', ['status' => 400]);
     }
@@ -205,21 +242,41 @@ function clean_source(mixed $raw, string $match): string|WP_Error
     return $path;
 }
 
-/** @return string|WP_Error '' for a 410; otherwise a local path or an http(s) URL. */
-function clean_target(mixed $raw, int $type): string|WP_Error
+function is_gone(int $type): bool
 {
-    if ($type === 410) {
+    return in_array($type, GONE_TYPES, true);
+}
+
+/**
+ * @param string $match  The rule's match kind; a regex target may use $1..$9.
+ * @param string $source The cleaned source; for a regex, the pattern whose groups $n refers to.
+ * @return string|WP_Error '' for a 410 or 451; otherwise a local path or an http(s) URL.
+ */
+function clean_target(mixed $raw, int $type, string $match = 'exact', string $source = ''): string|WP_Error
+{
+    if (is_gone($type)) {
         if (is_string($raw) && trim($raw) !== '') {
-            return new WP_Error('kit_redirect_bad_target', 'A 410 (gone) has no target; leave target out.', ['status' => 400]);
+            return new WP_Error('kit_redirect_bad_target', sprintf('A %d (%s) has no target; leave target out.', $type, $type === 410 ? 'gone' : 'unavailable for legal reasons'), ['status' => 400]);
         }
         return '';
     }
     if (!is_string($raw) || trim($raw) === '') {
-        return new WP_Error('kit_redirect_bad_target', 'target is required for a 301 or 302: a path on this site or an http(s) URL.', ['status' => 400]);
+        return new WP_Error('kit_redirect_bad_target', 'target is required for a 301, 302, 307 or 308: a path on this site or an http(s) URL.', ['status' => 400]);
     }
     $target = trim($raw);
     if (strlen($target) > MAX_TARGET_LENGTH || preg_match('/[\x00-\x1f\x7f\s\\\\]/', $target) === 1) {
         return new WP_Error('kit_redirect_bad_target', sprintf('target must be at most %d characters with no spaces, backslashes or control characters.', MAX_TARGET_LENGTH), ['status' => 400]);
+    }
+    if ($match === 'regex' && preg_match_all('/\$([1-9])/', $target, $refs) > 0) {
+        $groups = regex_groups($source);
+        $highest = max(array_map('intval', $refs[1]));
+        if ($highest > $groups) {
+            return new WP_Error('kit_redirect_bad_target', sprintf('target uses $%d but the pattern has %d capture group%s.', $highest, $groups, $groups === 1 ? '' : 's'), ['status' => 400]);
+        }
+        if ($target[0] !== '/' && preg_match('#^[a-z][a-z0-9+.-]*://[^/?\#]*\$#i', $target) === 1) {
+            // A capture in the host would let a visitor's URL choose the site they are sent to.
+            return new WP_Error('kit_redirect_bad_target', 'A capture ($1..$9) can only go in the path or query of target, never in its scheme or host.', ['status' => 400]);
+        }
     }
     if ($target[0] === '/' && !str_starts_with($target, '//')) {
         return $target;
@@ -250,6 +307,158 @@ function match_types(): array
         }
     }
     return $out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Regex rules.
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * A stored pattern as PCRE: `~` delimiters (an unescaped `~` in the pattern is escaped), case
+ * insensitive like exact and prefix matching, UTF-8 because the subject is a decoded path.
+ */
+function regex_compiled(string $pattern): string
+{
+    return '~' . preg_replace('/(?<!\\\\)((?:\\\\\\\\)*)~/', '$1\\~', $pattern) . '~iu';
+}
+
+/**
+ * Run a stored pattern with pcre.backtrack_limit and pcre.recursion_limit lowered to
+ * REGEX_BACKTRACK_LIMIT, both restored afterwards. Any PCRE error (a limit hit, invalid UTF-8,
+ * a pattern that no longer compiles) is no match.
+ *
+ * @return list<string>|null The captures, [0] the whole match; null when it does not match.
+ */
+function regex_match(string $pattern, string $subject): ?array
+{
+    if (strlen($subject) > REGEX_SUBJECT_MAX) {
+        return null;
+    }
+    $captures = [];
+    if (regex_run($pattern, $subject, $captures) !== 1) {
+        return null;
+    }
+    $out = [];
+    foreach ($captures as $index => $value) {
+        if (is_int($index)) {
+            $out[$index] = (string) $value;
+        }
+    }
+    return array_values($out);
+}
+
+/**
+ * preg_match() of a stored pattern under the lowered limits.
+ *
+ * @param array<int|string, string> $captures
+ * @return int|false preg_match()'s result: false on any PCRE error.
+ */
+function regex_run(string $pattern, string $subject, array &$captures = []): int|false
+{
+    $saved = [];
+    if (function_exists('ini_set')) {
+        foreach (['pcre.backtrack_limit', 'pcre.recursion_limit'] as $setting) {
+            $old = ini_get($setting);
+            if (is_string($old) && (int) $old > REGEX_BACKTRACK_LIMIT && ini_set($setting, (string) REGEX_BACKTRACK_LIMIT) !== false) {
+                $saved[$setting] = $old;
+            }
+        }
+    }
+    try {
+        return @preg_match(regex_compiled($pattern), $subject, $captures);
+    } finally {
+        foreach ($saved as $setting => $old) {
+            ini_set($setting, $old);
+        }
+    }
+}
+
+/** How many capture groups a pattern has (0 when it does not compile). */
+function regex_groups(string $pattern): int
+{
+    // Alternated with an empty branch it always matches '', and PREG_UNMATCHED_AS_NULL reports
+    // every group, trailing unmatched ones included.
+    $found = @preg_match('~(?:' . substr(regex_compiled($pattern), 1, -3) . ')|~iu', '', $captures, PREG_UNMATCHED_AS_NULL);
+    if ($found !== 1) {
+        return 0;
+    }
+    return count(array_filter(array_keys($captures), 'is_int')) - 1;
+}
+
+/**
+ * @return string|WP_Error The pattern, trimmed. Refused: not anchored at ^/, too long, not
+ *                         compiling, too expensive, catching any URL, or matching an endpoint.
+ */
+function clean_pattern(mixed $raw): string|WP_Error
+{
+    if (!is_string($raw) || trim($raw) === '') {
+        return new WP_Error('kit_redirect_bad_source', 'source must be a regular expression for match regex, for example ^/blog/(\d{4})/(.+)$.', ['status' => 400]);
+    }
+    $pattern = trim($raw);
+    if (strlen($pattern) > MAX_REGEX_LENGTH) {
+        return new WP_Error('kit_redirect_bad_source', sprintf('A regex source is at most %d characters.', MAX_REGEX_LENGTH), ['status' => 400]);
+    }
+    if (preg_match('/[\x00-\x1f\x7f\s]/', $pattern) === 1) {
+        return new WP_Error('kit_redirect_bad_source', 'A regex source cannot contain spaces or control characters; use \s or %20 in the URL instead.', ['status' => 400]);
+    }
+    if (!str_starts_with($pattern, '^/')) {
+        return new WP_Error('kit_redirect_bad_source', 'A regex source must start with ^/ so it is anchored to the start of the path, for example ^/old-blog/(.+)$.', ['status' => 400]);
+    }
+    error_clear_last();
+    if (@preg_match(regex_compiled($pattern), '') === false) {
+        $error = error_get_last();
+        $why = is_array($error) ? preg_replace('/^preg_match\(\):\s*/', '', (string) $error['message']) : preg_last_error_msg();
+        return new WP_Error('kit_redirect_bad_source', sprintf('source is not a valid regular expression: %s.', $why), ['status' => 400]);
+    }
+    // Matched against a long path that nearly fits, a pattern that backtracks without bound hits
+    // the limit here instead of on a visitor's request.
+    foreach (['/' . str_repeat('a', 400) . '!', '/' . str_repeat('a/', 60) . str_repeat('a-', 150) . '!'] as $stress) {
+        if (regex_run($pattern, $stress) === false) {
+            return new WP_Error('kit_redirect_bad_source', sprintf('source backtracks too much (%s on a long path), so it would never match a real one. Avoid nested quantifiers such as (a+)+ or (.*)*.', preg_last_error_msg()), ['status' => 400]);
+        }
+    }
+    foreach (REGEX_CATCH_ALL_PROBES as $probe) {
+        if (regex_match($pattern, $probe) !== null) {
+            return new WP_Error('kit_redirect_bad_source', sprintf('source matches %s, so it would catch any URL on the site. Make it more specific, for example ^/old-section/(.+)$; use an exact rule for the home page.', $probe), ['status' => 400]);
+        }
+    }
+    foreach (protected_keys() as $protected) {
+        foreach ([$protected, $protected . '/x', $protected . '/wp/v2/posts', $protected . '/options.php'] as $probe) {
+            if (regex_match($pattern, decoded($probe)) !== null) {
+                return new WP_Error('kit_redirect_protected', sprintf('source matches %s, a WordPress endpoint (dashboard, login, REST API, XML-RPC or cron), which cannot be redirected.', $probe), ['status' => 403]);
+            }
+        }
+    }
+    return $pattern;
+}
+
+/**
+ * A regex target with $1..$9 replaced by the captures, each path segment percent-encoded as a
+ * prefix remainder is. A missing group is ''. A local target stays one path: however the
+ * captures fill it, it starts with a single slash.
+ *
+ * @param list<string> $captures
+ */
+function fill_target(string $target, array $captures): string
+{
+    if ($target === '') {
+        return '';
+    }
+    $filled = (string) preg_replace_callback(
+        '/\$([1-9])/',
+        static fn(array $m): string => implode('/', array_map('rawurlencode', explode('/', $captures[(int) $m[1]] ?? ''))),
+        $target,
+    );
+    if ($target[0] === '/') {
+        $filled = '/' . ltrim($filled, '/');
+    }
+    return $filled;
+}
+
+/** @param array<string, array<string, mixed>> $rules */
+function count_regex(array $rules): int
+{
+    return count(array_filter($rules, static fn(array $rule): bool => ($rule['match'] ?? '') === 'regex'));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -392,9 +601,10 @@ function forget_hits(array $ids): void
 /** @param array<string, array<string, mixed>> $rules */
 function find_same_source(array $rules, string $source, string $match): ?array
 {
-    $key = key($source);
+    // A pattern is compared as written: decoding or folding it would change what it means.
+    $key = $match === 'regex' ? $source : key($source);
     foreach ($rules as $rule) {
-        if ($rule['match'] === $match && key($rule['source']) === $key) {
+        if ($rule['match'] === $match && ($match === 'regex' ? $rule['source'] : key($rule['source'])) === $key) {
             return $rule;
         }
     }
@@ -411,8 +621,11 @@ function new_id(): string
 // ---------------------------------------------------------------------------------------------
 
 /**
- * The rule a path matches and where it sends it: exact first, then the longest prefix, then any
- * extension kind in store order.
+ * The rule a path matches and where it sends it: exact first, then the longest prefix, then
+ * regex rules in store order, then any extension kind in store order.
+ *
+ * A regex is matched against the path as decoded() gives it (percent-decoded, repeated slashes
+ * collapsed, no trailing slash except for /, no query string), ignoring case.
  *
  * @param array<string, array<string, mixed>> $rules
  * @return array{rule: array<string, mixed>, location: string}|null
@@ -422,6 +635,7 @@ function find(string $path, array $rules): ?array
     $key = key($path);
     $best = null;
     $best_length = -1;
+    $regexes = [];
     $others = [];
     foreach ($rules as $rule) {
         if ($rule['match'] === 'exact') {
@@ -434,6 +648,8 @@ function find(string $path, array $rules): ?array
                 $best = $rule;
                 $best_length = strlen($source_key);
             }
+        } elseif ($rule['match'] === 'regex') {
+            $regexes[] = $rule;
         } else {
             $others[] = $rule;
         }
@@ -441,10 +657,19 @@ function find(string $path, array $rules): ?array
     if ($best !== null) {
         return ['rule' => $best, 'location' => with_remainder($best['target'], substr(decoded($path), $best_length))];
     }
+    if ($regexes !== []) {
+        $subject = decoded($path);
+        foreach ($regexes as $rule) {
+            $captures = regex_match((string) $rule['source'], $subject);
+            if ($captures !== null) {
+                return ['rule' => $rule, 'location' => is_gone((int) $rule['type']) ? '' : fill_target((string) $rule['target'], $captures)];
+            }
+        }
+    }
     foreach ($others as $rule) {
         $location = apply_filters(MATCH_FILTER, null, $rule, $path);
         if (is_string($location)) {
-            return ['rule' => $rule, 'location' => $rule['type'] === 410 ? '' : $location];
+            return ['rule' => $rule, 'location' => is_gone((int) $rule['type']) ? '' : $location];
         }
     }
     return null;
@@ -468,7 +693,7 @@ function with_remainder(string $target, string $remainder): string
 
 /**
  * Follow a path through the rules the way a browser would, without making a request. Stops at
- * a page no rule matches, a 410, a target on another site, a loop, or one hop past MAX_HOPS.
+ * a page no rule matches, a 410 or 451, a target on another site, a loop, or one hop past MAX_HOPS.
  *
  * @param array<string, array<string, mixed>> $rules
  * @return array{hops: list<array<string, mixed>>, final: string, gone: bool, loop: bool, too_long: bool, leaves_site: bool}
@@ -488,7 +713,7 @@ function trace(string $path, array $rules): array
         }
         $rule = $found['rule'];
         $hops[] = ['id' => $rule['id'], 'from' => $current, 'to' => $found['location'], 'type' => $rule['type'], 'match' => $rule['match']];
-        if ($rule['type'] === 410) {
+        if (is_gone((int) $rule['type'])) {
             $gone = true;
             break;
         }
@@ -517,16 +742,45 @@ function trace(string $path, array $rules): array
 }
 
 /**
+ * The trace a rule starts. Exact, prefix and extension rules are traced from their source. A
+ * regex has no single source path, so its first hop is taken as given (pattern to target, each
+ * $n filled with REGEX_SAMPLE) and the trace continues from that target: a target the pattern
+ * matches again shows as a loop or a chain, and so does a target leading into other redirects.
+ * A regex whose target leaves the site, or a 410/451, starts no trace beyond its own hop.
+ *
+ * @param array<string, mixed> $rule
+ * @param array<string, array<string, mixed>> $rules
+ * @return array{hops: list<array<string, mixed>>, final: string, gone: bool, loop: bool, too_long: bool, leaves_site: bool}
+ */
+function rule_trace(array $rule, array $rules): array
+{
+    if ($rule['match'] !== 'regex') {
+        return trace((string) $rule['source'], $rules);
+    }
+    $sample = array_merge([''], array_fill(0, 9, REGEX_SAMPLE));
+    $to = is_gone((int) $rule['type']) ? '' : fill_target((string) $rule['target'], $sample);
+    $first = ['id' => $rule['id'], 'from' => (string) $rule['source'], 'to' => $to, 'type' => $rule['type'], 'match' => 'regex'];
+    $next = $to === '' ? '' : local_path($to);
+    if ($next === '') {
+        return ['hops' => [$first], 'final' => $to, 'gone' => $to === '', 'loop' => false, 'too_long' => false, 'leaves_site' => $to !== ''];
+    }
+    $rest = trace($next, $rules);
+    $rest['hops'] = array_merge([$first], $rest['hops']);
+    $rest['too_long'] = !$rest['loop'] && count($rest['hops']) > MAX_HOPS;
+    return $rest;
+}
+
+/**
  * Refuse a rule set in which the given rule takes part in a loop or a chain of more than
- * MAX_HOPS redirects. Chains are traced from every rule's own source, so a chain entering a
- * prefix rule below its source is not seen.
+ * MAX_HOPS redirects. Chains are traced from every rule's own source (see rule_trace() for
+ * regex rules), so a chain entering a prefix or regex rule below its source is not seen.
  *
  * @param array<string, array<string, mixed>> $rules
  */
 function graph_refusal(array $rules, string $id): ?WP_Error
 {
     foreach ($rules as $rule) {
-        $trace = trace($rule['source'], $rules);
+        $trace = rule_trace($rule, $rules);
         if (!in_array($id, array_column($trace['hops'], 'id'), true)) {
             continue;
         }
@@ -567,8 +821,8 @@ function resolve_request(string $uri, array $rules): ?array
         return null;
     }
     $rule = $found['rule'];
-    if ($rule['type'] === 410) {
-        return ['id' => $rule['id'], 'status' => 410, 'location' => ''];
+    if (is_gone((int) $rule['type'])) {
+        return ['id' => $rule['id'], 'status' => (int) $rule['type'], 'location' => ''];
     }
     $location = $found['location'];
     if ($location === '') {
@@ -596,12 +850,12 @@ function serve(): void
         return;
     }
     count_hit($answer['id'], time());
-    if ($answer['status'] === 410) {
+    if (is_gone($answer['status'])) {
         global $wp_query;
         if (is_object($wp_query) && method_exists($wp_query, 'set_404')) {
             $wp_query->set_404();
         }
-        status_header(410);
+        status_header($answer['status']);
         nocache_headers();
         // Neither may turn the gone page into a guessed redirect.
         remove_action('template_redirect', 'redirect_canonical');
@@ -695,6 +949,9 @@ function restore_unlocked(array $payload): array|WP_Error
     }
     if (count($rules) > MAX_RULES) {
         return new WP_Error('kit_redirect_full', sprintf('The site already has %d redirects, the most it keeps.', MAX_RULES), ['status' => 409]);
+    }
+    if ($before !== null && ($before['match'] ?? '') === 'regex' && ($current['match'] ?? '') !== 'regex' && count_regex($rules) > MAX_REGEX_RULES) {
+        return new WP_Error('kit_redirect_full', sprintf('The site already has %d regex redirects, the most it keeps.', MAX_REGEX_RULES), ['status' => 409]);
     }
     if (!write($rules)) {
         return new WP_Error('kit_redirect_write_failed', 'The redirects could not be saved.', ['status' => 500]);
@@ -872,7 +1129,7 @@ function auto_redirect_unlocked(array $moves): array
             }
         }
         foreach ($rules as $id => $rule) {
-            if ($rule['origin'] === 'auto' && $rule['type'] !== 410 && local_path($rule['target']) !== '' && key(local_path($rule['target'])) === key($old)) {
+            if ($rule['origin'] === 'auto' && !is_gone((int) $rule['type']) && local_path($rule['target']) !== '' && key(local_path($rule['target'])) === key($old)) {
                 $after = ['target' => $new] + $rule;
                 $rules[$id] = $after;
                 $changes[] = ['id' => $id, 'before' => $rule, 'after' => $after, 'input' => ['origin' => 'auto', 'post_id' => $move['post_id']], 'result' => ['retargeted' => true]];
@@ -980,7 +1237,7 @@ function create_rule_unlocked(array $input): array|WP_Error
 {
     $type = (int) ($input['type'] ?? 301);
     if (!in_array($type, TYPES, true)) {
-        return new WP_Error('kit_redirect_bad_type', 'type must be 301 (moved permanently), 302 (moved temporarily) or 410 (gone).', ['status' => 400]);
+        return new WP_Error('kit_redirect_bad_type', TYPE_MESSAGE, ['status' => 400]);
     }
     $match = is_string($input['match'] ?? null) ? $input['match'] : 'exact';
     if (!in_array($match, match_types(), true)) {
@@ -990,7 +1247,7 @@ function create_rule_unlocked(array $input): array|WP_Error
     if ($source instanceof WP_Error) {
         return $source;
     }
-    $target = clean_target($input['target'] ?? null, $type);
+    $target = clean_target($input['target'] ?? null, $type, $match, $source);
     if ($target instanceof WP_Error) {
         return $target;
     }
@@ -1002,6 +1259,9 @@ function create_rule_unlocked(array $input): array|WP_Error
     if (count($rules) >= MAX_RULES) {
         return new WP_Error('kit_redirect_full', sprintf('The site already has %d redirects, the most it keeps. Delete unused ones (wppilot/redirect-list shows hit counts).', MAX_RULES), ['status' => 409]);
     }
+    if ($match === 'regex' && count_regex($rules) >= MAX_REGEX_RULES) {
+        return new WP_Error('kit_redirect_full', sprintf('The site already has %d regex redirects, the most it keeps: each one is checked on every request no exact or prefix redirect answers. Delete unused ones or use exact or prefix rules.', MAX_REGEX_RULES), ['status' => 409]);
+    }
     $id = new_id();
     $rule = ['id' => $id, 'source' => $source, 'match' => $match, 'target' => $target, 'type' => $type, 'origin' => 'manual', 'post_id' => 0, 'created' => time()];
     $rules[$id] = $rule;
@@ -1009,7 +1269,7 @@ function create_rule_unlocked(array $input): array|WP_Error
     if ($refusal !== null) {
         return $refusal;
     }
-    $trace = trace($source, $rules);
+    $trace = rule_trace($rule, $rules);
     if (($input['dry_run'] ?? false) === true) {
         return ['dry_run' => true, 'would_create' => $rule, 'trace' => $trace];
     }

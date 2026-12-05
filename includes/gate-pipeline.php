@@ -51,6 +51,22 @@ if (!defined('ABSPATH')) {
  */
 function wppilot_gate_ability_call(WP_Ability $ability, mixed $input, string $transport, array $context = []): mixed
 {
+    $gated = wppilot_gate_ability_controls($ability, $input, $transport, $context);
+    // A refusal becomes a `refused` ledger row; see includes/refused-calls.php.
+    if (function_exists('wppilot_refused_after_gate')) {
+        wppilot_refused_after_gate($ability, $input, $gated, $transport);
+    }
+
+    return $gated;
+}
+
+/**
+ * The controls themselves, in order; see wppilot_gate_ability_call().
+ *
+ * @param array{human_approved?: bool, elicitation?: array{supported?: bool, state?: string, response?: mixed}, cloud_job?: string} $context
+ */
+function wppilot_gate_ability_controls(WP_Ability $ability, mixed $input, string $transport, array $context = []): mixed
+{
     // A paused site refuses every call before anything else, so nothing queues an approval or
     // spends a rate bucket on it. See includes/agent-pause.php.
     $paused = function_exists('wppilot_agents_pause_gate_error') ? wppilot_agents_pause_gate_error($ability) : null;

@@ -306,3 +306,50 @@ function suggest_links(array $input): array|WP_Error
     $result['apply_with'] = array_values(array_filter([$fixes->qualify('update-post')], [$fixes, 'is_available']));
     return $result;
 }
+
+/**
+ * Where keyphrases are read from. Replaceable so tests can hand in a fake.
+ */
+function keyphrase_source(?KeyphraseSource $set = null): KeyphraseSource
+{
+    /** @var KeyphraseSource|null $source */
+    static $source = null;
+    if ($set !== null) {
+        $source = $set;
+    }
+    return $source ??= new WpKeyphrases();
+}
+
+/**
+ * wppilot/find-keyword-clashes: published posts whose SEO plugin targets the same focus keyphrase.
+ * Reads only.
+ *
+ * @param array<string, mixed> $input
+ * @return array<string, mixed>|WP_Error
+ */
+function find_keyword_clashes(array $input): array|WP_Error
+{
+    $types = ['post', 'page'];
+    if (is_array($input['post_types'] ?? null) && $input['post_types'] !== []) {
+        $types = array_values(array_unique(array_filter(array_map('strval', $input['post_types']), static fn(string $type): bool => $type !== '' && post_type_exists($type))));
+        if ($types === []) {
+            return new WP_Error('kit_clashes_bad_input', 'None of post_types exists on this site.', ['status' => 400]);
+        }
+    }
+    $source = source();
+    $fixes = new Fixes($source);
+    $links = $fixes->qualify('suggest-internal-links');
+    $result = (new Clashes($source, keyphrase_source()))->find([
+        'post_types' => array_slice($types, 0, 10),
+        'max_scan' => max(1, min(Clashes::MAX_SCAN, (int) ($input['max_scan'] ?? Clashes::DEFAULT_SCAN))),
+        'time_budget' => max(1, min(Clashes::MAX_BUDGET, (int) ($input['time_budget'] ?? Clashes::DEFAULT_BUDGET))),
+        'max_groups' => max(1, min(Clashes::MAX_GROUPS, (int) ($input['max_groups'] ?? Clashes::DEFAULT_GROUPS))),
+        'include_secondary' => ($input['include_secondary'] ?? true) !== false,
+        'link_ability' => $links,
+    ]);
+    $result['follow_up'] = array_map(
+        static fn(string $name): array => ['ability' => $fixes->qualify($name), 'available' => $fixes->is_available($fixes->qualify($name))],
+        ['suggest-internal-links', 'update-post', 'redirect-create'],
+    );
+    return $result;
+}

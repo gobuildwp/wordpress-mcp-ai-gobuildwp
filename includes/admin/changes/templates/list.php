@@ -91,9 +91,10 @@ $active_session = (string) ($filters['session'] ?? '');
             <label>
                 <span><?php esc_html_e('Kind', domain: 'wppilot'); ?></span>
                 <select name="kind">
-                    <option value=""><?php esc_html_e('Changes and audited reads', domain: 'wppilot'); ?></option>
+                    <option value=""><?php esc_html_e('Changes, audited reads and refused calls', domain: 'wppilot'); ?></option>
                     <option value="change" <?php selected((string) ($filters['kind'] ?? ''), 'change'); ?>><?php esc_html_e('Changes only', domain: 'wppilot'); ?></option>
                     <option value="audit-read" <?php selected((string) ($filters['kind'] ?? ''), 'audit-read'); ?>><?php esc_html_e('Audited reads only', domain: 'wppilot'); ?></option>
+                    <option value="refused" <?php selected((string) ($filters['kind'] ?? ''), 'refused'); ?>><?php esc_html_e('Refused calls only', domain: 'wppilot'); ?></option>
                 </select>
             </label>
             <span class="wppilot-changes__filter-actions">
@@ -297,6 +298,8 @@ $active_session = (string) ($filters['session'] ?? '');
                         $group = (string) ($entry['group'] ?? '');
                         $recorded = strtotime((string) ($entry['recorded_at'] ?? ''));
                         $is_audit = ($entry['kind'] ?? 'change') === 'audit-read';
+                        $is_refused = ($entry['kind'] ?? 'change') === 'refused';
+                        $repeats = $is_refused ? max(1, (int) ($entry['refused_repeats'] ?? 1)) : 0;
                         ?>
                         <tr>
                             <td>
@@ -306,6 +309,9 @@ $active_session = (string) ($filters['session'] ?? '');
                                 <code><?php echo esc_html((string) ($entry['ability'] ?? '')); ?></code>
                                 <?php if ($is_audit) { ?>
                                     <span class="wppilot-badge"><?php esc_html_e('Audited read', domain: 'wppilot'); ?></span>
+                                <?php } ?>
+                                <?php if ($is_refused) { ?>
+                                    <span class="wppilot-badge wppilot-badge--refused"><?php esc_html_e('Refused', domain: 'wppilot'); ?></span>
                                 <?php } ?>
                                 <?php if ($group !== '' && $active_group === '' && ($group_sizes[$group] ?? 0) > 1) { ?>
                                     <a class="wppilot-changes__batch" href="<?php echo esc_url(list_url(['group' => $group])); ?>">
@@ -331,7 +337,16 @@ $active_session = (string) ($filters['session'] ?? '');
                             </td>
                             <td>
                                 <span class="wppilot-changes__status wppilot-changes__status--<?php echo esc_attr($status); ?>">
-                                    <?php echo esc_html($is_audit ? __('Read', domain: 'wppilot') : status_label($status)); ?>
+                                    <?php echo esc_html(match (true) {
+                                        $is_audit => __('Read', domain: 'wppilot'),
+                                        $is_refused && $repeats > 1 => sprintf(
+                                            /* translators: %d: how many times the same call was refused */
+                                            __('Refused %d times', domain: 'wppilot'),
+                                            $repeats,
+                                        ),
+                                        $is_refused => __('Refused, did not run', domain: 'wppilot'),
+                                        default => status_label($status),
+                                    }); ?>
                                 </span>
                             </td>
                             <td class="wppilot-changes__actions">

@@ -8,14 +8,25 @@ declare(strict_types=1);
 namespace WPPilot\Tests\Unit\Kits\ContentAudit;
 
 use WP_Error;
+use WPPilot\Kits\ContentAudit\KeyphraseSource;
 use WPPilot\Kits\ContentAudit\Source;
 
 /**
- * A site in memory: posts with a status and content, permalinks, uploads, HTTP answers, menus
- * and SEO meta. Records every HTTP request, so a test can prove what was not asked over HTTP.
+ * A site in memory: posts with a status and content, permalinks, uploads, HTTP answers, menus,
+ * SEO meta and SEO keyphrase fields. Records every HTTP request, so a test can prove what was not
+ * asked over HTTP.
  */
-final class FakeSite implements Source
+final class FakeSite implements Source, KeyphraseSource
 {
+    /** @var array<string, string> Active SEO plugins, slug => label. */
+    public array $seoPlugins = [];
+
+    /** @var array<string, array<int, array<string, string>>> plugin => post => field => raw value. */
+    public array $keyphrases = [];
+
+    /** @var list<array{plugin: string, ids: list<int>}> Every keyphrase read, in order. */
+    public array $keyphraseReads = [];
+
     /** @var array<int, array{title: string, type: string, status: string, content: string, builder: string, slug: string}> */
     public array $posts = [];
 
@@ -195,5 +206,28 @@ final class FakeSite implements Source
     public function ability_namespace(): string
     {
         return 'test';
+    }
+
+    public function active_seo_plugins(): array
+    {
+        return $this->seoPlugins;
+    }
+
+    public function keyphrase_fields(string $plugin, array $ids): array
+    {
+        $this->keyphraseReads[] = ['plugin' => $plugin, 'ids' => $ids];
+        return array_intersect_key($this->keyphrases[$plugin] ?? [], array_flip($ids));
+    }
+
+    public function post_details(array $ids): array
+    {
+        $out = [];
+        foreach ($ids as $id) {
+            $post = $this->post($id);
+            if ($post !== null) {
+                $out[$id] = ['title' => $post['title'], 'type' => $post['type'], 'url' => $post['url'], 'modified' => '2026-11-0' . ($id % 9 + 1) . ' 10:00:00'];
+            }
+        }
+        return $out;
     }
 }

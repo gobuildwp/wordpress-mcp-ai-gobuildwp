@@ -156,6 +156,7 @@ require_once __DIR__ . '/includes/change-log-table.php';
 require_once __DIR__ . '/includes/idempotency.php';
 require_once __DIR__ . '/includes/write-receipts.php';
 require_once __DIR__ . '/includes/ledger-chain.php';
+require_once __DIR__ . '/includes/refused-calls.php';
 require_once __DIR__ . '/includes/change-sessions.php';
 require_once __DIR__ . '/includes/restore-points.php';
 require_once __DIR__ . '/includes/clients.php';
@@ -299,6 +300,7 @@ add_filter(
 add_action('wp_before_execute_ability', callback: 'wppilot_change_before', priority: 10, accepted_args: 3);
 add_action('wp_after_execute_ability', callback: 'wppilot_change_after', priority: 10, accepted_args: 4);
 wppilot_changes_register_hooks();
+wppilot_refused_register_hooks();
 wppilot_restore_points_register_hooks();
 
 \WPPilot\Context\boot_context_admin();

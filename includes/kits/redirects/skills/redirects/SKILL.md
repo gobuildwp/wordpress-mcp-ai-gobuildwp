@@ -1,13 +1,15 @@
 ---
 name: redirects
-description: Create, check and remove this site's own redirects (301, 302, 410), and turn the 404 log into redirect suggestions. Activate when the user moves or renames pages, asks to redirect an old URL, fix broken links or 404s, retire a page as gone, or asks why a URL lands somewhere unexpected. Not for redirects stored in Redirection, Rank Math, Yoast or other SEO plugins.
+description: Create, check and remove this site's own redirects (301, 302, 307, 308, 410, 451, including regex rules), and turn the 404 log into redirect suggestions. Activate when the user moves or renames pages, asks to redirect an old URL, fix broken links or 404s, retire a page as gone, or asks why a URL lands somewhere unexpected. Not for redirects stored in Redirection, Rank Math, Yoast or other SEO plugins.
 ---
 
 # Redirects
 
 The site keeps its own redirect list (up to 500). Each redirect has a source path, a match
-(`exact`, or `prefix` for the path and everything under it), a target and a type: 301 moved
-permanently, 302 temporary, 410 gone.
+(`exact`; `prefix` for the path and everything under it; `regex` for a pattern), a target and a
+type: 301 moved permanently, 302 temporary, 307 and 308 (temporary and permanent, keeping the
+request method, for forms and APIs), 410 gone, 451 unavailable for legal reasons. 410 and 451
+take no target.
 
 - `wppilot/redirect-list`: what exists, with hit counts and `origin` (`manual` or `auto`).
 - `wppilot/redirect-test`: where a path ends up, hop by hop. Simulated, not a real request.
@@ -28,6 +30,20 @@ permanently, 302 temporary, 410 gone.
 2. Show the person the counts and every problem row.
 3. Import with the same `csv`. With problems it writes nothing unless `skip_invalid: true`, which
    imports only the `create` rows. Each created redirect is in the change log with its own undo.
+
+## Regex redirects
+
+Use `match: "regex"` only when one rule must cover many URLs that a prefix cannot, for example
+`^/product/(\d+)$` to `/shop/$1`. Prefer exact or prefix rules: they are checked first, and a
+regex is only tried when none of them matches, in the order the regex rules were created.
+
+- The source is a pattern without delimiters, starting with `^/`, at most 200 characters, matched
+  ignoring case against the path without its query string or trailing slash.
+- `$1` to `$9` in the target are the captured groups.
+- At most 50 regex redirects. A pattern that does not compile, could backtrack excessively,
+  matches everything or matches a WordPress endpoint is refused with the reason.
+- Test it: `wppilot/redirect-test` on two or three real paths it should and should not catch,
+  before and after creating it.
 
 ## Automatic redirects
 
@@ -51,7 +67,9 @@ site's redirect plugin (Redirection, Rank Math and similar) instead.
 ## What is refused
 
 - Sources under `/wp-admin`, `/wp-login.php`, the REST API, `xmlrpc.php` and `wp-cron.php`, and
-  prefix sources that would cover them (including `/`).
+  prefix or regex sources that would cover them (including `/`), or that match everything.
+- Regex sources over 200 characters, that do not compile or backtrack too much; more than 50
+  regex redirects; a `$n` the pattern has no group for, or a `$n` in a target's host.
 - A source that already has a redirect: delete it first.
 - Targets that are IP addresses, carry a user name or password, or are not http(s).
 - Anything that would loop or pass a visitor through more than 3 redirects. Point the new

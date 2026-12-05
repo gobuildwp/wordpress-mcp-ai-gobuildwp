@@ -61,13 +61,13 @@ function wppilot_foreign_gate(mixed $pre, string $ability_name, mixed $input, mi
 
     $allowed = wppilot_safety_check_ability($ability);
     if ($allowed instanceof WP_Error) {
-        return $allowed;
+        return wppilot_foreign_gate_refused($ability, $input, $allowed);
     }
 
     if (wppilot_ability_requires_confirmation($ability, $input)) {
         $approved = wppilot_foreign_gate_approval($ability, $input);
         if ($approved instanceof WP_Error) {
-            return $approved;
+            return wppilot_foreign_gate_refused($ability, $input, $approved);
         }
         wppilot_confirmation_note($ability_name, $approved);
     }
@@ -75,8 +75,27 @@ function wppilot_foreign_gate(mixed $pre, string $ability_name, mixed $input, mi
     /** See wppilot_gate_ability_call(); the input cannot be changed from here, only refused. */
     // @mago-expect lint:literal-named-argument -- WordPress filter arguments after value are variadic.
     $held = apply_filters('wppilot_pre_ability_execute', $input, $ability, 'foreign', []);
+    if ($held instanceof WP_Error) {
+        return wppilot_foreign_gate_refused($ability, $input, $held);
+    }
+    if (function_exists('wppilot_refused_transport')) {
+        wppilot_refused_transport($ability_name, 'foreign');
+    }
 
-    return $held instanceof WP_Error ? $held : $pre;
+    return $pre;
+}
+
+/**
+ * A refusal of a call through another plugin's MCP server, recorded as a `refused` ledger row
+ * (includes/refused-calls.php). A call held for approval is left out there.
+ */
+function wppilot_foreign_gate_refused(WP_Ability $ability, mixed $input, WP_Error $refusal): WP_Error
+{
+    if (function_exists('wppilot_refused_after_gate')) {
+        wppilot_refused_after_gate($ability, $input, $refusal, transport: 'foreign');
+    }
+
+    return $refusal;
 }
 
 /**

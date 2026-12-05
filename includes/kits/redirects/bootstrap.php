@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * redirects: the site's own 301, 302 and 410 rules, exact or by prefix, with hit counts; a 301
+ * redirects: the site's own 301, 302, 307, 308, 410 and 451 rules, exact, by prefix or by regex, with hit counts; a 301
  * whenever a published URL changes; suggestions from the 404 log; and CSV import and export.
  *
  * The serving and slug-change hooks are added here, on every request the kits boot in, because a

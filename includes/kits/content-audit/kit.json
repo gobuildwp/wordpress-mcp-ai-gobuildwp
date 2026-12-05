@@ -1,6 +1,6 @@
 {
     "slug": "content-audit",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "namespace": "WPPilot\\Kits\\ContentAudit",
     "tier": "free",
     "runtime": "^1.0",
@@ -23,7 +23,12 @@
             "_genesis_description",
             "slim_seo",
             "_wds_title",
-            "_wds_metadesc"
+            "_wds_metadesc",
+            "_yoast_wpseo_focuskw",
+            "_yoast_wpseo_focuskeywords",
+            "rank_math_focus_keyword",
+            "_seopress_analysis_target_kw",
+            "_wds_focus-keywords"
         ]
     },
     "categories": {
@@ -53,6 +58,12 @@
         },
         {
             "name": "wppilot/suggest-internal-links",
+            "readonly": true,
+            "destructive": false,
+            "ledger": "self"
+        },
+        {
+            "name": "wppilot/find-keyword-clashes",
             "readonly": true,
             "destructive": false,
             "ledger": "self"

@@ -47,7 +47,8 @@ const WPPILOT_LEDGER_CHAIN_GENESIS = '000000000000000000000000000000000000000000
  *
  * Undo and redo write their outcome onto the row they reverse (includes/change-log.php,
  * includes/change-sessions.php), and a visual capture attaches its diff score
- * (includes/design/abilities/captures.php). Everything else a row holds - what was asked, by
+ * (includes/design/abilities/captures.php). A refused-call row counts its repeats
+ * (includes/refused-calls.php): how many times and when last, never what or why. Everything else a row holds - what was asked, by
  * whom, the result and the before-image - is sealed. Not filterable on purpose: a filter that
  * widened this list would be a way to edit rows without breaking the chain.
  */
@@ -62,6 +63,8 @@ const WPPILOT_LEDGER_CHAIN_UNSEALED_KEYS = [
     'redone_at',
     'redo_result',
     'visual',
+    'refused_repeats',
+    'refused_last_at',
 ];
 
 const WPPILOT_LEDGER_EXPORT_FORMAT = 'gobuildwp-ledger';

@@ -231,14 +231,16 @@ function wppilot_content_write_guard(WP_Post $post, string $new_content, bool $c
     if ($confirmed) {
         return null;
     }
-    $changed = wppilot_content_changed_since_read_error($post);
-    if ($changed !== null) {
-        return $changed;
-    }
-
-    return wppilot_content_loss_error(
+    $refusal = wppilot_content_changed_since_read_error($post) ?? wppilot_content_loss_error(
         (int) $post->ID,
         wppilot_content_measure((string) $post->post_content),
         wppilot_content_measure($new_content),
     );
+    // Raised from inside the ability's callback, so it is recorded against the ability running
+    // (includes/refused-calls.php); a write outside any ability call is not an agent's refusal.
+    if ($refusal !== null && function_exists('wppilot_refused_record_running')) {
+        wppilot_refused_record_running($refusal);
+    }
+
+    return $refusal;
 }

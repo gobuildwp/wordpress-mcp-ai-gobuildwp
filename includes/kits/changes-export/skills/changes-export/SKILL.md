@@ -16,7 +16,7 @@ recorded, with secrets already redacted. Before-images are never included.
 - `agent`: a connection label or client name (substring match), or a credential key.
 - `ability`: a name or prefix, e.g. `wppilot/update-` for every update ability.
 - `group`: one bulk call. Every row one bulk write recorded shares its group.
-- `kind`: `change` for writes, `audit-read` for sensitive reads the site records (raw SQL).
+- `kind`: `change` for writes, `audit-read` for sensitive reads the site records (raw SQL), `refused` for agent calls the site stopped before they ran (`refusal_code`, `refusal_message`, `repeats`; the input is never kept).
 - `status`: only rows that can still be undone, already were, or never could be.
 
 ## Paging

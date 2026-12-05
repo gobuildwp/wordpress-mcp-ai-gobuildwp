@@ -119,7 +119,7 @@ function read_filters(array $source): array
         }
         $filters[$key] = $key === 'user_id' ? max(0, (int) $value) : $value;
     }
-    if (isset($filters['kind']) && !in_array($filters['kind'], ['change', 'audit-read'], strict: true)) {
+    if (isset($filters['kind']) && !in_array($filters['kind'], ['change', 'audit-read', 'refused'], strict: true)) {
         unset($filters['kind']);
     }
     if (
@@ -330,7 +330,8 @@ function csv_document(array $rows): string
 {
     $columns = [
         'id', 'recorded_at', 'kind', 'ability', 'risk', 'user_id', 'user_login', 'agent_method',
-        'agent_label', 'agent_client', 'group', 'status', 'rollback_reason', 'rolled_back_at', 'confirmation', 'input',
+        'agent_label', 'agent_client', 'group', 'status', 'rollback_reason', 'rolled_back_at', 'confirmation',
+        'refusal_code', 'refusal_message', 'repeats', 'last_refused_at', 'input',
     ];
     $lines = [implode(',', array_map(__NAMESPACE__ . '\\csv_cell', $columns))];
     foreach ($rows as $row) {

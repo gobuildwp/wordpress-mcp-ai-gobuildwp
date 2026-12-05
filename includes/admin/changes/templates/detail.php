@@ -24,6 +24,8 @@ $rollback = is_array($entry['rollback'] ?? null) ? $entry['rollback'] : [];
 $group = (string) ($entry['group'] ?? '');
 $recorded = strtotime((string) ($entry['recorded_at'] ?? ''));
 $is_audit = ($entry['kind'] ?? 'change') === 'audit-read';
+$is_refused = ($entry['kind'] ?? 'change') === 'refused';
+$refusal = is_array($entry['refusal'] ?? null) ? $entry['refusal'] : [];
 $group_size = $group !== '' ? \wppilot_count_change_log(['group' => $group]) : 0;
 $group_undoable = $group !== '' ? \wppilot_count_change_log(['group' => $group, 'status' => 'undoable']) : 0;
 $pretty = static fn(mixed $value): string => (string) wp_json_encode(
@@ -88,7 +90,23 @@ $pretty = static fn(mixed $value): string => (string) wp_json_encode(
                 <td>
                     <?php if ($is_audit) {
                         esc_html_e('A read, recorded for audit. Nothing was changed.', domain: 'wppilot');
-                    } else { ?>
+                    } elseif ($is_refused) {
+                        $repeats = max(1, (int) ($entry['refused_repeats'] ?? 1));
+                        ?>
+                        <span class="wppilot-changes__status wppilot-changes__status--not-reversible"><?php esc_html_e('Refused: the call did not run, so nothing changed and there is nothing to undo.', domain: 'wppilot'); ?></span>
+                        <p><code><?php echo esc_html((string) ($refusal['code'] ?? '')); ?></code> <?php echo esc_html(\wppilot_mask_emails((string) ($refusal['message'] ?? ''))); ?></p>
+                        <?php if ($repeats > 1) { ?>
+                            <p class="description"><?php
+                                $last = strtotime((string) ($entry['refused_last_at'] ?? ''));
+                                echo esc_html(sprintf(
+                                    /* translators: 1: how many times the same call was refused, 2: date and time of the last refusal */
+                                    __('Counted %1$d times on this row; the last at %2$s.', domain: 'wppilot'),
+                                    $repeats,
+                                    $last !== false ? wp_date(\wppilot_get_datetime_format(), $last) : '',
+                                ));
+                            ?></p>
+                        <?php } ?>
+                    <?php } else { ?>
                         <span class="wppilot-changes__status wppilot-changes__status--<?php echo esc_attr($status); ?>"><?php echo esc_html(status_label($status)); ?></span>
                         <?php if ($status === 'not-reversible' && (string) ($rollback['reason'] ?? '') !== '') { ?>
                             <p class="description"><?php echo esc_html((string) $rollback['reason']); ?></p>
@@ -153,6 +171,13 @@ $pretty = static fn(mixed $value): string => (string) wp_json_encode(
         </div>
     </div>
 
+    <?php if ($is_refused) { ?>
+    <div class="wppilot-panel">
+        <h2><?php esc_html_e('Input', domain: 'wppilot'); ?></h2>
+        <p class="description"><?php esc_html_e('The input of a refused call is not kept, only its SHA-256 fingerprint: the same fingerprint the approval log records, so the two can be matched.', domain: 'wppilot'); ?></p>
+        <p><code><?php echo esc_html((string) ($entry['input_sha256'] ?? '')); ?></code></p>
+    </div>
+    <?php } else { ?>
     <div class="wppilot-panel">
         <h2><?php esc_html_e('Input', domain: 'wppilot'); ?></h2>
         <p class="description"><?php esc_html_e('As the agent sent it, with secrets redacted and email addresses masked.', domain: 'wppilot'); ?></p>
@@ -171,4 +196,5 @@ $pretty = static fn(mixed $value): string => (string) wp_json_encode(
             <pre class="wppilot-changes__json"><?php echo esc_html($pretty($entry['rollback_result'])); ?></pre>
         <?php } ?>
     </div>
+    <?php } ?>
 </div>

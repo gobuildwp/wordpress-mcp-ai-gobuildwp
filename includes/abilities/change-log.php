@@ -12,20 +12,24 @@ if (!defined('ABSPATH')) {
 wp_register_ability('wppilot/list-changes', [
     'label' => __('List GoBuildWP Changes', domain: 'wppilot'),
     'description' => __(
-        'Lists the verified GoBuildWP change ledger newest first, including ability, actor, the agent credential and client behind the write, risk, timing, rollback availability, and rollback state. Secrets are redacted at write time.',
+        'Lists the verified GoBuildWP change ledger newest first, including ability, actor, the agent credential and client behind the write, risk, timing, rollback availability, and rollback state. Secrets are redacted at write time. Each item has a kind: change (a write), audit-read (a sensitive read the site records) or refused (an agent call GoBuildWP stopped before it ran, with the reason code and message and how many repeats the row counts; never undoable). Pass kind to list only one of them.',
         domain: 'wppilot',
     ),
     'category' => 'changes',
     'input_schema' => [
         'type' => 'object',
         'default' => [],
-        'properties' => ['limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 200, 'default' => 50]],
+        'properties' => [
+            'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 200, 'default' => 50],
+            'kind' => ['type' => 'string', 'enum' => ['change', 'audit-read', 'refused']],
+        ],
         'additionalProperties' => false,
     ],
     'output_schema' => ['type' => 'object'],
     'execute_callback' => static function (array $input): array {
         $limit = min(200, max(1, (int) ($input['limit'] ?? 50)));
-        $rows = wppilot_query_change_log([], $limit);
+        $kind = is_string($input['kind'] ?? null) ? $input['kind'] : '';
+        $rows = wppilot_query_change_log($kind !== '' ? ['kind' => $kind] : [], $limit);
         return ['items' => array_map('wppilot_change_public_summary', $rows), 'count' => count($rows)];
     },
     'permission_callback' => 'wppilot_permission_callback',
@@ -145,6 +149,16 @@ function wppilot_change_public_summary(array $entry): array
         // than reported empty, so a clean ledger stays readable.
         'design' => is_array($entry['design'] ?? null) && $entry['design'] !== [] ? $entry['design'] : null,
     ];
+    if (($entry['kind'] ?? 'change') === 'refused') {
+        // Why the call was stopped, and how many attempts this row counts (includes/refused-calls.php).
+        $refusal = is_array($entry['refusal'] ?? null) ? $entry['refusal'] : [];
+        $summary['refusal'] = [
+            'code' => (string) ($refusal['code'] ?? ''),
+            'message' => wppilot_mask_emails((string) ($refusal['message'] ?? '')),
+            'repeats' => max(1, (int) ($entry['refused_repeats'] ?? 1)),
+            'last_refused_at' => (string) ($entry['refused_last_at'] ?? ''),
+        ];
+    }
     // A row undone from a restore point says until when (undo_until, undo_window_hours), and reads
     // as not reversible once the restore point has expired.
     return function_exists('wppilot_restore_point_summary_fields')

@@ -1207,12 +1207,25 @@ function wppilot_changes_prune(?int $now = null): array
     }
 
     if ($policy['max_rows'] > 0) {
-        $boundary = $wpdb->get_var(wppilot_changes_prepare(
-            "SELECT seq FROM {$table} ORDER BY seq DESC LIMIT 1 OFFSET %d",
-            [$policy['max_rows']],
-        ));
-        if ($boundary !== null && $boundary !== false) {
-            $summary['deleted'] += wppilot_changes_delete_where('seq <= %d', [(int) $boundary]);
+        // Refused calls (includes/refused-calls.php) do not count: an agent refused in a loop must
+        // not push the site's changes out. Rows older than the limit go whatever their kind, from
+        // the oldest end only, so the hash chain stays whole; refused rows have a ceiling of their
+        // own on top, in case the day limit is switched off.
+        $refused = defined('WPPILOT_REFUSED_KIND') ? WPPILOT_REFUSED_KIND : 'refused';
+        $refused_max = defined('WPPILOT_REFUSED_MAX_ROWS') ? WPPILOT_REFUSED_MAX_ROWS : 0;
+        $boundaries = [
+            $wpdb->get_var(wppilot_changes_prepare(
+                "SELECT seq FROM {$table} WHERE kind <> %s ORDER BY seq DESC LIMIT 1 OFFSET %d",
+                [$refused, $policy['max_rows']],
+            )),
+            $wpdb->get_var(wppilot_changes_prepare(
+                "SELECT seq FROM {$table} ORDER BY seq DESC LIMIT 1 OFFSET %d",
+                [$policy['max_rows'] + $refused_max],
+            )),
+        ];
+        $boundary = max(array_map('intval', array_filter($boundaries, 'is_numeric')) ?: [0]);
+        if ($boundary > 0) {
+            $summary['deleted'] += wppilot_changes_delete_where('seq <= %d', [$boundary]);
         }
     }
 

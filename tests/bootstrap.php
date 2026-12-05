@@ -129,6 +129,8 @@ require_once dirname(__DIR__) . '/includes/idempotency.php';
 require_once dirname(__DIR__) . '/includes/write-receipts.php';
 // The hash chain every recorded row is sealed into. Registers nothing at file scope.
 require_once dirname(__DIR__) . '/includes/ledger-chain.php';
+// Refused agent calls, recorded as `refused` ledger rows. Hooks are registered by a function.
+require_once dirname(__DIR__) . '/includes/refused-calls.php';
 // Session undo and redo, and where a session id comes from. Both register nothing at file scope.
 require_once dirname(__DIR__) . '/includes/change-sessions.php';
 require_once dirname(__DIR__) . '/includes/restore-points.php';

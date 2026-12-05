@@ -98,7 +98,7 @@ function export(array $input): array|\WP_Error
 wp_register_ability('wppilot/export-changes', [
     'label' => __('Export Changes', domain: 'wppilot'),
     'description' => __(
-        'Exports the change ledger newest first as flat rows: when, which ability, who and which agent, the batch it belonged to, whether it can still be undone and why not, and the redacted input. Before-images are never included. Filter by since/until (dates or ISO times, UTC), ability prefix, agent, user_id, group, kind (change or audit-read) and status (undoable, rolled-back, not-reversible). Returns at most 500 rows or 256 KB per call; when truncated is true, call again with offset set to next_offset. Use it for client reports and audits; use list-changes to decide what to undo.',
+        'Exports the change ledger newest first as flat rows: when, which ability, who and which agent, the batch it belonged to, whether it can still be undone and why not, and the redacted input. Before-images are never included. Filter by since/until (dates or ISO times, UTC), ability prefix, agent, user_id, group, kind (change, audit-read, or refused: agent calls the site stopped before they ran, with refusal_code, refusal_message and repeats) and status (undoable, rolled-back, not-reversible). Returns at most 500 rows or 256 KB per call; when truncated is true, call again with offset set to next_offset. Use it for client reports and audits; use list-changes to decide what to undo.',
         domain: 'wppilot',
     ),
     'category' => 'changes',
@@ -112,7 +112,7 @@ wp_register_ability('wppilot/export-changes', [
             'agent' => ['type' => 'string', 'description' => 'Connection label or client name (substring), or a credential key (exact).'],
             'user_id' => ['type' => 'integer', 'minimum' => 1],
             'group' => ['type' => 'string', 'description' => 'One bulk call: the group id its rows share.'],
-            'kind' => ['type' => 'string', 'enum' => ['change', 'audit-read']],
+            'kind' => ['type' => 'string', 'enum' => ['change', 'audit-read', 'refused']],
             'status' => ['type' => 'string', 'enum' => ['undoable', 'rolled-back', 'not-reversible']],
             'offset' => ['type' => 'integer', 'minimum' => 0, 'default' => 0],
             'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => MAX_ROWS, 'default' => MAX_ROWS],

@@ -544,17 +544,17 @@ function wppilot_safety_pre_mcp_tool_call(array $args, string $tool_name): array
         return $args;
     }
 
+    $parameters = is_array($args['parameters'] ?? null) ? $args['parameters'] : [];
     $allowed = wppilot_safety_check_ability($ability);
     if ($allowed instanceof WP_Error) {
-        return $allowed;
+        return wppilot_safety_legacy_refused($ability, $parameters, $allowed);
     }
 
-    $parameters = is_array($args['parameters'] ?? null) ? $args['parameters'] : [];
     // The legacy era has no per-request capabilities and no input_required, so in `human` mode a
     // legacy client is always given the wp-admin approval link.
     $confirmed = wppilot_confirm_ability_call($ability, $parameters, transport: 'mcp');
     if ($confirmed instanceof WP_Error) {
-        return $confirmed;
+        return wppilot_safety_legacy_refused($ability, $parameters, $confirmed);
     }
     wppilot_confirmation_note($ability->get_name(), $confirmed);
 
@@ -567,8 +567,23 @@ function wppilot_safety_pre_mcp_tool_call(array $args, string $tool_name): array
     }
     // The legacy adapter executes next; the gate for other MCP servers must not hold it again.
     wppilot_gate_mark_passed($ability->get_name());
+    if (function_exists('wppilot_refused_transport')) {
+        wppilot_refused_transport($ability->get_name(), 'mcp');
+    }
 
     return $args;
+}
+
+/**
+ * A legacy-adapter refusal, recorded as a `refused` ledger row (includes/refused-calls.php).
+ */
+function wppilot_safety_legacy_refused(WP_Ability $ability, mixed $parameters, WP_Error $refusal): WP_Error
+{
+    if (function_exists('wppilot_refused_after_gate')) {
+        wppilot_refused_after_gate($ability, $parameters, $refusal, transport: 'mcp');
+    }
+
+    return $refusal;
 }
 
 function wppilot_safety_check_ability(WP_Ability $ability): bool|WP_Error

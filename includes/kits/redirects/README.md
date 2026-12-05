@@ -1,7 +1,8 @@
 # redirects
 
-The site's own redirects: 301, 302 and 410, matched exactly or by prefix, with hit counts, a 301
-whenever a published URL changes, and suggestions from the not-found-log kit's 404 log.
+The site's own redirects: 301, 302, 307, 308, 410 and 451, matched exactly, by prefix or by a
+regular expression, with hit counts, a 301 whenever a published URL changes, and suggestions from
+the not-found-log kit's 404 log.
 
 ## Storage
 
@@ -9,17 +10,46 @@ Rules live in the autoloaded option `wppilot_kit_redirects` (id => rule, at most
 every front-end request reads them. Hit counts live in the non-autoloaded option
 `wppilot_kit_redirect_hits` and are written at most once per second, so they are a floor.
 
-A rule is `{id, source, match, target, type, origin, post_id, created}`: `match` is `exact` or
-`prefix` (or a kind an extension adds), `type` is 301, 302 or 410 (`target` is '' for a 410), and
-`origin` is `manual` or `auto`.
+A rule is `{id, source, match, target, type, origin, post_id, created}`: `match` is `exact`,
+`prefix` or `regex` (or a kind an extension adds), `type` is 301, 302, 307, 308, 410 or 451
+(`target` is '' for 410 and 451), and `origin` is `manual` or `auto`. 307 and 308 are 302 and 301
+that keep the request method; 451 (unavailable for legal reasons) is served like a 410.
 
 ## Serving
 
 `template_redirect` at priority 0, before `redirect_canonical` and `wp_old_slug_redirect`. Exact
-rules win, then the longest prefix, then extension kinds. Matching ignores case, a trailing slash
+rules win, then the longest prefix, then regex rules in stored order, then extension kinds. Matching ignores case, a trailing slash
 and the query string; the request's query string is appended to a target that has none. A prefix
-rule appends the rest of the path. A 410 sets the 404 template with status 410 and stops core's
-guessed redirects. WordPress endpoints are never redirected.
+rule appends the rest of the path. A 410 or 451 sets the 404 template with its status and stops
+core's guessed redirects. WordPress endpoints are never redirected.
+
+## Regex rules
+
+`source` is a PCRE pattern, without delimiters, matched case-insensitively (`iu`) against the
+decoded path: percent-decoded, repeated slashes collapsed, no trailing slash except for `/`, no
+query string. The target may use `$1` to `$9`; each capture is percent-encoded per path segment,
+a capture may not appear in the scheme or host of an absolute target, and a local target always
+keeps a single leading slash, so a capture cannot turn it into `//host`. Limits checked on write:
+
+- at most 50 regex rules (`kit_redirect_full`) and 200 characters per pattern; no whitespace or
+  control characters; the pattern must start with `^/`;
+- it must compile (the PCRE error is returned);
+- it must not backtrack past the limit on two stress paths (400 `a`s; 60 `a/` segments then 150
+  `a-`), each ending in `!`;
+- it must not match `/` and two random probe paths (a catch-all), nor any protected endpoint
+  (`/wp-admin`, `/wp-login.php`, the REST prefix, `xmlrpc.php`, `wp-cron.php`, and paths below
+  them);
+- a `$n` above the pattern's group count is refused.
+
+At request time `pcre.backtrack_limit` and `pcre.recursion_limit` are lowered to 20000 (only when
+higher, and only if `ini_set()` works) and restored in `finally`; paths over 1000 bytes are not
+tried. Any PCRE error is no match. Loops and chains are traced from each regex rule through its
+target, filled with a sample value for every capture; the import, tester and export handle regex
+rules like any other (an export imports back unchanged). Two regex rules are the same source only
+when written identically.
+
+An extension that registered a `regex` kind through `wppilot_kit_redirect_match_types` is now
+superseded: built-in kinds are matched first, so its matcher is no longer called for `regex`.
 
 ## Writes
 
@@ -57,7 +87,7 @@ host's `auto-redirects-elsewhere` extension point is true.
 |---|---|
 | `wppilot_kit_redirects_enabled` | Return false to stop serving (rules are kept). |
 | `wppilot_kit_redirects_auto` | Return false to stop automatic redirects. |
-| `wppilot_kit_redirect_match_types` | Add match kinds (for example `regex`) to the list `redirect-create` accepts. |
+| `wppilot_kit_redirect_match_types` | Add match kinds (for example `glob`) to the list `redirect-create` accepts. `exact`, `prefix` and `regex` are built in. |
 | `wppilot_kit_redirect_match` | `(null, $rule, $path)`: the location a rule of an added kind sends `$path` to, or null. |
 
 | Ability | Kind |

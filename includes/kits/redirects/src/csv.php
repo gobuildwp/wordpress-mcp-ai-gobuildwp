@@ -139,7 +139,7 @@ function import_rules_unlocked(array $input): array|WP_Error
         $match = $row['match'] === '' ? 'exact' : strtolower($row['match']);
         $problem = null;
         if (!in_array($type, TYPES, true)) {
-            $problem = ['invalid', 'type must be 301, 302 or 410.'];
+            $problem = ['invalid', TYPE_MESSAGE];
         } elseif (!in_array($match, match_types(), true)) {
             $problem = ['invalid', sprintf('match must be one of: %s.', implode(', ', match_types()))];
         }
@@ -147,7 +147,7 @@ function import_rules_unlocked(array $input): array|WP_Error
         if ($source instanceof WP_Error) {
             $problem = ['invalid', $source->get_error_message()];
         }
-        $target = $problem === null ? clean_target($row['target'], $type) : '';
+        $target = $problem === null && is_string($source) ? clean_target($row['target'], $type, $match, $source) : '';
         if ($target instanceof WP_Error) {
             $problem = ['invalid', $target->get_error_message()];
         }
@@ -178,6 +178,10 @@ function import_rules_unlocked(array $input): array|WP_Error
             $report[] = $entry + ['status' => 'full', 'message' => sprintf('The site would pass %d redirects, the most it keeps.', MAX_RULES)];
             continue;
         }
+        if ($match === 'regex' && count_regex($rules) >= MAX_REGEX_RULES) {
+            $report[] = $entry + ['status' => 'full', 'message' => sprintf('The site would pass %d regex redirects, the most it keeps.', MAX_REGEX_RULES)];
+            continue;
+        }
         $id = new_id();
         $rules[$id] = ['id' => $id, 'source' => $source, 'match' => $match, 'target' => $target, 'type' => $type, 'origin' => 'manual', 'post_id' => 0, 'created' => $now];
         $refusal = graph_refusal($rules, $id);
@@ -197,7 +201,7 @@ function import_rules_unlocked(array $input): array|WP_Error
     // imported rule takes part in, including an existing redirect that now leads into one.
     $chains = [];
     foreach ($created === [] ? [] : array_keys($rules) as $id) {
-        $trace = trace($rules[$id]['source'], $rules);
+        $trace = rule_trace($rules[$id], $rules);
         if (count($trace['hops']) > 1 && array_intersect(array_column($trace['hops'], 'id'), array_keys($created)) !== []) {
             $chains[] = [
                 'source' => $rules[$id]['source'],
@@ -246,8 +250,8 @@ function import_rules_unlocked(array $input): array|WP_Error
 /**
  * wppilot/redirect-export: every stored redirect as CSV, oldest first.
  *
- * Sources and targets always start with / or http(s), so no cell can begin with =, +, - or @
- * and be read as a spreadsheet formula.
+ * Sources and targets always start with / or http(s), and regex sources with ^/, so no cell can
+ * begin with =, +, - or @ and be read as a spreadsheet formula.
  *
  * @param array<string, mixed> $input
  * @return array<string, mixed>

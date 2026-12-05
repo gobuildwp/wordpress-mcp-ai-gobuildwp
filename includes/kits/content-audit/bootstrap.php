@@ -14,8 +14,9 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * content-audit: broken links, orphans, thin content, missing SEO meta and JSON-LD problems, and
- * internal link suggestions for a post that needs links to it.
+ * content-audit: broken links, orphans, thin content, missing SEO meta and JSON-LD problems,
+ * internal link suggestions for a post that needs links to it, and keyword clashes (posts
+ * targeting the same focus keyphrase).
  *
  * Read-only. The job kind is registered on every request, not only when an audit starts: the
  * runner's cron tick arrives in a later request and must find the step callback there.
@@ -27,6 +28,9 @@ require_once __DIR__ . '/src/Schema.php';
 require_once __DIR__ . '/src/Fixes.php';
 require_once __DIR__ . '/src/Auditor.php';
 require_once __DIR__ . '/src/Linker.php';
+require_once __DIR__ . '/src/KeyphraseSource.php';
+require_once __DIR__ . '/src/WpKeyphrases.php';
+require_once __DIR__ . '/src/Clashes.php';
 require_once __DIR__ . '/src/audit.php';
 
 return [
@@ -35,6 +39,7 @@ return [
         __DIR__ . '/src/abilities/audit-content-status.php',
         __DIR__ . '/src/abilities/list-structured-data.php',
         __DIR__ . '/src/abilities/suggest-internal-links.php',
+        __DIR__ . '/src/abilities/find-keyword-clashes.php',
     ],
     'boot' => static function (Host $host): void {
         $host->jobs()->register(JOB_KIND, __NAMESPACE__ . '\step');

@@ -121,7 +121,7 @@ namespace WPPilot\Tests\Unit\Kits\Redirects {
             }
             self::assertSame('kit_redirect_bad_target', $this->errorCode(Redirects\create_rule(['source' => '/s/', 'type' => 301])));
             self::assertSame('kit_redirect_bad_target', $this->errorCode(Redirects\create_rule(['source' => '/s/', 'type' => 410, 'target' => '/x/'])));
-            self::assertSame('kit_redirect_bad_type', $this->errorCode(Redirects\create_rule(['source' => '/s/', 'target' => '/x/', 'type' => 307])));
+            self::assertSame('kit_redirect_bad_type', $this->errorCode(Redirects\create_rule(['source' => '/s/', 'target' => '/x/', 'type' => 303])));
             $this->create(['source' => '/s/', 'target' => 'https://partner.example.org/page?ref=1']);
             $this->create(['source' => '/gone/', 'type' => 410]);
         }
@@ -399,16 +399,16 @@ namespace WPPilot\Tests\Unit\Kits\Redirects {
 
         public function testAnExtensionCanAddAMatchKindToTheSameStore(): void
         {
-            add_filter(Redirects\MATCH_TYPES_FILTER, static fn(array $kinds): array => array_merge($kinds, ['regex']));
+            add_filter(Redirects\MATCH_TYPES_FILTER, static fn(array $kinds): array => array_merge($kinds, ['glob']));
             add_filter(Redirects\MATCH_FILTER, static function (?string $location, array $rule, string $path): ?string {
-                return $rule['match'] === 'regex' && preg_match('#' . $rule['source'] . '#', $path) === 1 ? $rule['target'] : $location;
+                return $rule['match'] === 'glob' && fnmatch($rule['source'], $path) ? $rule['target'] : $location;
             }, 10, 3);
 
-            $this->create(['source' => '/p/[0-9]+', 'target' => '/products/', 'match' => 'regex']);
+            $this->create(['source' => '/p/1*', 'target' => '/products/', 'match' => 'glob']);
             self::assertSame('/products/', Redirects\find('/p/123', Redirects\read())['location']);
 
             remove_all_filters(Redirects\MATCH_TYPES_FILTER);
-            self::assertSame('kit_redirect_bad_match', $this->errorCode(Redirects\create_rule(['source' => '/q/', 'target' => '/x/', 'match' => 'regex'])));
+            self::assertSame('kit_redirect_bad_match', $this->errorCode(Redirects\create_rule(['source' => '/q/', 'target' => '/x/', 'match' => 'glob'])));
         }
 
         public function testTheStoreIsCapped(): void
@@ -451,7 +451,7 @@ namespace WPPilot\Tests\Unit\Kits\Redirects {
                 . "/same/,/same-target/\n"
                 . "/fresh/,/again/\n"
                 . "not-a-path,/x/\n"
-                . "/x/,/y/,307\n"
+                . "/x/,/y/,303\n"
                 . "/loop-a/,/loop-b/\n"
                 . "/loop-b/,/loop-a/\n"
                 . "/middle/,/end/\n"
@@ -530,6 +530,156 @@ namespace WPPilot\Tests\Unit\Kits\Redirects {
             self::assertSame(3, $out['created']);
             self::assertSame(['/a/' => '/b/', '/gone/' => '', '/docs' => '/manual/'], array_column(Redirects\read(), 'target', 'source'));
             self::assertSame(0, Redirects\export_rules(['origin' => 'auto'])['count']);
+        }
+
+        public function testTemporaryAndPermanentMethodKeepingTypesNeedATargetAnd451NeedsNone(): void
+        {
+            foreach ([307, 308] as $type) {
+                self::assertSame('kit_redirect_bad_target', $this->errorCode(Redirects\create_rule(['source' => '/t' . $type . '/', 'type' => $type])), (string) $type);
+                $this->create(['source' => '/t' . $type . '/', 'target' => '/new/', 'type' => $type]);
+            }
+            self::assertSame('kit_redirect_bad_target', $this->errorCode(Redirects\create_rule(['source' => '/legal/', 'type' => 451, 'target' => '/x/'])));
+            $this->create(['source' => '/legal/', 'type' => 451]);
+            $rules = Redirects\read();
+
+            self::assertSame(['status' => 307, 'location' => '/new/?a=1'], array_diff_key(Redirects\resolve_request('/t307?a=1', $rules), ['id' => 1]));
+            self::assertSame(308, Redirects\resolve_request('/t308/', $rules)['status']);
+            self::assertSame(['status' => 451, 'location' => ''], array_diff_key(Redirects\resolve_request('/legal/', $rules), ['id' => 1]));
+            $trace = Redirects\test_path(['path' => '/legal/']);
+            self::assertTrue($trace['gone']);
+            self::assertSame(451, $trace['hops'][0]['type']);
+        }
+
+        public function testRegexRulesComeAfterExactAndPrefixInStoredOrderAndFillTheirCaptures(): void
+        {
+            $this->create(['source' => '^/products/(\d+)$', 'target' => '/item/$1?ref=old', 'match' => 'regex']);
+            $this->create(['source' => '/products/7', 'target' => '/seven/']);
+            $this->create(['source' => '/products/special', 'target' => '/sale/', 'match' => 'prefix']);
+            $this->create(['source' => '^/a/(.+)$', 'target' => '/first/$1', 'match' => 'regex']);
+            $this->create(['source' => '^/a/(b.*)$', 'target' => '/second/$1', 'match' => 'regex']);
+            $this->create(['source' => '^/docs/(.+)$', 'target' => '/manual/$1', 'match' => 'regex', 'type' => 302]);
+            $this->create(['source' => '^/go(/.*)$', 'target' => '/$1', 'match' => 'regex']);
+            $rules = Redirects\read();
+
+            self::assertSame('/item/42?ref=old', Redirects\find('/Products/42/', $rules)['location'], 'case and a trailing slash are ignored');
+            self::assertSame('/seven/', Redirects\find('/products/7', $rules)['location'], 'exact wins');
+            self::assertSame('/sale/', Redirects\find('/products/special', $rules)['location'], 'prefix wins');
+            self::assertSame('/first/bee', Redirects\find('/a/bee', $rules)['location'], 'the first regex stored wins');
+            self::assertSame('/manual/a%20b/c', Redirects\find('/docs/a%20b/c', $rules)['location'], 'captures are re-encoded per segment');
+            self::assertSame('/evil.example', Redirects\find('/go/evil.example', $rules)['location'], 'a capture cannot turn a local target into //host');
+            self::assertNull(Redirects\find('/products/x', $rules));
+
+            self::assertSame('/item/42?ref=old', Redirects\resolve_request('/products/42?utm=1', $rules)['location'], 'a target with a query keeps its own');
+            self::assertSame(['status' => 302, 'location' => '/manual/x?utm=1'], array_diff_key(Redirects\resolve_request('/docs/x?utm=1', $rules), ['id' => 1]));
+            $hop = Redirects\test_path(['path' => '/products/42'])['hops'][0];
+            self::assertSame(['regex', '/item/42?ref=old'], [$hop['match'], $hop['to']]);
+        }
+
+        public function testUnsafeRegexSourcesAndTargetsAreRefused(): void
+        {
+            $bad = [
+                'blog/(.*)' => 'kit_redirect_bad_source',
+                '^/blog/(' => 'kit_redirect_bad_source',
+                '^/.*' => 'kit_redirect_bad_source',
+                '^/(.+)$' => 'kit_redirect_bad_source',
+                '^/$' => 'kit_redirect_bad_source',
+                '^/(a+)+$' => 'kit_redirect_bad_source',
+                '^/x' . str_repeat('y', Redirects\MAX_REGEX_LENGTH) => 'kit_redirect_bad_source',
+                '^/old page/(.+)$' => 'kit_redirect_bad_source',
+                '^/wp-(admin|login\.php)' => 'kit_redirect_protected',
+                '^/wp-json/(.*)$' => 'kit_redirect_protected',
+            ];
+            foreach ($bad as $pattern => $code) {
+                self::assertSame($code, $this->errorCode(Redirects\create_rule(['source' => $pattern, 'target' => '/x/', 'match' => 'regex'])), $pattern);
+            }
+            self::assertSame('kit_redirect_bad_target', $this->errorCode(Redirects\create_rule(['source' => '^/a/(.+)$', 'target' => '/b/$2', 'match' => 'regex'])));
+            self::assertSame('kit_redirect_bad_target', $this->errorCode(Redirects\create_rule(['source' => '^/a/(.+)$', 'target' => 'https://$1.example.org/', 'match' => 'regex'])));
+            self::assertSame([], Redirects\read());
+
+            self::assertSame(2, Redirects\regex_groups('^/(a)(?:b)(?<n>c)$'));
+            // A ~ in the pattern does not end the delimited expression.
+            $this->create(['source' => '^/~(\w+)/(.+)$', 'target' => '/people/$1/$2', 'match' => 'regex']);
+            self::assertSame('/people/ann/cv', Redirects\find('/~ann/cv', Redirects\read())['location']);
+        }
+
+        public function testRegexRulesAreCapped(): void
+        {
+            $rules = [];
+            for ($i = 0; $i < Redirects\MAX_REGEX_RULES; $i++) {
+                $id = 'r' . str_pad((string) $i, 32, '0', STR_PAD_LEFT);
+                $rules[$id] = ['id' => $id, 'source' => '^/p' . $i . '/(.+)$', 'match' => 'regex', 'target' => '/t/', 'type' => 301, 'origin' => 'manual', 'post_id' => 0, 'created' => 0];
+            }
+            Redirects\write($rules);
+
+            self::assertSame('kit_redirect_full', $this->errorCode(Redirects\create_rule(['source' => '^/q/(.+)$', 'target' => '/t/', 'match' => 'regex'])));
+            $this->create(['source' => '/still-fine/', 'target' => '/t/']);
+            $out = Redirects\import_rules(['csv' => "source,target,match\n^/q/(.+)$,/t/,regex\n", 'dry_run' => true]);
+            self::assertSame('full', $out['report'][0]['status']);
+        }
+
+        public function testRegexLoopsAndChainsAreRefused(): void
+        {
+            // The target matches the pattern again: /x/sample -> /x/sample.
+            self::assertSame('kit_redirect_loop', $this->errorCode(Redirects\create_rule(['source' => '^/x/(.+)$', 'target' => '/x/$1', 'match' => 'regex'])));
+            // Each pass adds a segment, so it never lands.
+            self::assertSame('kit_redirect_chain', $this->errorCode(Redirects\create_rule(['source' => '^/blog/(.+)$', 'target' => '/blog/new/$1', 'match' => 'regex'])));
+
+            $this->create(['source' => '/c/', 'target' => '/d/']);
+            $this->create(['source' => '/d/', 'target' => '/e/']);
+            $this->create(['source' => '/e/', 'target' => '/f/']);
+            // pattern -> /c -> /d -> /e -> /f is four redirects.
+            self::assertSame('kit_redirect_chain', $this->errorCode(Redirects\create_rule(['source' => '^/old/(.+)$', 'target' => '/c/', 'match' => 'regex'])));
+
+            $this->create(['source' => '^/r/(\d+)$', 'target' => '/back/', 'match' => 'regex']);
+            self::assertSame('kit_redirect_loop', $this->errorCode(Redirects\create_rule(['source' => '/back/', 'target' => '/r/1'])));
+
+            $dry = $this->create(['source' => '^/s/(.+)$', 'target' => '/e/', 'match' => 'regex', 'type' => 308, 'dry_run' => true]);
+            self::assertSame(['^/s/(.+)$', '/e/'], [$dry['trace']['hops'][0]['from'], $dry['trace']['hops'][0]['to']]);
+            self::assertSame('/f/', $dry['trace']['final']);
+            self::assertCount(4, Redirects\read());
+        }
+
+        public function testARunawayPatternInTheStoreIsNoMatchAndTheLimitIsRestored(): void
+        {
+            $limit = ini_get('pcre.backtrack_limit');
+            $rules = ['rx' => ['id' => 'rx', 'source' => '^/(a+)+$', 'match' => 'regex', 'target' => '/x/', 'type' => 301, 'origin' => 'manual', 'post_id' => 0, 'created' => 0]];
+
+            $started = microtime(true);
+            self::assertNull(Redirects\resolve_request('/' . str_repeat('a', 40) . 'b', $rules));
+            self::assertLessThan(1.0, microtime(true) - $started);
+            self::assertSame($limit, ini_get('pcre.backtrack_limit'));
+            self::assertNotNull(Redirects\resolve_request('/aaa', $rules), 'it still matches what it can within the limit');
+
+            $rules['rx']['source'] = '^/(unclosed';
+            self::assertNull(Redirects\resolve_request('/unclosed', $rules), 'a pattern that no longer compiles matches nothing');
+        }
+
+        public function testRegexAndNewTypesRoundTripThroughCsvAndUndo(): void
+        {
+            $this->create(['source' => '^/p/(\d{1,3})$', 'target' => '/product/$1', 'match' => 'regex', 'type' => 308]);
+            $this->create(['source' => '/tmp/', 'target' => '/later/', 'type' => 307]);
+            $this->create(['source' => '/legal/', 'type' => 451]);
+
+            $export = Redirects\export_rules([]);
+            self::assertStringContainsString('"^/p/(\d{1,3})$",/product/$1,308,regex', $export['csv'], 'a comma in a pattern is quoted');
+
+            unset(\Kit_Test_State::$options[Redirects\OPTION]);
+            $dry = Redirects\import_rules(['csv' => $export['csv'] . "^/.*,/x/,301,regex\n", 'dry_run' => true]);
+            self::assertSame(['create', 'create', 'create', 'invalid'], array_column($dry['report'], 'status'));
+
+            State::$recorded = [];
+            $out = Redirects\import_rules(['csv' => $export['csv']]);
+            self::assertSame(3, $out['created']);
+            $stored = array_map(static fn(array $r): array => [$r['source'], $r['target'], $r['type'], $r['match']], array_values(Redirects\read()));
+            self::assertSame([['^/p/(\d{1,3})$', '/product/$1', 308, 'regex'], ['/tmp/', '/later/', 307, 'exact'], ['/legal/', '', 451, 'exact']], $stored);
+            self::assertSame('/product/12', Redirects\find('/p/12', Redirects\read())['location']);
+
+            $restore = State::$strategies[Redirects\STRATEGY];
+            $regex = array_values(Redirects\read())[0];
+            Redirects\delete_rules(['ids' => [$regex['id']]]);
+            $deleted = end(State::$recorded)['items'][0]['before'];
+            self::assertTrue($restore(['snapshot' => $deleted])['verified']);
+            self::assertSame($regex['source'], Redirects\read()[$regex['id']]['source'], 'a deleted regex rule is put back as written');
         }
 
         private static function host(): Host

@@ -114,6 +114,8 @@ function wppilot_uninstall_options(): array
         'wppilot_changes_migration',
         'wppilot_ledger_chain_head',
         'wppilot_changes_storage_error',
+        // includes/refused-calls.php
+        'wppilot_refused_state',
         // includes/admin/instructions.php
         'wppilot_instructions_enabled',
         'wppilot_instructions_content',

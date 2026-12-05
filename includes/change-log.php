@@ -128,10 +128,7 @@ function wppilot_change_option_write(array $entries): void
     if ($entries === []) {
         return;
     }
-    $log = array_merge(wppilot_change_log_option_rows(), $entries);
-    if (count($log) > WPPILOT_CHANGE_LOG_MAX) {
-        $log = array_slice(array: $log, offset: -WPPILOT_CHANGE_LOG_MAX);
-    }
+    $log = wppilot_change_option_trim(array_merge(wppilot_change_log_option_rows(), $entries));
     while (count($log) > 1) {
         $encoded = wp_json_encode($log);
         if (is_string($encoded) && strlen($encoded) <= WPPILOT_CHANGE_LOG_MAX_BYTES) {
@@ -140,6 +137,38 @@ function wppilot_change_option_write(array $entries): void
         array_shift($log);
     }
     update_option(WPPILOT_CHANGE_LOG_OPTION, $log, autoload: false);
+}
+
+/**
+ * Drop the oldest rows until the option holds at most WPPILOT_CHANGE_LOG_MAX rows that are not
+ * refused calls, and at most a day's quota of refused rows beyond that.
+ *
+ * Refused rows (includes/refused-calls.php) do not count against the change limit, so a refusal
+ * loop cannot push changes out; trimming is from the oldest end only, so the hash chain stays whole.
+ *
+ * @param list<array<string, mixed>> $log Oldest first.
+ * @return list<array<string, mixed>>
+ */
+function wppilot_change_option_trim(array $log): array
+{
+    $refused_kind = defined('WPPILOT_REFUSED_KIND') ? WPPILOT_REFUSED_KIND : 'refused';
+    $allowance = WPPILOT_CHANGE_LOG_MAX + (defined('WPPILOT_REFUSED_DAILY_ROWS') ? WPPILOT_REFUSED_DAILY_ROWS + 1 : 0);
+    $changes = 0;
+    foreach ($log as $row) {
+        if (($row['kind'] ?? 'change') !== $refused_kind) {
+            $changes++;
+        }
+    }
+    $drop = 0;
+    $total = count($log);
+    while ($drop < $total && ($changes > WPPILOT_CHANGE_LOG_MAX || $total - $drop > $allowance)) {
+        if (($log[$drop]['kind'] ?? 'change') !== $refused_kind) {
+            $changes--;
+        }
+        $drop++;
+    }
+
+    return $drop > 0 ? array_slice($log, $drop) : $log;
 }
 
 /**
@@ -196,7 +225,7 @@ function wppilot_with_change_log_lock(callable $write): mixed
  *     status?: string,
  *     since?: string,
  *     until?: string,
- * } $filters `kind` is `change` or `audit-read`; `ability` matches a prefix; `agent` matches the
+ * } $filters `kind` is `change`, `audit-read` or `refused`; `ability` matches a prefix; `agent` matches the
  *            credential key exactly or the label or client name as a substring; `status` is
  *            `undoable`, `rolled-back` or `not-reversible`; `since`/`until` are anything
  *            strtotime() reads, compared in UTC and inclusive.
@@ -368,6 +397,7 @@ function wppilot_change_export_row(array $entry): array
     $user = is_array($entry['user'] ?? null) ? $entry['user'] : [];
     $agent = is_array($entry['agent'] ?? null) ? $entry['agent'] : [];
     $rollback = is_array($entry['rollback'] ?? null) ? $entry['rollback'] : [];
+    $refusal = is_array($entry['refusal'] ?? null) ? $entry['refusal'] : [];
 
     return [
         'id' => (string) ($entry['id'] ?? ''),
@@ -385,6 +415,11 @@ function wppilot_change_export_row(array $entry): array
         'rollback_reason' => (string) ($rollback['reason'] ?? ''),
         'rolled_back_at' => (string) ($entry['rolled_back_at'] ?? ''),
         'confirmation' => is_array($entry['confirmation'] ?? null) ? (string) ($entry['confirmation']['method'] ?? '') : '',
+        // A refused call (kind `refused`): why, and how many attempts the row counts.
+        'refusal_code' => (string) ($refusal['code'] ?? ''),
+        'refusal_message' => wppilot_mask_emails((string) ($refusal['message'] ?? '')),
+        'repeats' => ($entry['kind'] ?? 'change') === 'refused' ? max(1, (int) ($entry['refused_repeats'] ?? 1)) : 0,
+        'last_refused_at' => (string) ($entry['refused_last_at'] ?? ''),
         'input' => is_array($entry['input'] ?? null) ? wppilot_redact_for_output($entry['input']) : [],
     ];
 }
@@ -2006,6 +2041,13 @@ function wppilot_rollback_change(string $id, bool $force = false): array|WP_Erro
     $entry = wppilot_get_change($id);
     if ($entry === null) {
         return new WP_Error('wppilot_change_not_found', __('Change record not found.', domain: 'wppilot'));
+    }
+    if (($entry['kind'] ?? 'change') === 'refused') {
+        // A refused call (includes/refused-calls.php) never ran; its row is a record, not a change.
+        return new WP_Error('wppilot_change_not_reversible', __(
+            'This row records a call GoBuildWP refused. It did not run, so there is nothing to undo.',
+            domain: 'wppilot',
+        ), ['status' => 409, 'kind' => 'refused']);
     }
     if (($entry['rolled_back'] ?? false) === true) {
         return new WP_Error('wppilot_change_already_rolled_back', __(
