@@ -1,7 +1,7 @@
 # GoBuildWP: WordPress MCP server and AI website builder for Claude, ChatGPT, Cursor and Codex
 
 <!-- current-releases:start -->
-Current releases: **GoBuildWP Free 1.23.2 / Pro 1.17.1**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
+Current releases: **GoBuildWP Free 1.24.0 / Pro 1.17.1**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
 <!-- current-releases:end -->
 
 [![Version](https://img.shields.io/github/v/release/gobuildwp/wordpress-mcp-ai-gobuildwp?color=6D28D9&label=version)](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases)
@@ -21,28 +21,26 @@ Website: <https://gobuildwp.com> · Docs: <https://gobuildwp.com/docs> · Client
 
 ---
 
-## What's new in 1.23.2
+## What's new in 1.24.0
 
-Security hardening and stability fixes across OAuth, batch runs, permission guards, and Windows `open_basedir` path resolution. Full list: [CHANGELOG.txt](CHANGELOG.txt) and the [1.23.2 release notes](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/tag/v1.23.2).
+An SEO release, plus a record of every agent call GoBuildWP refused. Full list: [CHANGELOG.txt](CHANGELOG.txt) and the [1.24.0 release notes](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/tag/v1.24.0).
 
-**Security**
+**SEO**
 
-- **Login gate pending-flow check.** `wppilot_login_gate()` now requires a live pending flow (Cloud pairing state, OAuth consent token, confirmation request or job, device user code, or a locally registered OAuth client with matching PKCE challenge and `redirect_uri`) before redirecting signed-out visitors to the site login URL, preventing hidden login slugs from being disclosed on unauthenticated `GET` requests.
-- **Per-step batch write rate limits.** `gobuildwp/batch-run` now charges write rate-limit tokens per inner write step instead of letting a single batch execute up to 20 writes on one token.
+- **Crawler access.** `wppilot/bot-access-configure` sets which crawler groups (search, AI answer engines, AI training) robots.txt lets in, with a dry run per crawler; undoable.
+- **Internal links.** `wppilot/suggest-internal-links` lists the published posts that should link to a page, with the sentence and anchor to use.
+- **IndexNow.** Off by default; once on, published, updated and removed public posts are sent to IndexNow through WP-Cron.
+- **Keyword clashes.** `wppilot/find-keyword-clashes` finds published posts that share a focus keyphrase (Yoast SEO, Rank Math, All in One SEO, SEOPress, SmartCrawl).
+- **Redirects.** CSV import and export, 307, 308 and 451 types, and regex rules with `$1`-`$9` targets, checked on save.
+- **Skill.** `seo-audit-and-fix` runs the checks in order and asks before each batch of fixes.
 
-**Fixes**
+**Activity log**
 
-- **PHP 8 `wp_die()` permission guards.** Replaced unsupported `status_code: 403` named arguments with WordPress's `['response' => 403]` parameter on connection levels, IP allowlist, and troubleshooting repair permission errors.
-- **Empty `?rest_route=` handling.** Bare or empty `?rest_route=` query parameters on `index.php` are no longer treated as REST requests during Bearer token authentication.
-- **Windows `open_basedir` paths.** Preserved Windows drive-letter roots when normalizing missing ancestor paths under `open_basedir`.
-
-**GoBuildWP Pro 1.17.1** (released alongside):
-
-- Enforces Approval Policy holds, self-loosening/restore-loosening refusals, self-held ability guards, and lapsed-licence holds on `nested` executions (including `gobuildwp/batch-run`).
-- Fixes admin `wp_die()` guards in Preview links, Code Builder, Native Site admin, and Ghost Mode to pass `['response' => 403|404|405]` instead of returning HTTP 500.
+- **Refused calls.** Calls GoBuildWP refused (confirmation, safety profile, Read Mode, Drafts only, token scope, IP allowlist, kill switch, permission checks and the other gates) are listed as "Refused" rows on the Changes screen, in `wppilot/list-changes` and in exports, with the reason and a repeat count but never the input.
 
 ## Earlier releases
 
+- **1.23.2**: Security hardening and stability fixes across OAuth, batch runs, permission guards and Windows `open_basedir` path resolution; released with GoBuildWP Pro 1.17.1.
 - **1.23.1**: Let verified GoBuildWP Cloud calls that write through a nested REST request (block themes, site header, Site Kit sharing, PageSpeed, REST bridge) succeed while keeping unsigned direct callers refused.
 - **1.23.0**: Enforced front-controller checks on `?rest_route=` bearer tokens, parent-post read permissions on comment abilities, full gate pipeline checks on preview applies, and creator/site-bound one-time upload links; widened the OAuth `client_id` column for URL metadata clients and added a PHP 8.0 `array_is_list()` fallback.
 - **1.22.0 / 1.22.1**: Served `llms.txt` from settings (`gobuildwp/llms-txt-*`), added `gobuildwp/batch-read` and `gobuildwp/batch-run` (up to 20 abilities in one call), held agent-sent email by default on **GoBuildWP → Held email**, added `list-structured-data`, `php-compat-check`, and `integrity-quick-check`, element picking in Chat, PHP warning/notice tracking in Site issues, silenced `open_basedir` path probe warnings, and fixed tool error propagation and Elementor memory usage. (Released alongside **Pro 1.16.0** with static export deploy, Breakpoints, Theme templates, Page designs, Backup restore, and Brizy/Ollie/Uncode support.)

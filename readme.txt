@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.23.2
+Stable tag: 1.24.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,16 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 
 == Changelog ==
 
+= 1.24.0 =
+* New: wppilot/bot-access-configure sets which crawler groups (search, AI answer engines, AI training) robots.txt lets in, with a dry run that shows the served file and a verdict per crawler; a real call needs confirm and can be undone.
+* New: wppilot/suggest-internal-links lists the published posts that should link to a page, with the sentence and anchor to use.
+* New: IndexNow kit, off by default: once switched on, publishing, updating or removing a public post tells IndexNow engines through WP-Cron.
+* New: wppilot/redirect-import and wppilot/redirect-export move redirects in and out as CSV, with a dry run that names every invalid row, conflict, loop and long chain.
+* New: wppilot/find-keyword-clashes finds published posts that share a focus keyphrase in Yoast SEO, Rank Math, All in One SEO, SEOPress or SmartCrawl.
+* New: redirects support 307, 308 and 451, and regex rules with $1-$9 in the target, checked on save.
+* New: built-in skill seo-audit-and-fix runs the SEO checks in order and asks before each batch of fixes.
+* New: calls GoBuildWP refused are listed as "Refused" rows on the Changes screen, in wppilot/list-changes and in exports, with the reason and a repeat count but never the input.
+
 = 1.23.2 =
 * Security: `wppilot_login_gate()` now requires a live pending flow or registered local OAuth client + PKCE + redirect URI before redirecting signed-out visitors, preventing hidden login URL disclosure.
 * Security: `gobuildwp/batch-run` charges write rate-limit tokens per inner write step.
@@ -334,6 +344,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.24.0 =
+SEO release: crawler access rules, internal link suggestions, IndexNow, keyword clash check, redirect CSV import and export, 307/308/451 and regex redirects, and a log of refused agent calls.
 
 = 1.23.2 =
 Security and bugfix release: stops hidden login URL disclosure on bare unauthenticated requests, enforces per-step batch write rate limits, fixes PHP 8 `wp_die` fatals, ignores empty `?rest_route=`, and preserves Windows `open_basedir` drive roots.

@@ -258,10 +258,10 @@ function apply(string $preview_id, bool $confirm): array|WP_Error
         // mcp-adapter-execute-ability by name to close.
         $allowed = \wppilot_safety_check_ability($ability);
         if (is_wp_error($allowed)) {
-            return $allowed;
+            return refused($ability, $allowed);
         }
         if (\wppilot_ability_requires_confirmation($ability) && !$confirm) {
-            return \wppilot_confirmation_required_error($ability);
+            return refused($ability, \wppilot_confirmation_required_error($ability));
         }
 
         $payload = is_string($record['input_payload'] ?? null) ? $record['input_payload'] : '';
@@ -384,6 +384,20 @@ function apply(string $preview_id, bool $confirm): array|WP_Error
     } finally {
         Store\release_lock($preview_id);
     }
+}
+
+/**
+ * A refusal while applying a preview, recorded as a `refused` ledger row (includes/refused-calls.php)
+ * like any gate refusal, then returned. The stored input is not decoded for it: the row keeps only
+ * a fingerprint, and the preview id names the call.
+ */
+function refused(WP_Ability $ability, WP_Error $error): WP_Error
+{
+    if (function_exists('wppilot_refused_record')) {
+        \wppilot_refused_record($ability->get_name(), $ability, $error, 'nested', null);
+    }
+
+    return $error;
 }
 
 /**

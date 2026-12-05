@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use WP_Ability;
 use WP_Error;
+use WP_REST_Request;
 use WPPilot_Test_Sqlite_Wpdb;
 use WPPilot_Test_State;
 
@@ -360,6 +361,188 @@ final class RefusedCallsTest extends TestCase
         self::assertCount(2, wppilot_query_change_log(['kind' => 'refused']));
         $report = wppilot_ledger_chain_verify();
         self::assertTrue($report['intact'], wppilot_ledger_chain_summary($report));
+    }
+
+    // Refusals outside the ability gates.
+
+    public function testARouteGuardRefusalOfARestWriteIsRecordedByRoute(): void
+    {
+        $error = new WP_Error('wppilot_read_mode', 'Read Mode.');
+        $result = wppilot_refused_observe_rest_pre_dispatch($error, null, $this->request('POST', '/wp/v2/posts', ['title' => 'x']));
+
+        self::assertSame($error, $result);
+        $rows = wppilot_query_change_log(['kind' => 'refused']);
+        self::assertCount(1, $rows);
+        self::assertSame('rest:POST /wp/v2/posts', $rows[0]['ability']);
+        self::assertSame('wppilot_read_mode', $rows[0]['refusal']['code']);
+        self::assertSame('rest', $rows[0]['transport']);
+    }
+
+    public function testRouteRefusalsSkipReadsOtherCodesAndStrangers(): void
+    {
+        wppilot_refused_observe_rest_pre_dispatch(new WP_Error('wppilot_read_mode', 'x'), null, $this->request('GET', '/wp/v2/posts'));
+        wppilot_refused_observe_rest_pre_dispatch(new WP_Error('some_other_plugin', 'x'), null, $this->request('POST', '/wp/v2/posts'));
+        WPPilot_Test_State::$current_user_id = 0;
+        wppilot_refused_observe_rest_pre_dispatch(new WP_Error('wppilot_ip_not_allowed', 'x'), null, $this->request('POST', '/wp/v2/posts'));
+
+        self::assertSame([], wppilot_query_change_log(['kind' => 'refused']));
+    }
+
+    public function testAnMcpConnectAttemptIsRecordedAndProtocolReadsAreNot(): void
+    {
+        $error = new WP_Error('wppilot_ip_not_allowed', 'Not on the list.');
+        wppilot_refused_observe_rest_pre_dispatch($error, null, $this->request('POST', '/mcp/wppilot', null, '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'));
+        self::assertSame([], wppilot_query_change_log(['kind' => 'refused']));
+
+        wppilot_refused_observe_rest_pre_dispatch($error, null, $this->request('POST', '/mcp/wppilot', null, '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'));
+        $rows = wppilot_query_change_log(['kind' => 'refused']);
+        self::assertCount(1, $rows);
+        self::assertSame(WPPILOT_REFUSED_CONNECT_LABEL, $rows[0]['ability']);
+        self::assertSame('mcp', $rows[0]['transport']);
+    }
+
+    public function testALegacyRefusalAfterTheSafetyCheckIsRecordedOnce(): void
+    {
+        $args = ['ability_name' => 'wppilot/delete-post', 'parameters' => ['post_id' => 3]];
+        wppilot_refused_legacy_capture($args, 'mcp-adapter-execute-ability');
+        $error = new WP_Error('wppilot_post_locked', 'Locked by Pro.');
+        self::assertSame($error, wppilot_refused_legacy_observe($error, 'mcp-adapter-execute-ability'));
+
+        // The same refusal reaching the observer again in this request is not a second row.
+        wppilot_refused_legacy_capture($args, 'mcp-adapter-execute-ability');
+        wppilot_refused_legacy_observe($error, 'mcp-adapter-execute-ability');
+
+        $rows = wppilot_query_change_log(['kind' => 'refused']);
+        self::assertCount(1, $rows);
+        self::assertSame('wppilot/delete-post', $rows[0]['ability']);
+        self::assertSame('wppilot_post_locked', $rows[0]['refusal']['code']);
+        self::assertSame('mcp', $rows[0]['transport']);
+    }
+
+    public function testAPassedLegacyCallIsNotARefusal(): void
+    {
+        $args = ['ability_name' => 'wppilot/delete-post', 'parameters' => ['post_id' => 3]];
+        wppilot_refused_legacy_capture($args, 'mcp-adapter-execute-ability');
+
+        self::assertSame($args, wppilot_refused_legacy_observe($args, 'mcp-adapter-execute-ability'));
+        self::assertNull(wppilot_refused_legacy_call());
+        self::assertSame([], wppilot_query_change_log(['kind' => 'refused']));
+    }
+
+    public function testBefore71ThePermissionCallbackIsWrappedAndItsRefusalRecorded(): void
+    {
+        $saved = $GLOBALS['wp_version'] ?? null;
+        try {
+            $GLOBALS['wp_version'] = '7.1';
+            $args = ['permission_callback' => static fn(mixed $input = null): bool => false];
+            self::assertSame($args, wppilot_refused_wrap_permission_callback($args, 'wppilot/delete-post'), '7.1 has the filter');
+
+            $GLOBALS['wp_version'] = '7.0.3';
+            $seen = [];
+            $wrapped = wppilot_refused_wrap_permission_callback([
+                'permission_callback' => static function (mixed ...$call) use (&$seen): bool {
+                    $seen = $call;
+                    return false;
+                },
+            ], 'wppilot/delete-post');
+            self::assertFalse(($wrapped['permission_callback'])(['post_id' => 3]));
+            self::assertSame([['post_id' => 3]], $seen, 'the callback gets exactly what core passes');
+
+            $rows = wppilot_query_change_log(['kind' => 'refused']);
+            self::assertCount(1, $rows);
+            self::assertSame('wppilot_permission_denied', $rows[0]['refusal']['code']);
+
+            wppilot_refused_first_in_request(reset: true);
+            $allowed = wppilot_refused_wrap_permission_callback(['permission_callback' => static fn(): bool => true], 'wppilot/delete-post');
+            self::assertTrue(($allowed['permission_callback'])());
+            self::assertCount(1, wppilot_query_change_log(['kind' => 'refused']));
+        } finally {
+            $GLOBALS['wp_version'] = $saved;
+        }
+    }
+
+    public function testABackstopRefusalInsideAnAbilityIsThatAbilitysRefusal(): void
+    {
+        wppilot_refused_track_start('wppilot/update-post', ['post_id' => 3]);
+        wppilot_refused_transport('wppilot/update-post', 'mcp');
+        wppilot_refused_record_backstop(new WP_Error('wppilot_drafts_only', 'Published.'));
+        wppilot_refused_track_end();
+
+        $rows = wppilot_query_change_log(['kind' => 'refused']);
+        self::assertCount(1, $rows);
+        self::assertSame('wppilot/update-post', $rows[0]['ability']);
+        self::assertSame('wppilot_drafts_only', $rows[0]['refusal']['code']);
+    }
+
+    public function testARefusedRestWriteByAnApplicationPasswordIsCreditedToIt(): void
+    {
+        wppilot_current_agent(self::DIRECT_AGENT);
+        $GLOBALS['wp_rest_application_password_uuid'] = 'uuid-1';
+        try {
+            wppilot_refused_observe_rest_pre_dispatch(new WP_Error('agents_paused', 'Paused.'), null, $this->request('POST', '/wp/v2/posts'));
+        } finally {
+            unset($GLOBALS['wp_rest_application_password_uuid']);
+        }
+
+        $rows = wppilot_query_change_log(['kind' => 'refused']);
+        self::assertCount(1, $rows);
+        self::assertSame('password', $rows[0]['agent']['method']);
+        self::assertSame('agents_paused', $rows[0]['refusal']['code']);
+    }
+
+    public function testAPersonOnACookieIsNotMadeAnAgent(): void
+    {
+        wppilot_current_agent(self::DIRECT_AGENT);
+        $GLOBALS['wp_rest_auth_cookie'] = true;
+        try {
+            wppilot_refused_observe_rest_pre_dispatch(new WP_Error('wppilot_read_mode', 'x'), null, $this->request('POST', '/wp/v2/posts'));
+        } finally {
+            unset($GLOBALS['wp_rest_auth_cookie']);
+        }
+
+        self::assertSame('direct', wppilot_current_agent()['method']);
+        self::assertSame([], wppilot_query_change_log(['kind' => 'refused']));
+    }
+
+    public function testARefusedPreviewApplyIsListedButTheExecuteWrapperIsNot(): void
+    {
+        wppilot_refused_record('wppilot/apply-preview', null, $this->confirmError(), 'mcp', ['preview_id' => 'p1']);
+        wppilot_refused_record('mcp-adapter/execute-ability', null, $this->confirmError(), 'mcp', []);
+
+        $rows = wppilot_query_change_log(['kind' => 'refused']);
+        self::assertCount(1, $rows);
+        self::assertSame('wppilot/apply-preview', $rows[0]['ability']);
+    }
+
+    private function request(string $method, string $route, mixed $json = null, string $body = ''): WP_REST_Request
+    {
+        return new class ($method, $route, $json, $body) extends WP_REST_Request {
+            public function __construct(private string $verb, private string $path, mixed $json, private string $raw)
+            {
+                parent::__construct($json);
+            }
+
+            public function get_method(): string
+            {
+                return $this->verb;
+            }
+
+            public function get_route(): string
+            {
+                return $this->path;
+            }
+
+            public function get_body(): string
+            {
+                return $this->raw;
+            }
+
+            /** @return array<string, mixed> */
+            public function get_body_params(): array
+            {
+                return [];
+            }
+        };
     }
 
     private function destructive(): WP_Ability

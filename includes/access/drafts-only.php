@@ -266,7 +266,22 @@ function wppilot_drafts_only_filter_empty_content(mixed $maybe_empty, mixed $pos
         return $maybe_empty;
     }
 
-    return wppilot_drafts_only_post_is_live($post_id) ? true : $maybe_empty;
+    if (!wppilot_drafts_only_post_is_live($post_id)) {
+        return $maybe_empty;
+    }
+    // A refusal like any other, so the owner sees it in Changes (includes/refused-calls.php).
+    if (function_exists('wppilot_refused_record_backstop')) {
+        wppilot_refused_record_backstop(wppilot_drafts_only_error(
+            sprintf(
+                /* translators: %d: post ID */
+                __('Post #%d is published, so it cannot be changed during this request.', domain: 'wppilot'),
+                $post_id,
+            ),
+            '',
+        ));
+    }
+
+    return true;
 }
 
 function wppilot_drafts_only_register_hooks(): void
