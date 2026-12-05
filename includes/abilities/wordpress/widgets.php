@@ -118,7 +118,7 @@ register_core_ability('wppilot/remove-widget', [
     'output_schema' => ['type' => 'object'],
     'execute_callback' => __NAMESPACE__ . '\\wordpress_remove_widget',
     'permission_callback' => static fn(): bool => wordpress_core_permission_for(WPPILOT_WIDGET_PERMISSION),
-    'meta' => wordpress_core_mcp_meta(readonly: false, idempotent: true),
+    'meta' => wordpress_core_mcp_meta(readonly: false, destructive: true, idempotent: true),
 ]);
 
 function wordpress_widget_forbidden(): ?WP_Error

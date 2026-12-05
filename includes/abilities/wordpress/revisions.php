@@ -72,7 +72,7 @@ register_core_ability('wppilot/restore-revision', [
     'output_schema' => ['type' => 'object'],
     'execute_callback' => __NAMESPACE__ . '\\wordpress_restore_revision',
     'permission_callback' => __NAMESPACE__ . '\\wordpress_core_permission',
-    'meta' => wordpress_core_mcp_meta(readonly: false, idempotent: false),
+    'meta' => wordpress_core_mcp_meta(readonly: false, destructive: true, idempotent: false),
 ]);
 
 /**

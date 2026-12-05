@@ -187,6 +187,8 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 * New: redirects support 307, 308 and 451, and regex rules with $1-$9 in the target, checked on save.
 * New: built-in skill seo-audit-and-fix runs the SEO checks in order and asks before each batch of fixes.
 * New: calls GoBuildWP refused are listed as "Refused" rows on the Changes screen, in wppilot/list-changes and in exports, with the reason and a repeat count but never the input.
+* Fixed: wppilot/moderate-comment answered "did not succeed" when the comment already had the requested status; it now succeeds with changed: false.
+* Fixed: wppilot/remove-featured-image, wppilot/remove-widget, wppilot/restore-post and wppilot/restore-revision now say they are destructive, matching the confirm=true the safety gate already asked for.
 
 = 1.23.2 =
 * Security: `wppilot_login_gate()` now requires a live pending flow or registered local OAuth client + PKCE + redirect URI before redirecting signed-out visitors, preventing hidden login URL disclosure.

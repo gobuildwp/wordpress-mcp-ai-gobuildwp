@@ -60,7 +60,7 @@ register_core_ability('wppilot/remove-featured-image', [
     'output_schema' => ['type' => 'object'],
     'execute_callback' => __NAMESPACE__ . '\\wordpress_remove_featured_image',
     'permission_callback' => __NAMESPACE__ . '\\wordpress_core_permission',
-    'meta' => wordpress_core_mcp_meta(readonly: false),
+    'meta' => wordpress_core_mcp_meta(readonly: false, destructive: true),
 ]);
 
 register_core_ability('wppilot/attach-media', [

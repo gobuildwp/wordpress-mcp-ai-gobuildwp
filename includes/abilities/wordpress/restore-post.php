@@ -40,7 +40,7 @@ register_core_ability('wppilot/restore-post', [
     ],
     'execute_callback' => __NAMESPACE__ . '\\wordpress_restore_post',
     'permission_callback' => __NAMESPACE__ . '\\wordpress_core_permission',
-    'meta' => wordpress_core_mcp_meta(readonly: false),
+    'meta' => wordpress_core_mcp_meta(readonly: false, destructive: true),
 ]);
 
 /** @param array<string, mixed> $input @return array<string, mixed>|WP_Error */

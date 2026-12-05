@@ -95,6 +95,11 @@ if (!function_exists('wp_set_comment_status')) {
             'trash' => 'trash',
             default => null,
         };
+        // Like core: an update that changes no row reports false, not success.
+        $current = WPPilot_Test_Comments::$comments[(int) $comment_id] ?? null;
+        if ($current !== null && $current->comment_approved === $approved) {
+            return false;
+        }
         return $approved !== null && WPPilot_Test_Comments::write((int) $comment_id, $approved);
     }
 }

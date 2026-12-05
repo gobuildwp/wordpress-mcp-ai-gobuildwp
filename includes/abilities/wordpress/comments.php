@@ -512,6 +512,28 @@ function wordpress_moderate_comment(array $input): array|WP_Error
 
     $previous = (string) wp_get_comment_status($comment);
 
+    // WordPress reports "nothing to update" as a failure (wp_set_comment_status() returns false when
+    // the row already holds the status), so approving an approved comment used to answer "did not
+    // succeed" and an agent retrying an idempotent call saw an error. Already there is success.
+    $already = match ($action) {
+        'approve' => $previous === 'approved',
+        'hold' => $previous === 'unapproved',
+        'spam' => $previous === 'spam',
+        'trash' => $previous === 'trash',
+        'unspam' => $previous !== 'spam',
+        'untrash' => $previous !== 'trash',
+        default => false,
+    };
+    if ($already) {
+        return [
+            'comment_id' => $comment_id,
+            'action' => $action,
+            'previous_status' => $previous,
+            'status' => $previous,
+            'changed' => false,
+        ];
+    }
+
     $result = match ($action) {
         'approve' => wp_set_comment_status($comment_id, 'approve'),
         'hold' => wp_set_comment_status($comment_id, 'hold'),
