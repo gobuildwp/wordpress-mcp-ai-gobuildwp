@@ -12,8 +12,8 @@ objective problems with your design. It never changes your design for you.
 
 ## 1. Read the brand first
 
-Call `wppilot/build-site-header` with `dry_run: true` (and `confirm: true` - the gate asks even
-for a dry run; nothing is written). `site` gives you:
+Call `wppilot/build-site-header` with `dry_run: true` (nothing is written, so no `confirm` is
+needed unless the site's approval rules ask for it). `site` gives you:
 
 - `title`, `tagline`, the `logo` (or `logo_candidates` when none is set),
 - `colors` / `fonts` set on the site (Elementor kit, theme.json, the logo), and
@@ -85,8 +85,9 @@ language switcher is its last item). Colours, spacing and type go in block attri
    menu rows, wrapping labels, overlaps, sideways scroll, header height, the menu button opening,
    computed contrast. Take screenshots and look at them as a designer would: alignment,
    spacing, nothing clipped. Fix your design and build again until every width passes.
-   `check_only: true` re-checks the header the site serves without writing. Probe URLs work
-   for 15 minutes; `check_only: true` hands out fresh ones.
+   `check_only: true` (with `confirm: true`: the gate exempts only dry runs) re-checks the header
+   the site serves without writing. Probe URLs work for 15 minutes; `check_only: true` hands out
+   fresh ones.
 4. Undo with `wppilot/rollback-change` on its ledger row: the new headers are deleted and the old
    ones get their conditions back.
 
