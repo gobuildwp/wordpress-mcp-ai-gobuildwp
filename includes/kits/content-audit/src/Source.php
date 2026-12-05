@@ -36,6 +36,17 @@ interface Source
     public function count_published(array $post_types): int;
 
     /**
+     * Published IDs of the given types, newest first.
+     *
+     * @param list<string> $post_types
+     * @return list<int>
+     */
+    public function recent_published_ids(array $post_types, int $limit): array;
+
+    /** Whether visitors can read the post: published, of a viewable type, without a password. */
+    public function is_public(int $id): bool;
+
+    /**
      * @return array{id: int, title: string, type: string, url: string, content: string, builder: string}|null
      *         `builder` is page-builder data stored outside post_content (Elementor's JSON), or ''.
      */

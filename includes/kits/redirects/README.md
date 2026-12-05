@@ -29,6 +29,21 @@ and re-checks loops before putting a deleted rule back. Loops and chains of more
 redirects are refused, traced from every rule's source (a chain entering a prefix rule below its
 source is not seen).
 
+## CSV import and export
+
+Import reads `source,target[,type[,match]]` (header optional; recognised names include `from`,
+`to`, `old url`, `new url`, `status`), comma, semicolon or tab separated, UTF-8 with or without a
+BOM, at most 512 KB and 500 rows. Every row is validated like `redirect-create`, against the
+stored rules plus the rows before it. Row statuses: `create`, `unchanged`, `invalid`, `conflict`
+(an existing redirect for the source is never overwritten), `duplicate_in_file`, `loop`, `chain`,
+`full`. `chains` names every allowed multi-hop route an imported rule takes part in. A real import
+with problems writes nothing unless `skip_invalid`; created rules get one change-log row each
+(strategy `kits/redirect-rule`), all under the lock that guards every write.
+
+Export writes `source,target,type,match,origin,hits,last_hit`, oldest first; `origin` filters to
+`manual` or `auto`. Sources and targets always start with `/` or `http`, so no cell can be read
+as a spreadsheet formula. An export imports back unchanged.
+
 ## Automatic redirects
 
 `pre_post_update` remembers the published URLs a save may move (the post and up to 50
@@ -52,5 +67,7 @@ host's `auto-redirects-elsewhere` extension point is true.
 | `wppilot/redirect-suggest` | Read-only. Needs not-found-log. |
 | `wppilot/redirect-create` | Write, undoable. |
 | `wppilot/redirect-delete` | Destructive, undoable, needs confirmation. |
+| `wppilot/redirect-import` | Write, undoable per rule. CSV, `dry_run`, `skip_invalid`. |
+| `wppilot/redirect-export` | Read-only. CSV with hit counts. |
 
 Tests: `tests/Unit/Kits/Redirects`.

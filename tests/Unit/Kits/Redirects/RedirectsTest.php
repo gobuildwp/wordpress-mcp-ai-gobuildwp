@@ -86,7 +86,7 @@ namespace WPPilot\Tests\Unit\Kits\Redirects {
         {
             $manifest = json_decode((string) file_get_contents(dirname(__DIR__, 4) . '/includes/kits/redirects/kit.json'), true);
             $names = array_column($manifest['abilities'], 'name');
-            self::assertSame(['wppilot/redirect-list', 'wppilot/redirect-create', 'wppilot/redirect-delete', 'wppilot/redirect-suggest', 'wppilot/redirect-test'], $names);
+            self::assertSame(['wppilot/redirect-list', 'wppilot/redirect-create', 'wppilot/redirect-delete', 'wppilot/redirect-suggest', 'wppilot/redirect-test', 'wppilot/redirect-import', 'wppilot/redirect-export'], $names);
             foreach ($manifest['abilities'] as $ability) {
                 $annotations = State::$registered[$ability['name']]['meta']['annotations'];
                 self::assertSame($ability['readonly'], $annotations['readonly'], $ability['name']);
@@ -422,6 +422,114 @@ namespace WPPilot\Tests\Unit\Kits\Redirects {
 
             self::assertSame('kit_redirect_full', $this->errorCode(Redirects\create_rule(['source' => '/new/', 'target' => '/t/'])));
             self::assertSame('full', Redirects\auto_redirect([['post_id' => 1, 'old' => 'https://example.test/x/', 'new' => 'https://example.test/y/']])[0]['action']);
+        }
+
+        public function testCsvRowsAreReadWithOrWithoutAHeaderInAnyDelimiter(): void
+        {
+            $plain = Redirects\parse_csv("/old/,/new/\n/gone/,,410\n\n");
+            self::assertSame([
+                ['row' => 1, 'source' => '/old/', 'target' => '/new/', 'type' => '', 'match' => ''],
+                ['row' => 2, 'source' => '/gone/', 'target' => '', 'type' => '410', 'match' => ''],
+            ], $plain);
+
+            $named = Redirects\parse_csv("\xEF\xBB\xBFType;Old URL;New URL\n302;/a/;\"https://example.test/b/?x=1;y\"\n");
+            self::assertSame([['row' => 2, 'source' => '/a/', 'target' => 'https://example.test/b/?x=1;y', 'type' => '302', 'match' => '']], $named);
+
+            self::assertSame('kit_redirect_csv_empty', $this->errorCode(Redirects\parse_csv("source,target\n")));
+            self::assertSame('kit_redirect_csv_empty', $this->errorCode(Redirects\parse_csv('  ')));
+        }
+
+        public function testAnImportDryRunNamesEveryProblemAndWritesNothing(): void
+        {
+            $this->create(['source' => '/taken/', 'target' => '/elsewhere/']);
+            $this->create(['source' => '/same/', 'target' => '/same-target/']);
+            $this->create(['source' => '/legacy/', 'target' => '/middle/']);
+            State::$recorded = [];
+            $csv = "source,target,type,match\n"
+                . "/fresh/,/landing/\n"
+                . "/taken/,/other/\n"
+                . "/same/,/same-target/\n"
+                . "/fresh/,/again/\n"
+                . "not-a-path,/x/\n"
+                . "/x/,/y/,307\n"
+                . "/loop-a/,/loop-b/\n"
+                . "/loop-b/,/loop-a/\n"
+                . "/middle/,/end/\n"
+                . "/c1/,/c2/\n/c2/,/c3/\n/c3/,/c4/\n/c0/,/c1/\n";
+
+            $out = Redirects\import_rules(['csv' => $csv, 'dry_run' => true]);
+
+            self::assertIsArray($out);
+            self::assertTrue($out['dry_run']);
+            $statuses = array_column($out['report'], 'status', 'row');
+            self::assertSame([
+                2 => 'create', 3 => 'conflict', 4 => 'unchanged', 5 => 'duplicate_in_file', 6 => 'invalid', 7 => 'invalid',
+                8 => 'create', 9 => 'loop', 10 => 'create', 11 => 'create', 12 => 'create', 13 => 'create', 14 => 'chain',
+            ], $statuses);
+            self::assertSame(6, $out['would_create']);
+            self::assertSame(6, $out['problems'], 'conflict, duplicate, two invalid, loop and chain; unchanged is not a problem');
+            self::assertContains('/legacy/ -> /middle/ -> /end/', array_column($out['chains'], 'route'), 'an existing redirect that now leads into an imported one is named');
+            self::assertContains('/c1/ -> /c2/ -> /c3/ -> /c4/', array_column($out['chains'], 'route'));
+            self::assertCount(3, Redirects\read());
+            self::assertSame([], State::$recorded);
+        }
+
+        public function testAnImportWithProblemsWritesNothingUnlessToldToSkipThem(): void
+        {
+            $csv = "/a/,/b/\n/b/,/a/\n/c/,/d/,302\n";
+
+            $refused = Redirects\import_rules(['csv' => $csv]);
+            self::assertSame('kit_redirect_csv_problems', $this->errorCode($refused));
+            self::assertSame([], Redirects\read());
+
+            $out = Redirects\import_rules(['csv' => $csv, 'skip_invalid' => true]);
+            self::assertIsArray($out);
+            self::assertSame(2, $out['created']);
+            self::assertSame(['c1', 'c2'], $out['change_ids']);
+            self::assertSame('wppilot/redirect-import', State::$recorded[0]['ability']);
+            $rules = array_column(Redirects\read(), 'type', 'source');
+            self::assertSame(['/a/' => 301, '/c/' => 302], $rules);
+
+            $restore = State::$strategies[Redirects\STRATEGY];
+            foreach (State::$recorded[0]['items'] as $item) {
+                self::assertTrue($restore(['snapshot' => $item['before']])['verified']);
+            }
+            self::assertSame([], Redirects\read(), 'every imported rule can be undone');
+        }
+
+        public function testAnImportStopsAtTheStoreCap(): void
+        {
+            $rules = [];
+            for ($i = 0; $i < Redirects\MAX_RULES - 1; $i++) {
+                $id = 'r' . str_pad((string) $i, 32, '0', STR_PAD_LEFT);
+                $rules[$id] = ['id' => $id, 'source' => '/p' . $i, 'match' => 'exact', 'target' => '/t/', 'type' => 301, 'origin' => 'manual', 'post_id' => 0, 'created' => 0];
+            }
+            Redirects\write($rules);
+
+            $out = Redirects\import_rules(['csv' => "/n1/,/t/\n/n2/,/t/\n", 'dry_run' => true]);
+
+            self::assertSame(['create', 'full'], array_column($out['report'], 'status'));
+            self::assertSame(Redirects\MAX_RULES, $out['total_after']);
+        }
+
+        public function testExportRoundTripsThroughImport(): void
+        {
+            $this->create(['source' => '/a/', 'target' => '/b/']);
+            $this->create(['source' => '/gone/', 'target' => '', 'type' => 410]);
+            $this->create(['source' => '/docs', 'target' => '/manual/', 'match' => 'prefix', 'type' => 302]);
+
+            $export = Redirects\export_rules([]);
+
+            self::assertSame(3, $export['count']);
+            $lines = explode("\n", trim($export['csv']));
+            self::assertSame('source,target,type,match,origin,hits,last_hit', $lines[0]);
+            self::assertSame('/a/,/b/,301,exact,manual,0,', $lines[1]);
+
+            unset(\Kit_Test_State::$options[Redirects\OPTION]);
+            $out = Redirects\import_rules(['csv' => $export['csv']]);
+            self::assertSame(3, $out['created']);
+            self::assertSame(['/a/' => '/b/', '/gone/' => '', '/docs' => '/manual/'], array_column(Redirects\read(), 'target', 'source'));
+            self::assertSame(0, Redirects\export_rules(['origin' => 'auto'])['count']);
         }
 
         private static function host(): Host

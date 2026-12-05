@@ -1,6 +1,6 @@
 {
     "slug": "bot-access",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "namespace": "WPPilot\\Kits\\BotAccess",
     "tier": "free",
     "runtime": "^1.2",
@@ -12,6 +12,10 @@
         "diagnostics": {
             "label": "Diagnostics",
             "description": "Read-only operational, performance, security, and integration diagnostics."
+        },
+        "seo": {
+            "label": "SEO",
+            "description": "One post's SEO title, meta description and robots (index and follow) in whichever SEO plugin the site runs: Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO or SmartCrawl. Every write is recorded with a before-image the Changes screen can restore."
         }
     },
     "abilities": [
@@ -20,6 +24,12 @@
             "readonly": true,
             "destructive": false,
             "ledger": "self"
+        },
+        {
+            "name": "wppilot/bot-access-configure",
+            "readonly": false,
+            "destructive": true,
+            "ledger": "restore:kits/bot-access"
         }
     ],
     "skills": [

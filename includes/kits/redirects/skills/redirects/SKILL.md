@@ -14,6 +14,20 @@ permanently, 302 temporary, 410 gone.
 - `wppilot/redirect-suggest`: most-hit 404s with a likely published page for each.
 - `wppilot/redirect-create`: add one. Recorded in the change log; undo removes it.
 - `wppilot/redirect-delete`: remove up to 50 by id. Destructive: confirm, and run `dry_run` first.
+- `wppilot/redirect-import`: add many from CSV (`source,target[,type[,match]]`, a header row is
+  optional). Run `dry_run: true` first.
+- `wppilot/redirect-export`: every redirect as CSV, with hit counts.
+
+## Importing a CSV
+
+1. `wppilot/redirect-import` with `csv` and `dry_run: true`. Each row of `report` has a `status`:
+   `create`, `unchanged` (already exists), or a problem: `invalid`, `conflict` (the source already
+   redirects elsewhere; it is never overwritten), `duplicate_in_file`, `loop`, `chain` (more than
+   3 hops) or `full` (past 500 redirects). `chains` lists allowed routes that still take more than
+   one hop; suggest pointing those straight at the final page.
+2. Show the person the counts and every problem row.
+3. Import with the same `csv`. With problems it writes nothing unless `skip_invalid: true`, which
+   imports only the `create` rows. Each created redirect is in the change log with its own undo.
 
 ## Automatic redirects
 

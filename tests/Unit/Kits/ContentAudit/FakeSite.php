@@ -79,6 +79,16 @@ final class FakeSite implements Source
         return count($this->published_ids($post_types, 0, PHP_INT_MAX));
     }
 
+    public function recent_published_ids(array $post_types, int $limit): array
+    {
+        return array_slice(array_reverse($this->published_ids($post_types, 0, PHP_INT_MAX)), 0, $limit);
+    }
+
+    public function is_public(int $id): bool
+    {
+        return ($this->posts[$id]['status'] ?? '') === 'publish';
+    }
+
     public function post(int $id): ?array
     {
         $post = $this->posts[$id] ?? null;

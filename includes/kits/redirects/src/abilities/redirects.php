@@ -168,3 +168,68 @@ wp_register_ability('wppilot/redirect-test', [
         'annotations' => ['readonly' => true, 'destructive' => false, 'idempotent' => true],
     ],
 ]);
+
+wp_register_ability('wppilot/redirect-import', [
+    'label' => __('Import Redirects from CSV', domain: 'wppilot'),
+    'description' => sprintf(
+        /* translators: 1: largest CSV in KB, 2: most redirects the site keeps, 3: most redirects one request may pass through. */
+        __(
+            'Imports redirects from CSV text (at most %1$d KB): columns source, target, type (301, 302 or 410; default 301) and match (exact or prefix; default exact), with an optional header row naming them in any order (from/old and to/new/destination are understood too); comma, semicolon or tab separated. Every row is checked like wppilot/redirect-create, and the report gives each row a status: create, unchanged (already exists), conflict (the source already redirects elsewhere; existing redirects are never overwritten), duplicate_in_file, invalid, loop, chain (more than %3$d redirects) or full (the site keeps at most %2$d). chains lists allowed routes that still pass through more than one redirect. Run with dry_run true first and show the person the report. A real import writes nothing while any row has a problem, unless skip_invalid is true, which imports only the create rows. Each created redirect is recorded in the change log and can be undone.',
+            domain: 'wppilot',
+        ),
+        MAX_IMPORT_BYTES / 1024,
+        MAX_RULES,
+        MAX_HOPS,
+    ),
+    'category' => 'seo',
+    'input_schema' => [
+        'type' => 'object',
+        'properties' => [
+            'csv' => ['type' => 'string', 'minLength' => 1, 'maxLength' => MAX_IMPORT_BYTES, 'description' => 'The CSV text itself.'],
+            'dry_run' => DRY_RUN_PROPERTY,
+            'skip_invalid' => ['type' => 'boolean', 'default' => false, 'description' => 'true to import the valid rows and skip the rest.'],
+        ],
+        'required' => ['csv'],
+        'additionalProperties' => false,
+    ],
+    'output_schema' => ['type' => 'object'],
+    'execute_callback' => static fn(array $input): array|WP_Error => import_rules($input),
+    'permission_callback' => static fn(): bool => Runtime\can_run(),
+    'meta' => [
+        'show_in_rest' => true,
+        'mcp' => ['public' => true],
+        'annotations' => ['readonly' => false, 'destructive' => false, 'idempotent' => false],
+    ],
+]);
+
+wp_register_ability('wppilot/redirect-export', [
+    'label' => __('Export Redirects as CSV', domain: 'wppilot'),
+    'description' => __(
+        'Returns this site\'s own redirects as CSV text, oldest first, with the columns source, target, type, match, origin, hits and last_hit (UTC). The first four are what wppilot/redirect-import reads, so an export imports back as is, on this site or another. Redirects stored by plugins such as Redirection, Rank Math or Yoast are not included.',
+        domain: 'wppilot',
+    ),
+    'category' => 'seo',
+    'input_schema' => [
+        'type' => 'object',
+        'default' => [],
+        'properties' => [
+            'origin' => ['type' => 'string', 'enum' => ['any', 'manual', 'auto'], 'default' => 'any'],
+        ],
+        'additionalProperties' => false,
+    ],
+    'output_schema' => [
+        'type' => 'object',
+        'properties' => [
+            'csv' => ['type' => 'string'],
+            'count' => ['type' => 'integer'],
+            'columns' => ['type' => 'array', 'items' => ['type' => 'string']],
+        ],
+    ],
+    'execute_callback' => static fn(array $input = []): array => export_rules($input),
+    'permission_callback' => static fn(): bool => Runtime\can_run(),
+    'meta' => [
+        'show_in_rest' => true,
+        'mcp' => ['public' => true],
+        'annotations' => ['readonly' => true, 'destructive' => false, 'idempotent' => true],
+    ],
+]);

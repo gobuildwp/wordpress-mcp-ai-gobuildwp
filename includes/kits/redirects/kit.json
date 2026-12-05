@@ -1,6 +1,6 @@
 {
     "slug": "redirects",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "namespace": "WPPilot\\Kits\\Redirects",
     "tier": "free",
     "runtime": "^1.1",
@@ -42,6 +42,18 @@
         },
         {
             "name": "wppilot/redirect-test",
+            "readonly": true,
+            "destructive": false,
+            "ledger": "self"
+        },
+        {
+            "name": "wppilot/redirect-import",
+            "readonly": false,
+            "destructive": false,
+            "ledger": "restore:kits/redirect-rule"
+        },
+        {
+            "name": "wppilot/redirect-export",
             "readonly": true,
             "destructive": false,
             "ledger": "self"

@@ -54,6 +54,29 @@ final class WpSource implements Source
         ));
     }
 
+    public function recent_published_ids(array $post_types, int $limit): array
+    {
+        global $wpdb;
+        if ($post_types === [] || $limit < 1) {
+            return [];
+        }
+        $placeholders = implode(',', array_fill(0, count($post_types), '%s'));
+        $ids = $wpdb->get_col($wpdb->prepare(
+            "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ({$placeholders}) ORDER BY post_date_gmt DESC, ID DESC LIMIT %d",
+            ...array_values(array_merge($post_types, [$limit])),
+        ));
+        return array_map('intval', is_array($ids) ? $ids : []);
+    }
+
+    public function is_public(int $id): bool
+    {
+        $post = $id > 0 ? get_post($id) : null;
+        return $post instanceof \WP_Post
+            && $post->post_status === 'publish'
+            && (string) ($post->post_password ?? '') === ''
+            && is_post_type_viewable($post->post_type);
+    }
+
     public function post(int $id): ?array
     {
         $post = get_post($id);

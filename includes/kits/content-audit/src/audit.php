@@ -270,3 +270,39 @@ function recent_jobs(): array
     }
     return $listed;
 }
+
+/**
+ * wppilot/suggest-internal-links: related published posts that could link to one post, with the
+ * sentence and anchor for each. Reads only.
+ *
+ * @param array<string, mixed> $input
+ * @return array<string, mixed>|WP_Error
+ */
+function suggest_links(array $input): array|WP_Error
+{
+    $id = is_int($input['post_id'] ?? null) ? $input['post_id'] : 0;
+    if ($id < 1) {
+        return new WP_Error('kit_links_bad_input', 'post_id is required: the post that needs links to it (an orphan_content finding from wppilot/audit-content, or any published post).', ['status' => 400]);
+    }
+    $types = ['post', 'page'];
+    if (is_array($input['post_types'] ?? null) && $input['post_types'] !== []) {
+        $types = array_values(array_unique(array_filter(array_map('strval', $input['post_types']), static fn(string $type): bool => $type !== '' && post_type_exists($type))));
+        if ($types === []) {
+            return new WP_Error('kit_links_bad_input', 'None of post_types exists on this site.', ['status' => 400]);
+        }
+    }
+    $source = source();
+    $result = (new Linker($source))->suggest([
+        'post_id' => $id,
+        'post_types' => array_slice($types, 0, 10),
+        'limit' => max(1, min(Linker::MAX_LIMIT, (int) ($input['limit'] ?? 5))),
+        'max_scan' => max(1, min(Linker::MAX_SCAN, (int) ($input['max_scan'] ?? Linker::DEFAULT_SCAN))),
+        'time_budget' => max(1, min(Linker::MAX_BUDGET, (int) ($input['time_budget'] ?? 8))),
+    ]);
+    if ($result instanceof WP_Error) {
+        return $result;
+    }
+    $fixes = new Fixes($source);
+    $result['apply_with'] = array_values(array_filter([$fixes->qualify('update-post')], [$fixes, 'is_available']));
+    return $result;
+}

@@ -15,13 +15,14 @@ if (!defined('ABSPATH')) {
 
 /**
  * redirects: the site's own 301, 302 and 410 rules, exact or by prefix, with hit counts; a 301
- * whenever a published URL changes; and suggestions from the 404 log.
+ * whenever a published URL changes; suggestions from the 404 log; and CSV import and export.
  *
  * The serving and slug-change hooks are added here, on every request the kits boot in, because a
  * redirect has to answer the request that hits it. Boot registers the undo.
  */
 require_once dirname(__DIR__) . '/not-found-log/src/log.php';
 require_once __DIR__ . '/src/redirects.php';
+require_once __DIR__ . '/src/csv.php';
 
 register_hooks();
 

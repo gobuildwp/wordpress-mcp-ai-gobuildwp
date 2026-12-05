@@ -7,6 +7,7 @@ fixes are other abilities, named in each finding with whether they are available
 |---|---|---|
 | `wppilot/audit-content` | read | Starts a whole-site audit as a background job (default), or audits one post (`post_id`) or one batch (`mode: "page"`, `cursor`/`limit`) inline. |
 | `wppilot/audit-content-status` | read | A job's status, progress and findings so far, worst first, paged and filterable; without `job_id`, the caller's recent audits. |
+| `wppilot/suggest-internal-links` | read | For one target post, the published posts that should link to it, each with a sentence of their own text, the anchor inside it and the link HTML. |
 
 ## Checks
 
@@ -37,6 +38,19 @@ fixes are other abilities, named in each finding with whether they are available
 Not seen: links a theme, a menu or a shortcode prints; content other builders keep outside
 `post_content`; text in languages written without spaces is under-counted by the word count.
 
+## Internal link suggestions
+
+The target must exist, be published and public (no password, viewable type) and, when the server
+can request itself, answer 200; a redirect or error is refused (`kit_links_target_not_served`),
+a failed self-request gives `served_check: "not_checked"`. Target terms: title words (weight 3),
+heading words (2) and the most frequent body words (1), with a light plural fold and stop words
+removed. Each source is scored by the weighted terms its title and text share (two or more
+needed). Sources already linking to the target (by permalink, `?p=` or `page_id=`) are counted,
+not suggested. The anchor is the best run of up to five words that starts and ends on a target
+term, taken verbatim from a sentence without a link, outside headings, code and figures.
+Bounded by `max_scan` (default 200, max 1000, newest first) and `time_budget` (default 8 s,
+max 20); `stopped_early` says when either cut the scan short.
+
 ## Background runs
 
 `audit-content` enqueues a job on the runtime's jobs runner (`host()->jobs()`), kind
@@ -53,7 +67,7 @@ are kept 7 days after they finish.
 
 ## Safety
 
-Both abilities are read-only (`readonly: true`), so they run under every safety profile and are
+All three abilities are read-only (`readonly: true`), so they run under every safety profile and are
 never confirmation-gated. Outbound requests go only through `wp_safe_remote_*()` (private
 addresses refused, redirects re-checked), and a page fetch only to this site. A job's findings are
 readable by the user who started it and by administrators.

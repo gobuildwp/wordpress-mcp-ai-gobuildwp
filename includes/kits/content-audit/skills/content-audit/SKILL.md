@@ -1,6 +1,6 @@
 ---
 name: content-audit
-description: Audit a site's published content for broken internal links, orphan pages, thin content, missing SEO meta and JSON-LD problems, then plan fixes with the person. Activate when the user asks for a content, SEO or link audit, asks what is broken on the site, wants to find orphaned or thin pages, or asks what structured data (schema, JSON-LD) a page has.
+description: Audit a site's published content for broken internal links, orphan pages, thin content, missing SEO meta and JSON-LD problems, then plan fixes with the person. Activate when the user asks for a content, SEO or link audit, asks what is broken on the site, wants to find orphaned or thin pages, asks what structured data (schema, JSON-LD) a page has, or asks which pages should link to a page (internal linking).
 ---
 
 # Auditing content
@@ -58,6 +58,36 @@ site), whichever SEO plugin or theme printed it. Each entity comes back with its
 `problems` uses the same types as the audit. It checks structure only, not every schema.org
 property rule or Google's per-type requirements: say so when you report a page as clean. It
 never changes markup; changing structured data goes through the SEO plugin.
+
+## Internal link suggestions
+
+`wppilot/suggest-internal-links` takes a `post_id` (the page that needs links) and returns the
+published posts most related to it, each with one `sentence` from that post's own text, the
+`anchor_text` inside it (exactly as written there) and the `link_html` to put in its place. It
+changes nothing.
+
+- Relatedness is shared vocabulary: the target's title words count most, then its headings,
+  then its frequent body words. Two or more shared terms are needed. `matched_terms` shows why.
+- Only posts that do not already link to the target are suggested (`already_linking` counts the
+  others). Sentences that already hold a link, and headings, are never proposed.
+- The target must be published and public and, where the server can request itself, answer
+  HTTP 200 (`served_check: "ok"`). A draft, a redirect or an error is refused with the reason.
+- It reads the newest `max_scan` posts (default 200, up to 1000) within `time_budget` seconds.
+  `stopped_early: true` means older posts were not read.
+
+Workflow:
+
+1. Find pages that need links: `orphan_content` findings from a background audit, or a page the
+   person names.
+2. Run `wppilot/suggest-internal-links` for each. Pick 3 to 5 suggestions whose sentence really
+   is about the target; skip a match that only shares words.
+3. Show the person each source, sentence and anchor, and ask before editing.
+4. Edit each source post so only the anchor inside that sentence becomes the link. Keep the rest
+   of the content byte for byte. `apply_with` names the ability that does it on this site.
+5. Run the suggestion again: the edited posts now count in `already_linking`.
+
+Anchors should describe the target in a few words. Avoid "click here" and avoid putting the same
+exact-match anchor on many pages (Google Search Central, "SEO Starter Guide", on link text).
 
 ## Fixing
 

@@ -29,6 +29,19 @@ the site runs:
 4. To undo, call `wppilot/rollback-change` with the change id from the change log. It puts back
    only what that write changed.
 
+## Writing titles and descriptions
+
+- Start from what a searcher wants on this page (intent), then say it in the page's own words.
+- Every page gets its own title and description. Duplicates across pages make results look the
+  same and Google may rewrite them (Google Search Central, "Influencing your title links" and
+  "Control your snippets in search results").
+- Titles: lead with the specific subject, then the site name if the template does not add it.
+  No keyword lists, no repeated words, no ALL CAPS.
+- Descriptions: one or two plain sentences that summarise the page and why to open it. Google may
+  show its own snippet instead; a description is a suggestion, not a ranking factor.
+- Never stuff keywords. Google treats it as spam (Google Search Central, "Spam policies").
+- Before rewriting many pages, show the person a table of old and new values and ask.
+
 ## Robots facts you cannot infer
 
 - `default` means "follow the site or post type setting". It does not mean indexed.
