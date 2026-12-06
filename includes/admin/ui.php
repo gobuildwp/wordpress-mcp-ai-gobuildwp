@@ -65,11 +65,12 @@ function wppilot_enqueue_admin_script(string $handle, string $file, array $deps 
     wp_register_script(
         $handle,
         (string) WPPILOT_PLUGIN_URL . 'includes/assets/' . $file,
-        $deps,
+        array_values(array_unique(array_merge(['wp-i18n'], $deps))),
         WPPILOT_VERSION,
         args: true,
     );
     // phpcs:enable WordPress.WP.EnqueuedResourceParameters.NotInFooter
+    wppilot_script_translations($handle);
     if ($data_var !== '') {
         wp_add_inline_script($handle, 'window.' . $data_var . ' = ' . wppilot_script_json($data) . ';', 'before');
     }

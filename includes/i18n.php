@@ -1,0 +1,101 @@
+<?php
+
+// SPDX-FileCopyrightText: 2026 GoBuildWP <dev@gobuildwp.com>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+declare(strict_types=1);
+
+/**
+ * Load the plugin's translations for the people who use wp-admin.
+ *
+ * Translations ship in languages/ (Domain Path). They cover only text a person
+ * reads: screens, notices, settings, emails. What AI agents read must stay
+ * English whatever the site language is, because agents, the website's tools
+ * reference and its checks all work from the English text. Two things keep it
+ * that way:
+ *
+ *  1. The .pot is built from person-facing files only (scripts/i18n-scope.php),
+ *     so ability labels, descriptions and schemas are in no translation file.
+ *  2. This loader does not load the translations at all on requests that serve
+ *     agents or machines: the MCP endpoint, the Abilities API, Cloud, OAuth
+ *     machinery and WP-CLI. A string from a mixed file that happens to be in the
+ *     .pot still reaches an agent in English.
+ *
+ * Without the load call WordPress would only look in wp-content/languages/plugins,
+ * and since GoBuildWP is not on translate.wordpress.org nothing would be found
+ * there.
+ */
+
+add_action('init', 'wppilot_load_textdomain', 1);
+
+function wppilot_load_textdomain(): void
+{
+    if (wppilot_i18n_is_agent_request()) {
+        return;
+    }
+    load_plugin_textdomain('wppilot', false, dirname(plugin_basename(WPPILOT_PLUGIN_FILE)) . '/languages');
+}
+
+/**
+ * Whether the current request serves an agent or a machine rather than a person.
+ *
+ * Decided from the request itself, because `init` runs before WordPress has
+ * parsed the REST route and before REST_REQUEST is defined.
+ */
+function wppilot_i18n_is_agent_request(): bool
+{
+    if (defined('WP_CLI') && WP_CLI) {
+        return true;
+    }
+
+    $route = '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing check, nothing is changed.
+    if (isset($_GET['rest_route']) && is_string($_GET['rest_route'])) {
+        $route = (string) wp_unslash($_GET['rest_route']);
+    } else {
+        $uri = isset($_SERVER['REQUEST_URI']) && is_string($_SERVER['REQUEST_URI']) ? (string) wp_unslash($_SERVER['REQUEST_URI']) : '';
+        $path = (string) wp_parse_url($uri, PHP_URL_PATH);
+        $prefix = '/' . trim(rest_get_url_prefix(), '/') . '/';
+        $at = strpos($path, $prefix);
+        if ($at !== false) {
+            $route = '/' . substr($path, $at + strlen($prefix));
+        }
+    }
+    if ($route === '') {
+        return false;
+    }
+    $route = '/' . ltrim(strtolower($route), '/');
+
+    /**
+     * REST route prefixes whose responses are read by agents or machines.
+     *
+     * @param list<string> $prefixes
+     */
+    $prefixes = (array) apply_filters('wppilot_i18n_agent_routes', [
+        '/mcp',
+        '/wp-abilities/',
+        '/wppilot/v1/cloud/',
+        '/gobuildwp/v1/cloud/',
+        '/wppilot/v1/oauth/',
+        '/gobuildwp/v1/device/',
+        '/wppilot/v1/visual/',
+    ]);
+    foreach ($prefixes as $prefix) {
+        if (is_string($prefix) && $prefix !== '' && str_starts_with($route, $prefix)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Register an admin script's translations from languages/.
+ *
+ * The JSON files are made by `wp i18n make-json` and named after the md5 of
+ * the script's path relative to the plugin root, which is how WordPress finds
+ * them for the handle.
+ */
+function wppilot_script_translations(string $handle): void
+{
+    wp_set_script_translations($handle, 'wppilot', plugin_dir_path(WPPILOT_PLUGIN_FILE) . 'languages');
+}

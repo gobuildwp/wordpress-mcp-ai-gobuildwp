@@ -17,6 +17,7 @@ declare(strict_types=1);
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wppilot
+ * Domain Path: /languages
  * Copyright: GoBuildWP
  *
  * This program is free software: you can redistribute it and/or modify
@@ -74,6 +75,7 @@ define(constant_name: 'WPPILOT_MCP_ADAPTER_CLASS', value: 'WP\\MCP\\Core\\McpAda
 // Load named functions only after the duplicate-edition guard has returned.
 // PHP registers unconditional declarations before executing an early return.
 require_once __DIR__ . '/includes/bootstrap-functions.php';
+require_once __DIR__ . '/includes/i18n.php';
 
 
 

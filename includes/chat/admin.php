@@ -77,7 +77,7 @@ function wppilot_enqueue_chat_assets(string $hook): void
     if (function_exists('WPPilot\\GutenbergFinalizer\\enqueue_gutenberg_finalizer_runtime_assets')) {
         \WPPilot\GutenbergFinalizer\enqueue_gutenberg_finalizer_runtime_assets();
     }
-    wp_set_script_translations('wppilot-chat', domain: 'wppilot');
+    wppilot_script_translations('wppilot-chat');
     $settings_json = wp_json_encode([
         'root' => esc_url_raw(rest_url(WPPILOT_CHAT_REST_NAMESPACE)),
         'nonce' => wp_create_nonce('wp_rest'),
