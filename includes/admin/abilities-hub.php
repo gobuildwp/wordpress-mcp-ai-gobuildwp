@@ -86,7 +86,7 @@ function wppilot_build_registered_ability_row(WP_Ability $ability, array $rules)
         'name' => $name,
         'label' => $ability->get_label(),
         'description' => $ability->get_description(),
-        'category' => $category !== null ? $category->get_label() : $category_slug,
+        'category' => wppilot_ability_category_display_label($category_slug, $category !== null ? $category->get_label() : $category_slug),
         'mcp' => wppilot_format_ability_mcp_meta($meta),
         'mcp_type' => wppilot_ability_mcp_type($meta),
         // Which plugin registered this. Empty for the free plugin's own; add-ons

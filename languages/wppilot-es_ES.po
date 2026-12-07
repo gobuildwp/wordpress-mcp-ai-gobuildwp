@@ -791,12 +791,252 @@ msgstr "Acciones en lote"
 msgid "Apply"
 msgstr "Aplicar"
 
+#: includes/admin/ability-category-labels.php:35
+msgid "Accessibility"
+msgstr "Accesibilidad"
+
+#: includes/admin/ability-category-labels.php:36
+msgid "Admin Access"
+msgstr "Acceso de administración"
+
+#: includes/admin/ability-category-labels.php:37
+msgid "Admin IP lock"
+msgstr "Bloqueo de IP de administración"
+
+#: includes/admin/ability-category-labels.php:38
+msgid "Animation"
+msgstr "Animación"
+
+#: includes/admin/ability-category-labels.php:39
+msgid "Appearance"
+msgstr "Apariencia"
+
+#: includes/admin/ability-category-labels.php:40
 #: includes/admin/approvals.php:27
 #: includes/admin/approvals.php:28
 #: includes/admin/approvals.php:40
 #: includes/admin/approvals.php:201
 msgid "Approvals"
 msgstr "Aprobaciones"
+
+#: includes/admin/ability-category-labels.php:41
+msgid "Backups"
+msgstr "Copias de seguridad"
+
+#: includes/admin/ability-category-labels.php:42
+msgid "Brand guard"
+msgstr "Protección de marca"
+
+#: includes/admin/ability-category-labels.php:43
+msgid "Brand Kit"
+msgstr "Kit de marca"
+
+#: includes/admin/ability-category-labels.php:44
+msgid "Breakpoint Review"
+msgstr "Revisión de breakpoints"
+
+#: includes/admin/ability-category-labels.php:45
+msgid "Cache"
+msgstr "Caché"
+
+#: includes/admin/ability-category-labels.php:46
+#: includes/admin/changes/changes.php:48
+#: includes/admin/changes/changes.php:49
+#: includes/admin/changes/changes.php:65
+#: includes/admin/changes/templates/list.php:48
+#: includes/admin/changes/templates/list.php:209
+#: includes/preview/templates/list.php:51
+msgid "Changes"
+msgstr "Cambios"
+
+#: includes/admin/ability-category-labels.php:47
+msgid "Client Preview"
+msgstr "Vista previa para clientes"
+
+#: includes/admin/ability-category-labels.php:48
+msgid "Code Execution"
+msgstr "Ejecución de código"
+
+#: includes/admin/ability-category-labels.php:49
+msgid "Code Builder"
+msgstr "Generador de código"
+
+#: includes/admin/ability-category-labels.php:50
+msgid "Content fixes"
+msgstr "Correcciones de contenido"
+
+#: includes/admin/ability-category-labels.php:51
+msgid "Content sync"
+msgstr "Sincronización de contenido"
+
+#: includes/admin/ability-category-labels.php:52
+msgid "Convert"
+msgstr "Convertir"
+
+#: includes/admin/ability-category-labels.php:53
+msgid "CRM email sends"
+msgstr "Envíos de correo del CRM"
+
+#: includes/admin/ability-category-labels.php:54
+#: includes/admin/nav.php:156
+#: includes/design/templates/detail.php:74
+#: includes/design/templates/detail.php:83
+#: includes/design/templates/edit.php:39
+#: includes/design/templates/edit.php:42
+#: includes/design/templates/import.php:23
+#: includes/design/templates/panel.php:33
+msgid "Design"
+msgstr "Diseño"
+
+#: includes/admin/ability-category-labels.php:55
+#: includes/admin/nav.php:146
+msgid "Diagnostics"
+msgstr "Diagnóstico"
+
+#: includes/admin/ability-category-labels.php:56
+msgid "Word Import"
+msgstr "Importación de Word"
+
+#: includes/admin/ability-category-labels.php:57
+msgid "Element Visibility"
+msgstr "Visibilidad de elementos"
+
+#: includes/admin/ability-category-labels.php:58
+msgid "Filesystem"
+msgstr "Sistema de archivos"
+
+#: includes/admin/ability-category-labels.php:59
+msgid "Form tests"
+msgstr "Pruebas de formularios"
+
+#: includes/admin/ability-category-labels.php:60
+msgid "Ghost Mode"
+msgstr "Modo fantasma"
+
+#: includes/admin/ability-category-labels.php:61
+msgid "Site handoff"
+msgstr "Entrega del sitio"
+
+#: includes/admin/ability-category-labels.php:62
+msgid "Media"
+msgstr "Medios"
+
+#: includes/admin/ability-category-labels.php:63
+#: includes/admin/nav.php:152
+msgid "Memory"
+msgstr "Memoria"
+
+#: includes/admin/ability-category-labels.php:64
+msgid "Native websites"
+msgstr "Sitios web nativos"
+
+#: includes/admin/ability-category-labels.php:65
+msgid "Page designs"
+msgstr "Diseños de página"
+
+#: includes/admin/ability-category-labels.php:66
+msgid "Performance"
+msgstr "Rendimiento"
+
+#: includes/admin/ability-category-labels.php:67
+#: includes/design/templates/preview.php:32
+#: includes/preview/admin.php:51
+#: includes/preview/admin.php:61
+#: includes/preview/admin.php:80
+#: includes/preview/templates/list.php:35
+msgid "Preview"
+msgstr "Vista previa"
+
+#: includes/admin/ability-category-labels.php:68
+msgid "Recipes"
+msgstr "Recetas"
+
+#: includes/admin/ability-category-labels.php:69
+#: includes/admin/features.php:85
+msgid "Redirects"
+msgstr "Redirecciones"
+
+#: includes/admin/ability-category-labels.php:70
+msgid "Scheduled routines"
+msgstr "Rutinas programadas"
+
+#: includes/admin/ability-category-labels.php:71
+msgid "Safe updates"
+msgstr "Actualizaciones seguras"
+
+#: includes/admin/ability-category-labels.php:72
+#: includes/kits/security-2fa/src/login.php:325
+#: includes/kits/security-2fa/src/profile.php:38
+msgid "Two-factor login"
+msgstr "Acceso en dos pasos"
+
+#: includes/admin/ability-category-labels.php:73
+msgid "Security integrity"
+msgstr "Integridad de seguridad"
+
+#: includes/admin/ability-category-labels.php:74
+msgid "Live security"
+msgstr "Seguridad en vivo"
+
+#: includes/admin/ability-category-labels.php:75
+msgid "Website protection"
+msgstr "Protección del sitio web"
+
+#: includes/admin/ability-category-labels.php:76
+msgid "Security recovery"
+msgstr "Recuperación de seguridad"
+
+#: includes/admin/ability-category-labels.php:77
+msgid "SEO (any plugin)"
+msgstr "SEO (cualquier plugin)"
+
+#: includes/admin/ability-category-labels.php:78
+msgid "Site Parts"
+msgstr "Partes del sitio"
+
+#: includes/admin/ability-category-labels.php:79
+#: includes/admin/home.php:404
+#: includes/admin/nav.php:151
+#: includes/skills/cpt.php:25
+#: includes/skills/templates/edit.php:64
+msgid "Skills"
+msgstr "Skills"
+
+#: includes/admin/ability-category-labels.php:80
+msgid "Split Test"
+msgstr "Prueba A/B"
+
+#: includes/admin/ability-category-labels.php:81
+msgid "Static export"
+msgstr "Exportación estática"
+
+#: includes/admin/ability-category-labels.php:82
+msgid "Stock images"
+msgstr "Imágenes de stock"
+
+#: includes/admin/ability-category-labels.php:83
+msgid "Structured Data"
+msgstr "Datos estructurados"
+
+#: includes/admin/ability-category-labels.php:84
+msgid "Theme Bridge"
+msgstr "Puente de tema"
+
+#: includes/admin/ability-category-labels.php:85
+msgid "Draft theme"
+msgstr "Tema borrador"
+
+#: includes/admin/ability-category-labels.php:86
+msgid "Theme Templates"
+msgstr "Plantillas de tema"
+
+#: includes/admin/ability-category-labels.php:87
+msgid "WooCommerce reports"
+msgstr "Informes de WooCommerce"
+
+#: includes/admin/ability-category-labels.php:88
+msgid "Working Copy"
+msgstr "Copia de trabajo"
 
 #: includes/admin/approvals.php:133
 msgid "Approval level"
@@ -1000,15 +1240,6 @@ msgstr "Más recientes"
 #: includes/admin/request-log.php:183
 msgid "Older"
 msgstr "Más antiguos"
-
-#: includes/admin/changes/changes.php:48
-#: includes/admin/changes/changes.php:49
-#: includes/admin/changes/changes.php:65
-#: includes/admin/changes/templates/list.php:48
-#: includes/admin/changes/templates/list.php:209
-#: includes/preview/templates/list.php:51
-msgid "Changes"
-msgstr "Cambios"
 
 #: includes/admin/changes/changes.php:142
 msgid "The change was undone and the result verified."
@@ -3808,10 +4039,6 @@ msgstr "PageSpeed"
 msgid "PHP compatibility"
 msgstr "Compatibilidad con PHP"
 
-#: includes/admin/features.php:85
-msgid "Redirects"
-msgstr "Redirecciones"
-
 #: includes/admin/features.php:86
 msgid "Scheduled audits"
 msgstr "Auditorías programadas"
@@ -4134,13 +4361,6 @@ msgstr "y %d más"
 msgid "Choose what agents can do"
 msgstr "Elige qué pueden hacer los agentes"
 
-#: includes/admin/home.php:404
-#: includes/admin/nav.php:151
-#: includes/skills/cpt.php:25
-#: includes/skills/templates/edit.php:64
-msgid "Skills"
-msgstr "Skills"
-
 #: includes/admin/home.php:405
 msgid "Design system"
 msgstr "Sistema de diseño"
@@ -4293,32 +4513,14 @@ msgstr "Diseño y chat"
 msgid "Settings"
 msgstr "Ajustes"
 
-#: includes/admin/nav.php:146
-msgid "Diagnostics"
-msgstr "Diagnóstico"
-
 #: includes/admin/nav.php:150
 msgid "Instructions"
 msgstr "Instrucciones"
-
-#: includes/admin/nav.php:152
-msgid "Memory"
-msgstr "Memoria"
 
 #: includes/admin/nav.php:155
 #: includes/chat/admin.php:104
 msgid "Chat"
 msgstr "Chat"
-
-#: includes/admin/nav.php:156
-#: includes/design/templates/detail.php:74
-#: includes/design/templates/detail.php:83
-#: includes/design/templates/edit.php:39
-#: includes/design/templates/edit.php:42
-#: includes/design/templates/import.php:23
-#: includes/design/templates/panel.php:33
-msgid "Design"
-msgstr "Diseño"
 
 #: includes/admin/nav.php:166
 msgid "Sandbox"
@@ -6148,14 +6350,6 @@ msgstr "Diario"
 msgid "Get started"
 msgstr "Empezar"
 
-#: includes/design/templates/preview.php:32
-#: includes/preview/admin.php:51
-#: includes/preview/admin.php:61
-#: includes/preview/admin.php:80
-#: includes/preview/templates/list.php:35
-msgid "Preview"
-msgstr "Vista previa"
-
 #: includes/design/templates/preview.php:33
 msgid "A heading in this design system."
 msgstr "Un encabezado en este sistema de diseño."
@@ -6628,11 +6822,6 @@ msgstr "Escanea este código con una aplicación de autenticación (por ejemplo,
 msgid "Or enter this key in the app:"
 msgstr "O introduce esta clave en la aplicación:"
 
-#: includes/kits/security-2fa/src/login.php:325
-#: includes/kits/security-2fa/src/profile.php:38
-msgid "Two-factor login"
-msgstr "Acceso en dos pasos"
-
 #: includes/kits/security-2fa/src/login.php:329
 msgid "Your role must use two-factor login. Set it up to finish signing in."
 msgstr "Tu perfil debe usar acceso en dos pasos. Configúralo para terminar de acceder."
@@ -6792,6 +6981,26 @@ msgstr "Acceso de agentes de GoBuildWP"
 #: includes/mcp-kill-switch.php:181
 msgid "Set: all agent endpoints are refused"
 msgstr "Definido: se rechazan todos los endpoints de agentes"
+
+#: includes/mcp/request-log.php:48
+msgid "Succeeded"
+msgstr "Correcta"
+
+#: includes/mcp/request-log.php:49
+msgid "Tool reported an error"
+msgstr "La herramienta informó de un error"
+
+#: includes/mcp/request-log.php:50
+msgid "JSON-RPC error"
+msgstr "Error de JSON-RPC"
+
+#: includes/mcp/request-log.php:51
+msgid "Refused (401/403)"
+msgstr "Rechazada (401/403)"
+
+#: includes/mcp/request-log.php:52
+msgid "HTTP error"
+msgstr "Error HTTP"
 
 #: includes/mcp/tool-modes-settings.php:28
 msgid "MCP tool list"
@@ -8906,17 +9115,17 @@ msgstr "GoBuildWP no puede cargar dos ediciones Free a la vez. Mantén activa un
 msgid "Another GoBuildWP Free edition is already active. Deactivate it before activating this edition; do not uninstall it to switch editions."
 msgstr "Ya hay otra edición Free de GoBuildWP activa. Desactívala antes de activar esta edición; no la desinstales para cambiar de edición."
 
-#: wppilot.php:354
+#: wppilot.php:355
 msgid "X"
 msgstr "X"
 
 #. translators: %s: the domain the abilities were originally enabled on
-#: wppilot.php:545
+#: wppilot.php:546
 #, php-format
 msgid "GoBuildWP AI Abilities were disabled because the site domain changed (enabled on %s). Re-enable them from the Connect page if this is intentional."
 msgstr "Las habilidades de IA de GoBuildWP se desactivaron porque cambió el dominio del sitio (se activaron en %s). Vuelve a activarlas desde la página Conectar si es intencionado."
 
-#: wppilot.php:740
+#: wppilot.php:741
 msgid "GoBuildWP bundles the MCP Adapter. You can safely deactivate the standalone MCP Adapter plugin."
 msgstr "GoBuildWP incluye el MCP Adapter. Puedes desactivar sin problema el plugin independiente MCP Adapter."
 

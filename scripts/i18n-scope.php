@@ -102,5 +102,7 @@ return [
         'includes/kits/scheduled-audits/src/report.php',
         'includes/kits/admin-lock/src/lock.php',
         'includes/mcp/tool-modes-settings.php',
+        // The admin Request log screen's outcome filter labels.
+        'includes/mcp/request-log.php',
     ],
 ];

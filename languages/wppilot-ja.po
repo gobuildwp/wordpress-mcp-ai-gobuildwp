@@ -790,12 +790,252 @@ msgstr "一括操作"
 msgid "Apply"
 msgstr "適用"
 
+#: includes/admin/ability-category-labels.php:35
+msgid "Accessibility"
+msgstr "アクセシビリティ"
+
+#: includes/admin/ability-category-labels.php:36
+msgid "Admin Access"
+msgstr "管理者アクセス"
+
+#: includes/admin/ability-category-labels.php:37
+msgid "Admin IP lock"
+msgstr "管理画面のIPロック"
+
+#: includes/admin/ability-category-labels.php:38
+msgid "Animation"
+msgstr "アニメーション"
+
+#: includes/admin/ability-category-labels.php:39
+msgid "Appearance"
+msgstr "外観"
+
+#: includes/admin/ability-category-labels.php:40
 #: includes/admin/approvals.php:27
 #: includes/admin/approvals.php:28
 #: includes/admin/approvals.php:40
 #: includes/admin/approvals.php:201
 msgid "Approvals"
 msgstr "承認"
+
+#: includes/admin/ability-category-labels.php:41
+msgid "Backups"
+msgstr "バックアップ"
+
+#: includes/admin/ability-category-labels.php:42
+msgid "Brand guard"
+msgstr "ブランドガード"
+
+#: includes/admin/ability-category-labels.php:43
+msgid "Brand Kit"
+msgstr "ブランドキット"
+
+#: includes/admin/ability-category-labels.php:44
+msgid "Breakpoint Review"
+msgstr "ブレークポイントレビュー"
+
+#: includes/admin/ability-category-labels.php:45
+msgid "Cache"
+msgstr "キャッシュ"
+
+#: includes/admin/ability-category-labels.php:46
+#: includes/admin/changes/changes.php:48
+#: includes/admin/changes/changes.php:49
+#: includes/admin/changes/changes.php:65
+#: includes/admin/changes/templates/list.php:48
+#: includes/admin/changes/templates/list.php:209
+#: includes/preview/templates/list.php:51
+msgid "Changes"
+msgstr "変更"
+
+#: includes/admin/ability-category-labels.php:47
+msgid "Client Preview"
+msgstr "クライアントプレビュー"
+
+#: includes/admin/ability-category-labels.php:48
+msgid "Code Execution"
+msgstr "コード実行"
+
+#: includes/admin/ability-category-labels.php:49
+msgid "Code Builder"
+msgstr "コードビルダー"
+
+#: includes/admin/ability-category-labels.php:50
+msgid "Content fixes"
+msgstr "コンテンツ修正"
+
+#: includes/admin/ability-category-labels.php:51
+msgid "Content sync"
+msgstr "コンテンツ同期"
+
+#: includes/admin/ability-category-labels.php:52
+msgid "Convert"
+msgstr "変換"
+
+#: includes/admin/ability-category-labels.php:53
+msgid "CRM email sends"
+msgstr "CRMメール送信"
+
+#: includes/admin/ability-category-labels.php:54
+#: includes/admin/nav.php:156
+#: includes/design/templates/detail.php:74
+#: includes/design/templates/detail.php:83
+#: includes/design/templates/edit.php:39
+#: includes/design/templates/edit.php:42
+#: includes/design/templates/import.php:23
+#: includes/design/templates/panel.php:33
+msgid "Design"
+msgstr "デザイン"
+
+#: includes/admin/ability-category-labels.php:55
+#: includes/admin/nav.php:146
+msgid "Diagnostics"
+msgstr "診断"
+
+#: includes/admin/ability-category-labels.php:56
+msgid "Word Import"
+msgstr "Wordインポート"
+
+#: includes/admin/ability-category-labels.php:57
+msgid "Element Visibility"
+msgstr "要素の表示設定"
+
+#: includes/admin/ability-category-labels.php:58
+msgid "Filesystem"
+msgstr "ファイルシステム"
+
+#: includes/admin/ability-category-labels.php:59
+msgid "Form tests"
+msgstr "フォームテスト"
+
+#: includes/admin/ability-category-labels.php:60
+msgid "Ghost Mode"
+msgstr "ゴーストモード"
+
+#: includes/admin/ability-category-labels.php:61
+msgid "Site handoff"
+msgstr "サイトの引き渡し"
+
+#: includes/admin/ability-category-labels.php:62
+msgid "Media"
+msgstr "メディア"
+
+#: includes/admin/ability-category-labels.php:63
+#: includes/admin/nav.php:152
+msgid "Memory"
+msgstr "メモリー"
+
+#: includes/admin/ability-category-labels.php:64
+msgid "Native websites"
+msgstr "ネイティブサイト"
+
+#: includes/admin/ability-category-labels.php:65
+msgid "Page designs"
+msgstr "ページデザイン"
+
+#: includes/admin/ability-category-labels.php:66
+msgid "Performance"
+msgstr "パフォーマンス"
+
+#: includes/admin/ability-category-labels.php:67
+#: includes/design/templates/preview.php:32
+#: includes/preview/admin.php:51
+#: includes/preview/admin.php:61
+#: includes/preview/admin.php:80
+#: includes/preview/templates/list.php:35
+msgid "Preview"
+msgstr "プレビュー"
+
+#: includes/admin/ability-category-labels.php:68
+msgid "Recipes"
+msgstr "レシピ"
+
+#: includes/admin/ability-category-labels.php:69
+#: includes/admin/features.php:85
+msgid "Redirects"
+msgstr "リダイレクト"
+
+#: includes/admin/ability-category-labels.php:70
+msgid "Scheduled routines"
+msgstr "定期ルーチン"
+
+#: includes/admin/ability-category-labels.php:71
+msgid "Safe updates"
+msgstr "安全な更新"
+
+#: includes/admin/ability-category-labels.php:72
+#: includes/kits/security-2fa/src/login.php:325
+#: includes/kits/security-2fa/src/profile.php:38
+msgid "Two-factor login"
+msgstr "二要素ログイン"
+
+#: includes/admin/ability-category-labels.php:73
+msgid "Security integrity"
+msgstr "セキュリティ整合性"
+
+#: includes/admin/ability-category-labels.php:74
+msgid "Live security"
+msgstr "ライブセキュリティ"
+
+#: includes/admin/ability-category-labels.php:75
+msgid "Website protection"
+msgstr "サイト保護"
+
+#: includes/admin/ability-category-labels.php:76
+msgid "Security recovery"
+msgstr "セキュリティ復旧"
+
+#: includes/admin/ability-category-labels.php:77
+msgid "SEO (any plugin)"
+msgstr "SEO（任意のプラグイン）"
+
+#: includes/admin/ability-category-labels.php:78
+msgid "Site Parts"
+msgstr "サイトパーツ"
+
+#: includes/admin/ability-category-labels.php:79
+#: includes/admin/home.php:404
+#: includes/admin/nav.php:151
+#: includes/skills/cpt.php:25
+#: includes/skills/templates/edit.php:64
+msgid "Skills"
+msgstr "スキル"
+
+#: includes/admin/ability-category-labels.php:80
+msgid "Split Test"
+msgstr "スプリットテスト"
+
+#: includes/admin/ability-category-labels.php:81
+msgid "Static export"
+msgstr "静的エクスポート"
+
+#: includes/admin/ability-category-labels.php:82
+msgid "Stock images"
+msgstr "ストック画像"
+
+#: includes/admin/ability-category-labels.php:83
+msgid "Structured Data"
+msgstr "構造化データ"
+
+#: includes/admin/ability-category-labels.php:84
+msgid "Theme Bridge"
+msgstr "テーマブリッジ"
+
+#: includes/admin/ability-category-labels.php:85
+msgid "Draft theme"
+msgstr "下書きテーマ"
+
+#: includes/admin/ability-category-labels.php:86
+msgid "Theme Templates"
+msgstr "テーマテンプレート"
+
+#: includes/admin/ability-category-labels.php:87
+msgid "WooCommerce reports"
+msgstr "WooCommerce レポート"
+
+#: includes/admin/ability-category-labels.php:88
+msgid "Working Copy"
+msgstr "作業コピー"
 
 #: includes/admin/approvals.php:133
 msgid "Approval level"
@@ -999,15 +1239,6 @@ msgstr "新しいページ"
 #: includes/admin/request-log.php:183
 msgid "Older"
 msgstr "古いページ"
-
-#: includes/admin/changes/changes.php:48
-#: includes/admin/changes/changes.php:49
-#: includes/admin/changes/changes.php:65
-#: includes/admin/changes/templates/list.php:48
-#: includes/admin/changes/templates/list.php:209
-#: includes/preview/templates/list.php:51
-msgid "Changes"
-msgstr "変更"
 
 #: includes/admin/changes/changes.php:142
 msgid "The change was undone and the result verified."
@@ -3796,10 +4027,6 @@ msgstr "PageSpeed"
 msgid "PHP compatibility"
 msgstr "PHP互換性"
 
-#: includes/admin/features.php:85
-msgid "Redirects"
-msgstr "リダイレクト"
-
 #: includes/admin/features.php:86
 msgid "Scheduled audits"
 msgstr "定期監査"
@@ -4121,13 +4348,6 @@ msgstr "ほか%d件"
 msgid "Choose what agents can do"
 msgstr "エージェントができることを選択"
 
-#: includes/admin/home.php:404
-#: includes/admin/nav.php:151
-#: includes/skills/cpt.php:25
-#: includes/skills/templates/edit.php:64
-msgid "Skills"
-msgstr "スキル"
-
 #: includes/admin/home.php:405
 msgid "Design system"
 msgstr "デザインシステム"
@@ -4280,32 +4500,14 @@ msgstr "デザインとチャット"
 msgid "Settings"
 msgstr "設定"
 
-#: includes/admin/nav.php:146
-msgid "Diagnostics"
-msgstr "診断"
-
 #: includes/admin/nav.php:150
 msgid "Instructions"
 msgstr "指示"
-
-#: includes/admin/nav.php:152
-msgid "Memory"
-msgstr "メモリー"
 
 #: includes/admin/nav.php:155
 #: includes/chat/admin.php:104
 msgid "Chat"
 msgstr "チャット"
-
-#: includes/admin/nav.php:156
-#: includes/design/templates/detail.php:74
-#: includes/design/templates/detail.php:83
-#: includes/design/templates/edit.php:39
-#: includes/design/templates/edit.php:42
-#: includes/design/templates/import.php:23
-#: includes/design/templates/panel.php:33
-msgid "Design"
-msgstr "デザイン"
 
 #: includes/admin/nav.php:166
 msgid "Sandbox"
@@ -6131,14 +6333,6 @@ msgstr "ジャーナル"
 msgid "Get started"
 msgstr "はじめる"
 
-#: includes/design/templates/preview.php:32
-#: includes/preview/admin.php:51
-#: includes/preview/admin.php:61
-#: includes/preview/admin.php:80
-#: includes/preview/templates/list.php:35
-msgid "Preview"
-msgstr "プレビュー"
-
 #: includes/design/templates/preview.php:33
 msgid "A heading in this design system."
 msgstr "このデザインシステムの見出しです。"
@@ -6604,11 +6798,6 @@ msgstr "認証アプリ (Google Authenticator、Microsoft Authenticator、1Passw
 msgid "Or enter this key in the app:"
 msgstr "または、アプリにこのキーを入力してください:"
 
-#: includes/kits/security-2fa/src/login.php:325
-#: includes/kits/security-2fa/src/profile.php:38
-msgid "Two-factor login"
-msgstr "二要素ログイン"
-
 #: includes/kits/security-2fa/src/login.php:329
 msgid "Your role must use two-factor login. Set it up to finish signing in."
 msgstr "あなたの権限グループでは二要素ログインが必須です。サインインを完了するには設定してください。"
@@ -6766,6 +6955,26 @@ msgstr "GoBuildWP エージェントアクセス"
 #: includes/mcp-kill-switch.php:181
 msgid "Set: all agent endpoints are refused"
 msgstr "設定済み: すべてのエージェントのエンドポイントが拒否されます"
+
+#: includes/mcp/request-log.php:48
+msgid "Succeeded"
+msgstr "成功"
+
+#: includes/mcp/request-log.php:49
+msgid "Tool reported an error"
+msgstr "ツールがエラーを報告"
+
+#: includes/mcp/request-log.php:50
+msgid "JSON-RPC error"
+msgstr "JSON-RPC エラー"
+
+#: includes/mcp/request-log.php:51
+msgid "Refused (401/403)"
+msgstr "拒否 (401/403)"
+
+#: includes/mcp/request-log.php:52
+msgid "HTTP error"
+msgstr "HTTP エラー"
 
 #: includes/mcp/tool-modes-settings.php:28
 msgid "MCP tool list"
@@ -8877,17 +9086,17 @@ msgstr "GoBuildWP は2つの Free エディションを同時に読み込めま�
 msgid "Another GoBuildWP Free edition is already active. Deactivate it before activating this edition; do not uninstall it to switch editions."
 msgstr "別の GoBuildWP Free エディションがすでに有効です。このエディションを有効化する前にそちらを無効化してください。エディションを切り替えるためにアンインストールしないでください。"
 
-#: wppilot.php:354
+#: wppilot.php:355
 msgid "X"
 msgstr "X"
 
 #. translators: %s: the domain the abilities were originally enabled on
-#: wppilot.php:545
+#: wppilot.php:546
 #, php-format
 msgid "GoBuildWP AI Abilities were disabled because the site domain changed (enabled on %s). Re-enable them from the Connect page if this is intentional."
 msgstr "サイトのドメインが変更されたため、GoBuildWP の AI アビリティは無効になりました (%s で有効化されていました)。意図した変更であれば、「接続」ページから再度有効にしてください。"
 
-#: wppilot.php:740
+#: wppilot.php:741
 msgid "GoBuildWP bundles the MCP Adapter. You can safely deactivate the standalone MCP Adapter plugin."
 msgstr "GoBuildWP には MCP アダプターが同梱されています。単体の MCP Adapter プラグインは無効化しても問題ありません。"
 

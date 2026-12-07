@@ -227,6 +227,7 @@ if (file_exists(__DIR__ . '/includes/updater.php')) {
 if (file_exists(__DIR__ . '/includes/telemetry/bootstrap.php')) {
     require_once __DIR__ . '/includes/telemetry/bootstrap.php';
 }
+require_once __DIR__ . '/includes/admin/ability-category-labels.php';
 require_once __DIR__ . '/includes/admin/abilities-hub.php';
 require_once __DIR__ . '/includes/admin/connect/connect.php';
 require_once __DIR__ . '/includes/admin/pro-upsell.php';

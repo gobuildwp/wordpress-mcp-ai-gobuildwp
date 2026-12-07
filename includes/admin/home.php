@@ -445,7 +445,7 @@ function wppilot_home_pro(): void
                 $status['abilities'],
             )); ?></p>
             <?php if ($status['active_integrations'] !== []) { ?>
-                <p class="wppilot-home__tags"><?php foreach (array_slice($status['active_integrations'], 0, 8) as $name) { ?><span><?php echo esc_html($name); ?></span><?php } ?></p>
+                <p class="wppilot-home__tags"><?php foreach (array_slice($status['active_integrations'], 0, 8) as $name) { ?><span><?php echo esc_html(wppilot_ability_category_display_label('', (string) $name)); ?></span><?php } ?></p>
             <?php } ?>
         </section>
         <?php
