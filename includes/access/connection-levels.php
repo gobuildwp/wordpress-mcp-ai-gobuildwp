@@ -574,7 +574,7 @@ function wppilot_connection_level_render_panel(): void
                     $field = 'wppilot-connection-level-' . $index;
                     ?>
                     <tr>
-                        <td><?php echo esc_html($row['label'] !== '' ? $row['label'] : $row['method']); ?><?php if ($row['client'] !== '') { ?><br /><span class="description"><?php echo esc_html($row['client']); ?></span><?php } ?></td>
+                        <td><?php echo esc_html(wppilot_connection_level_display_label($row['label'] !== '' ? $row['label'] : $row['method'])); ?><?php if ($row['client'] !== '') { ?><br /><span class="description"><?php echo esc_html($row['client']); ?></span><?php } ?></td>
                         <td><?php echo esc_html($user instanceof WP_User ? $user->user_login : '#' . $row['user_id']); ?></td>
                         <td><?php echo esc_html(wppilot_connection_level_label($row['level'])); ?></td>
                         <td>
@@ -616,4 +616,21 @@ function wppilot_connection_levels_register_hooks(): void
     add_action('admin_post_' . WPPILOT_CONNECTION_LEVEL_SAVE_ACTION, callback: 'wppilot_connection_level_handle_save');
     add_action('wp_delete_application_password', callback: 'wppilot_connection_level_forget_password', accepted_args: 2);
     add_action('deleted_user', callback: 'wppilot_connection_level_forget_user');
+}
+
+/**
+ * The name to show for a connection in the table.
+ *
+ * A connection's label is recorded during its MCP request, which never loads
+ * translations, so the two fixed names come back English from storage on a
+ * translated site. Credential names a person typed pass through unchanged.
+ */
+function wppilot_connection_level_display_label(string $label): string
+{
+    $fixed = [
+        'OAuth client' => __('OAuth client', domain: 'wppilot'),
+        'WP-CLI stdio' => __('WP-CLI stdio', domain: 'wppilot'),
+    ];
+
+    return $fixed[$label] ?? $label;
 }
