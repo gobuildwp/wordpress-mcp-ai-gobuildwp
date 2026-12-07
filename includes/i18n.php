@@ -45,7 +45,15 @@ function wppilot_i18n_agent_locale(mixed $locale): mixed
 {
     static $agent = null;
     $agent ??= wppilot_i18n_is_agent_request();
-    if (!$agent || (function_exists('is_locale_switched') && is_locale_switched())) {
+    if (!$agent) {
+        return $locale;
+    }
+    // Not is_locale_switched(): it calls a method on $wp_locale_switcher, which WordPress
+    // creates only after plugins_loaded, while plugins load their textdomains (and so ask
+    // determine_locale()) on plugins_loaded. Calling it then was a fatal on every agent
+    // request and WP-CLI command. No switcher yet means nothing is switched.
+    $switcher = $GLOBALS['wp_locale_switcher'] ?? null;
+    if ($switcher instanceof \WP_Locale_Switcher && $switcher->is_switched()) {
         return $locale;
     }
     return 'en_US';
