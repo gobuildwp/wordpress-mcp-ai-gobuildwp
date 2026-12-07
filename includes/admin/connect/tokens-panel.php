@@ -69,7 +69,7 @@ function wppilot_token_scope_category_choices(): array
     /** @var mixed $category */
     foreach (wp_get_ability_categories() as $slug => $category) {
         if ($category instanceof WP_Ability_Category) {
-            $choices[$category->get_slug()] = $category->get_label();
+            $choices[$category->get_slug()] = wppilot_ability_category_display_label($category->get_slug(), $category->get_label());
         } elseif (is_string($slug)) {
             $choices[$slug] = $slug;
         }
