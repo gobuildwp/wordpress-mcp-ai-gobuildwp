@@ -7,6 +7,8 @@
  * skill-name normalisation on blur and submit.
  */
 (function () {
+    var __ = wp.i18n.__;
+
     // Body placeholder — visible only when content is empty.
     function wireBodyHint(cm) {
         var hint = document.querySelector('[data-wppilot-skills-body-hint]');
@@ -69,16 +71,16 @@
             var cursor = cm.getCursor();
             switch (action) {
                 case 'bold':
-                    cm.replaceSelection('**' + (hasSelection ? selection : 'bold text') + '**');
+                    cm.replaceSelection('**' + (hasSelection ? selection : __('bold text', 'wppilot')) + '**');
                     break;
                 case 'italic':
-                    cm.replaceSelection('*' + (hasSelection ? selection : 'italic text') + '*');
+                    cm.replaceSelection('*' + (hasSelection ? selection : __('italic text', 'wppilot')) + '*');
                     break;
                 case 'code':
-                    cm.replaceSelection('`' + (hasSelection ? selection : 'code') + '`');
+                    cm.replaceSelection('`' + (hasSelection ? selection : __('code', 'wppilot')) + '`');
                     break;
                 case 'link':
-                    cm.replaceSelection('[' + (hasSelection ? selection : 'text') + '](https://)');
+                    cm.replaceSelection('[' + (hasSelection ? selection : __('text', 'wppilot')) + '](https://)');
                     break;
                 case 'heading': {
                     var lineNo = cursor.line;

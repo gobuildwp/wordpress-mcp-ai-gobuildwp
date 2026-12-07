@@ -120,11 +120,12 @@ function enqueue_assets(string $hook): void
     wp_enqueue_script(
         'wppilot-design-admin',
         (string) WPPILOT_PLUGIN_URL . 'includes/design/assets/admin.js',
-        [],
+        ['wp-i18n'],
         WPPILOT_VERSION,
         args: true,
     );
     // phpcs:enable WordPress.WP.EnqueuedResourceParameters.NotInFooter
+    \wppilot_script_translations('wppilot-design-admin');
     wp_add_inline_script(
         'wppilot-design-admin',
         'window.wppilotDesignFontNote = '

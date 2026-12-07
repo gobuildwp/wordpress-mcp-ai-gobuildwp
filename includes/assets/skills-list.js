@@ -6,6 +6,7 @@
  * filter over the current page's rows.
  */
 (function () {
+    var __ = wp.i18n.__, _n = wp.i18n._n, sprintf = wp.i18n.sprintf;
     var file = document.getElementById('wppilot-skills-upload-file');
     var form = document.getElementById('wppilot-skills-upload-form');
     var MAX_UPLOAD = 20;
@@ -15,7 +16,11 @@
                 return;
             }
             if (file.files.length > MAX_UPLOAD) {
-                alert('Too many files. Upload up to ' + MAX_UPLOAD + ' skills at a time.');
+                alert(sprintf(
+                    /* translators: %d: the most skill files one upload accepts */
+                    _n('Too many files. Upload up to %d skill at a time.', 'Too many files. Upload up to %d skills at a time.', MAX_UPLOAD, 'wppilot'),
+                    MAX_UPLOAD
+                ));
                 file.value = '';
                 return;
             }

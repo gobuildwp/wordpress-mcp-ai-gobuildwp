@@ -64,7 +64,7 @@ function wppilot_held_mail_posted_id(string $nonce_action): string
 function wppilot_held_mail_handle_release(): void
 {
     $id = wppilot_held_mail_posted_id('wppilot_held_mail_release');
-    $result = $id === '' ? new WP_Error('wppilot_held_mail_missing', 'That email is no longer held.') : wppilot_held_mail_release($id, get_current_user_id());
+    $result = $id === '' ? new WP_Error('wppilot_held_mail_missing', __('That email is no longer held.', domain: 'wppilot')) : wppilot_held_mail_release($id, get_current_user_id());
     $args = $result === true ? ['sent' => '1'] : ['error' => rawurlencode($result->get_error_message())];
 
     wp_safe_redirect(wppilot_held_mail_page_url($args));
@@ -76,7 +76,7 @@ function wppilot_held_mail_handle_discard(): void
     $id = wppilot_held_mail_posted_id('wppilot_held_mail_discard');
     $done = $id !== '' && wppilot_held_mail_discard($id, get_current_user_id());
 
-    wp_safe_redirect(wppilot_held_mail_page_url($done ? ['discarded' => '1'] : ['error' => rawurlencode('That email is no longer held.')]));
+    wp_safe_redirect(wppilot_held_mail_page_url($done ? ['discarded' => '1'] : ['error' => rawurlencode(__('That email is no longer held.', domain: 'wppilot'))]));
     exit();
 }
 

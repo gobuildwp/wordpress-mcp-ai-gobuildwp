@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { Button, CheckboxControl, Modal, Notice } from '@wordpress/components';
+import { __, _n, sprintf } from '@wordpress/i18n';
 
 export type ElementRef = {
 	context: 'frontend' | 'block-editor' | 'admin';
@@ -59,10 +60,10 @@ export function elementRefLabel(ref: ElementRef): string {
 		return ref.block.name.replace(/^core\//, '');
 	}
 	if (ref.builder?.widget_type) {
-		return `Elementor ${ref.builder.widget_type.replace(/\.default$/, '')}`;
+		return sprintf(/* translators: %s: an Elementor widget or element type, such as "heading". */ __('Elementor %s', 'wppilot'), ref.builder.widget_type.replace(/\.default$/, ''));
 	}
 	if (ref.builder) {
-		return `Elementor ${ref.builder.element_type || 'element'}`;
+		return sprintf(/* translators: %s: an Elementor widget or element type, such as "heading". */ __('Elementor %s', 'wppilot'), ref.builder.element_type || __('element', 'wppilot'));
 	}
 	const id = ref.element_id ? `#${ref.element_id}` : '';
 	const cls = !id && ref.classes.length > 0 ? `.${ref.classes[0]}` : '';
@@ -70,8 +71,10 @@ export function elementRefLabel(ref: ElementRef): string {
 }
 
 export function elementRefDescription(ref: ElementRef): string {
-	const text = ref.text ? ` “${ref.text.slice(0, 60)}${ref.text.length > 60 ? '…' : ''}”` : '';
-	return `${elementRefLabel(ref)}${text}`;
+	if (!ref.text) {
+		return elementRefLabel(ref);
+	}
+	return sprintf(/* translators: 1: a short element label, such as "paragraph" or "div.hero". 2: the start of the element's text. */ __('%1$s “%2$s”', 'wppilot'), elementRefLabel(ref), `${ref.text.slice(0, 60)}${ref.text.length > 60 ? '…' : ''}`);
 }
 
 function clip(value: string, limit: number): string {
@@ -360,17 +363,17 @@ export async function captureElement(element: HTMLElement): Promise<{ image: Pic
 	const doc = element.ownerDocument;
 	const view = doc.defaultView;
 	if (!view) {
-		throw new Error('The preview is no longer available.');
+		throw new Error(__('The preview is no longer available.', 'wppilot'));
 	}
 	const rect = element.getBoundingClientRect();
 	const width = Math.ceil(rect.width);
 	const height = Math.ceil(rect.height);
 	if (width < 1 || height < 1) {
-		throw new Error('This element has no visible size to capture.');
+		throw new Error(__('This element has no visible size to capture.', 'wppilot'));
 	}
 	const sources = [element, ...Array.from(element.querySelectorAll<HTMLElement>('*'))];
 	if (sources.length > CAPTURE_MAX_NODES) {
-		throw new Error('This element is too large to capture. Pick a smaller part of it.');
+		throw new Error(__('This element is too large to capture. Pick a smaller part of it.', 'wppilot'));
 	}
 
 	const clone = element.cloneNode(true) as HTMLElement;
@@ -407,7 +410,7 @@ export async function captureElement(element: HTMLElement): Promise<{ image: Pic
 			canvas.height = Math.max(1, Math.round(height * scale));
 			const context = canvas.getContext('2d');
 			if (!context) {
-				reject(new Error('This browser cannot draw the capture.'));
+				reject(new Error(__('This browser cannot draw the capture.', 'wppilot')));
 				return;
 			}
 			context.fillStyle = '#ffffff';
@@ -421,16 +424,16 @@ export async function captureElement(element: HTMLElement): Promise<{ image: Pic
 				}
 				resolve(url);
 			} catch {
-				reject(new Error('The browser blocked reading the capture back.'));
+				reject(new Error(__('The browser blocked reading the capture back.', 'wppilot')));
 			}
 		};
-		image.onerror = () => reject(new Error('This element uses markup the capture cannot draw.'));
+		image.onerror = () => reject(new Error(__('This element uses markup the capture cannot draw.', 'wppilot')));
 		image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 	});
 
 	const size = base64Size(data);
 	if (size > CAPTURE_MAX_BYTES) {
-		throw new Error('The capture is larger than 3 MB. Pick a smaller element.');
+		throw new Error(__('The capture is larger than 3 MB. Pick a smaller element.', 'wppilot'));
 	}
 	const mime = data.startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png';
 	return {
@@ -441,7 +444,13 @@ export async function captureElement(element: HTMLElement): Promise<{ image: Pic
 			data,
 			size,
 		},
-		note: skipped > 0 ? `${skipped} image(s) from other sites were left out of the capture.` : '',
+		note: skipped > 0
+			? sprintf(
+				/* translators: %d: number of images left out of an element screenshot. */
+				_n('%d image from another site was left out of the capture.', '%d images from other sites were left out of the capture.', skipped, 'wppilot'),
+				skipped,
+			)
+			: '',
 	};
 }
 
@@ -697,7 +706,7 @@ export function ElementPickerModal({
 			setAddress(href);
 			setFrameError('');
 		} catch {
-			setFrameError('That page cannot be read from here. Only pages on this site can be picked from.');
+			setFrameError(__('That page cannot be read from here. Only pages on this site can be picked from.', 'wppilot'));
 			targetRef.current = null;
 			return;
 		}
@@ -709,7 +718,7 @@ export function ElementPickerModal({
 	const go = () => {
 		const url = sameOrigin(address.trim());
 		if (!url) {
-			setFrameError('Enter an address on this site.');
+			setFrameError(__('Enter an address on this site.', 'wppilot'));
 			return;
 		}
 		setFrameError('');
@@ -732,7 +741,11 @@ export function ElementPickerModal({
 			const { image, note } = await captureElement(selectedElement);
 			onPick(selected, image, note);
 		} catch (err) {
-			setCaptureError(`${err instanceof Error ? err.message : String(err)} You can add the element without a screenshot.`);
+			setCaptureError(sprintf(
+				/* translators: %s: why the screenshot of the element failed. */
+				__('%s You can add the element without a screenshot.', 'wppilot'),
+				err instanceof Error ? err.message : String(err),
+			));
 		} finally {
 			setCapturing(false);
 		}
@@ -744,7 +757,7 @@ export function ElementPickerModal({
 
 	return (
 		<Modal
-			title="Pick an element"
+			title={__('Pick an element', 'wppilot')}
 			onRequestClose={onClose}
 			className="wppilot-chat__picker-modal"
 			size="fill"
@@ -757,14 +770,14 @@ export function ElementPickerModal({
 						go();
 					}}
 				>
-					<label className="screen-reader-text" htmlFor="wppilot-chat-picker-url">Page address</label>
+					<label className="screen-reader-text" htmlFor="wppilot-chat-picker-url">{__('Page address', 'wppilot')}</label>
 					<input
 						id="wppilot-chat-picker-url"
 						type="url"
 						value={address}
 						onChange={(event) => setAddress(event.target.value)}
 					/>
-					<Button variant="secondary" type="submit">Open</Button>
+					<Button variant="secondary" type="submit">{__('Open', 'wppilot')}</Button>
 					<Button
 						variant={picking ? 'primary' : 'secondary'}
 						aria-pressed={picking}
@@ -773,13 +786,13 @@ export function ElementPickerModal({
 							setSelected(null);
 						}}
 					>
-						{picking ? 'Picking: on' : 'Picking: off'}
+						{picking ? __('Picking: on', 'wppilot') : __('Picking: off', 'wppilot')}
 					</Button>
 				</form>
 				<p className="wppilot-chat__picker-help" id="wppilot-chat-picker-help">
 					{picking
-						? 'Click an element or drag a box around it. With the keyboard: arrow keys move between elements (Up for the parent, Down for a child, Left and Right for siblings), Enter picks, Esc closes.'
-						: 'Picking is off: use the page normally to get where you want, then turn picking back on.'}
+						? __('Click an element or drag a box around it. With the keyboard: arrow keys move between elements (Up for the parent, Down for a child, Left and Right for siblings), Enter picks, Esc closes.', 'wppilot')
+						: __('Picking is off: use the page normally to get where you want, then turn picking back on.', 'wppilot')}
 				</p>
 				{frameError && <Notice status="warning" isDismissible={false}>{frameError}</Notice>}
 				<div className="wppilot-chat__picker-body">
@@ -787,32 +800,32 @@ export function ElementPickerModal({
 						ref={frameRef}
 						className="wppilot-chat__picker-frame"
 						src={frameUrl}
-						title="Page preview for picking an element"
+						title={__('Page preview for picking an element', 'wppilot')}
 						aria-describedby="wppilot-chat-picker-help"
 						onLoad={onFrameLoad}
 					/>
 					<div className="wppilot-chat__picker-side">
-						<div className="wppilot-chat__picker-walk" role="group" aria-label="Move between elements">
-							<Button variant="secondary" size="compact" onClick={() => walk('parent')} disabled={!picking}>Parent</Button>
-							<Button variant="secondary" size="compact" onClick={() => walk('child')} disabled={!picking}>Child</Button>
-							<Button variant="secondary" size="compact" onClick={() => walk('previous')} disabled={!picking}>Previous</Button>
-							<Button variant="secondary" size="compact" onClick={() => walk('next')} disabled={!picking}>Next</Button>
-							<Button variant="secondary" size="compact" onClick={() => select(currentRef.current)} disabled={!picking || !current}>Pick this</Button>
+						<div className="wppilot-chat__picker-walk" role="group" aria-label={__('Move between elements', 'wppilot')}>
+							<Button variant="secondary" size="compact" onClick={() => walk('parent')} disabled={!picking}>{__('Parent', 'wppilot')}</Button>
+							<Button variant="secondary" size="compact" onClick={() => walk('child')} disabled={!picking}>{__('Child', 'wppilot')}</Button>
+							<Button variant="secondary" size="compact" onClick={() => walk('previous')} disabled={!picking}>{__('Previous', 'wppilot')}</Button>
+							<Button variant="secondary" size="compact" onClick={() => walk('next')} disabled={!picking}>{__('Next', 'wppilot')}</Button>
+							<Button variant="secondary" size="compact" onClick={() => select(currentRef.current)} disabled={!picking || !current}>{__('Pick this', 'wppilot')}</Button>
 						</div>
 						<p className="wppilot-chat__picker-current" aria-live="polite">
 							{selected
-								? `Picked: ${elementRefDescription(selected)}`
+								? sprintf(/* translators: %s: a short description of the picked element. */ __('Picked: %s', 'wppilot'), elementRefDescription(selected))
 								: current
-									? `Highlighted: ${currentLabel}`
-									: 'Nothing highlighted yet.'}
+									? sprintf(/* translators: %s: a short label for the highlighted element, such as "div.hero". */ __('Highlighted: %s', 'wppilot'), currentLabel)
+									: __('Nothing highlighted yet.', 'wppilot')}
 						</p>
 						{selected && (
 							<dl className="wppilot-chat__picker-details">
-								<dt>Selector</dt>
-								<dd><code>{selected.selector}</code>{selected.selector_unique ? '' : ' (not unique)'}</dd>
+								<dt>{__('Selector', 'wppilot')}</dt>
+								<dd><code>{selected.selector}</code>{selected.selector_unique ? '' : <> {__('(not unique)', 'wppilot')}</>}</dd>
 								{selected.block && (
 									<>
-										<dt>Block</dt>
+										<dt>{__('Block', 'wppilot')}</dt>
 										<dd><code>{selected.block.name}</code> {selected.block.client_id}</dd>
 									</>
 								)}
@@ -824,29 +837,36 @@ export function ElementPickerModal({
 								)}
 								{'width' in selected.box && (
 									<>
-										<dt>Box</dt>
-										<dd>{`${selected.box.width} × ${selected.box.height} at ${selected.box.x}, ${selected.box.y}`}</dd>
+										<dt>{__('Box', 'wppilot')}</dt>
+										<dd>{sprintf(
+											/* translators: 1: width in pixels, 2: height in pixels, 3: left position, 4: top position. */
+											__('%1$d × %2$d at %3$d, %4$d', 'wppilot'),
+											selected.box.width,
+											selected.box.height,
+											selected.box.x,
+											selected.box.y,
+										)}</dd>
 									</>
 								)}
 							</dl>
 						)}
 						{selected && canCaptureImage && (
 							<CheckboxControl
-								label="Also attach a screenshot of it"
+								label={__('Also attach a screenshot of it', 'wppilot')}
 								checked={includeImage}
 								onChange={setIncludeImage}
 							/>
 						)}
 						{captureError && <Notice status="warning" isDismissible={false}>{captureError}</Notice>}
 						<div className="wppilot-chat__confirm-actions">
-							<Button variant="tertiary" onClick={onClose}>Cancel</Button>
+							<Button variant="tertiary" onClick={onClose}>{__('Cancel', 'wppilot')}</Button>
 							<Button
 								variant="primary"
 								onClick={() => void confirm()}
 								disabled={!selected || capturing}
 								isBusy={capturing}
 							>
-								Add to message
+								{__('Add to message', 'wppilot')}
 							</Button>
 						</div>
 					</div>

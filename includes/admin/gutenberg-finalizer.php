@@ -83,11 +83,12 @@ function enqueue_gutenberg_finalizer_runtime_assets(): void
     wp_register_script(
         handle: 'wppilot-gutenberg-finalizer',
         src: WPPILOT_PLUGIN_URL . 'includes/assets/gutenberg-finalizer.js',
-        deps: ['wp-api-fetch', 'wp-blocks', 'wp-block-library', 'wp-format-library'],
+        deps: ['wp-api-fetch', 'wp-blocks', 'wp-block-library', 'wp-format-library', 'wp-i18n'],
         ver: WPPILOT_VERSION,
         args: true,
     );
     // phpcs:enable WordPress.WP.EnqueuedResourceParameters.NotInFooter
+    \wppilot_script_translations('wppilot-gutenberg-finalizer');
 
     $config = [
         'nonce' => wp_create_nonce('wp_rest'),

@@ -48,11 +48,11 @@ function handle_load(): void
 function render(): void
 {
     if (!is_user_logged_in()) {
-        wp_die('You must be logged in.', title: '', args: ['response' => 403]);
+        wp_die(esc_html__('You must be logged in.', domain: 'wppilot'), title: '', args: ['response' => 403]);
         return;
     }
     if (!\wppilot_current_user_can_manage()) {
-        wp_die('You are not allowed to manage GoBuildWP connected apps.', title: '', args: ['response' => 403]);
+        wp_die(esc_html__('You are not allowed to manage GoBuildWP connected apps.', domain: 'wppilot'), title: '', args: ['response' => 403]);
         return;
     }
 

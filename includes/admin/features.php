@@ -141,7 +141,7 @@ function wppilot_features_render_page(): void
                                 <input type="checkbox" id="<?php echo esc_attr($field); ?>" name="on[<?php echo esc_attr($slug); ?>]" value="1" <?php checked($is_on); ?> <?php disabled($required || $locked); ?>>
                             </td>
                             <td><label for="<?php echo esc_attr($field); ?>"><?php echo esc_html(wppilot_features_kit_label($slug)); ?></label> <code><?php echo esc_html($slug); ?></code></td>
-                            <td><?php echo esc_html($kit['tier'] === 'pro' ? 'Pro' : 'Free'); ?></td>
+                            <td><?php echo esc_html($kit['tier'] === 'pro' ? __('Pro', domain: 'wppilot') : __('Free', domain: 'wppilot')); ?></td>
                             <td><?php echo esc_html((string) $kit['abilities']); ?></td>
                             <td><?php echo esc_html($required ? __('Always on: ', domain: 'wppilot') . $note : $note); ?></td>
                         </tr>

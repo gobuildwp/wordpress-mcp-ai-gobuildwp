@@ -404,17 +404,21 @@ function wppilot_held_mail_release(string $id, int $actor_id): bool|WP_Error
     $index = wppilot_held_mail_index();
     $mail = wppilot_held_mail_get($id);
     if (!isset($index[$id]) || $mail === null) {
-        return new WP_Error('wppilot_held_mail_missing', 'That email is no longer held.');
+        return new WP_Error('wppilot_held_mail_missing', __('That email is no longer held.', domain: 'wppilot'));
     }
     if ($index[$id]['expires_at'] < time()) {
         wppilot_held_mail_prune();
-        return new WP_Error('wppilot_held_mail_expired', 'That email expired and was discarded.');
+        return new WP_Error('wppilot_held_mail_expired', __('That email expired and was discarded.', domain: 'wppilot'));
     }
     $missing = array_values(array_filter($mail['attachments'], static fn(string $path): bool => !is_file($path)));
     if ($missing !== []) {
         return new WP_Error(
             'wppilot_held_mail_attachment_missing',
-            'An attachment is no longer on the server, so it was not sent: ' . implode(', ', array_map('basename', $missing)),
+            sprintf(
+                /* translators: %s: comma-separated file names of the missing attachments. */
+                __('An attachment is no longer on the server, so it was not sent: %s', domain: 'wppilot'),
+                implode(', ', array_map('basename', $missing)),
+            ),
         );
     }
 

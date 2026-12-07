@@ -165,7 +165,9 @@ function i18n_scan_php_file(string $path): array
 /**
  * Translation calls in an admin script that uses wp.i18n. Matches
  * `__( 'text', 'domain' )`, `_x( 'text', 'ctx', 'domain' )` and
- * `_n( 'one', 'many', n, 'domain' )` with single or double quoted literals.
+ * `_n( 'one', 'many', n, 'domain' )` with single or double quoted literals,
+ * in source form or as webpack writes them in a built bundle:
+ * `(0,o.__)("text","domain")`, `(0,o._x)(...)`, `(0,o._n)(...)`.
  *
  * @return list<array{fn:string,line:int,text:?string,plural:?string,context:?string,domain:?string}>
  */
@@ -179,24 +181,28 @@ function i18n_scan_js_file(string $path): array
         return stripcslashes($v);
     };
     $line = static fn(int $off): int => substr_count($code, "\n", 0, $off) + 1;
-    if (preg_match_all('/(?<![\w.$])__\(\s*' . $str . '\s*,\s*' . $str . '\s*\)/', $code, $ms, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+    // A bare call `__(` (not a method, not part of a longer name), or the form
+    // webpack emits for a function imported from @wordpress/i18n in a built
+    // bundle: `(0,o.__)(`. The module alias is any identifier.
+    $callee = static fn(string $fn): string => '(?:(?<![\w.$])' . $fn . '|\(0,\s*[A-Za-z_$][\w$]*\.' . $fn . '\))\(';
+    if (preg_match_all('/' . $callee('__') . '\s*' . $str . '\s*,\s*' . $str . '\s*\)/', $code, $ms, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
         foreach ($ms as $m) {
             $found[] = ['fn' => '__', 'line' => $line($m[0][1]), 'text' => $unq($m, 1), 'plural' => null, 'context' => null, 'domain' => $unq($m, 3)];
         }
     }
-    if (preg_match_all('/(?<![\w.$])_x\(\s*' . $str . '\s*,\s*' . $str . '\s*,\s*' . $str . '\s*\)/', $code, $ms, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+    if (preg_match_all('/' . $callee('_x') . '\s*' . $str . '\s*,\s*' . $str . '\s*,\s*' . $str . '\s*\)/', $code, $ms, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
         foreach ($ms as $m) {
             $found[] = ['fn' => '_x', 'line' => $line($m[0][1]), 'text' => $unq($m, 1), 'plural' => null, 'context' => $unq($m, 3), 'domain' => $unq($m, 5)];
         }
     }
-    if (preg_match_all('/(?<![\w.$])_n\(\s*' . $str . '\s*,\s*' . $str . '\s*,[^,()]+(?:\([^()]*\))?[^,()]*,\s*' . $str . '\s*\)/', $code, $ms, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
+    if (preg_match_all('/' . $callee('_n') . '\s*' . $str . '\s*,\s*' . $str . '\s*,[^,()]+(?:\([^()]*\))?[^,()]*,\s*' . $str . '\s*\)/', $code, $ms, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
         foreach ($ms as $m) {
             $found[] = ['fn' => '_n', 'line' => $line($m[0][1]), 'text' => $unq($m, 1), 'plural' => $unq($m, 3), 'context' => null, 'domain' => $unq($m, 5)];
         }
     }
     // A call the patterns above could not read (a variable, a template literal)
     // is reported so it does not drop out of the .pot unnoticed.
-    if (preg_match_all('/(?<![\w.$])(?:__|_x|_n)\(\s*[^\'"\s)]/', $code, $bad, PREG_OFFSET_CAPTURE)) {
+    if (preg_match_all('/' . $callee('(?:__|_x|_n)') . '\s*[^\'"\s)]/', $code, $bad, PREG_OFFSET_CAPTURE)) {
         foreach ($bad[0] as $b) {
             $found[] = ['fn' => 'unreadable', 'line' => $line($b[1]), 'text' => null, 'plural' => null, 'context' => null, 'domain' => null];
         }

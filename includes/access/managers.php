@@ -207,16 +207,24 @@ function wppilot_managers_resolve(array $entries, int $current_user_id): array|W
     foreach ($entries as $entry) {
         $user = ctype_digit($entry) ? get_userdata((int) $entry) : get_user_by('login', $entry);
         if (!$user instanceof WP_User) {
-            return new WP_Error('wppilot_managers_unknown', sprintf('No user "%s" on this site.', $entry));
+            return new WP_Error('wppilot_managers_unknown', sprintf(
+                /* translators: %s: the user login or ID that was typed. */
+                __('No user "%s" on this site.', domain: 'wppilot'),
+                $entry,
+            ));
         }
         if (!wppilot_user_can_manage($user)) {
-            return new WP_Error('wppilot_managers_not_admin', sprintf('%s is not an administrator.', $user->user_login));
+            return new WP_Error('wppilot_managers_not_admin', sprintf(
+                /* translators: %s: a user login. */
+                __('%s is not an administrator.', domain: 'wppilot'),
+                $user->user_login,
+            ));
         }
         $ids[] = (int) $user->ID;
     }
     $ids = array_values(array_unique($ids));
     if ($ids !== [] && !in_array($current_user_id, $ids, strict: true)) {
-        return new WP_Error('wppilot_managers_self', 'Add yourself to the list, or you would lose access to GoBuildWP.');
+        return new WP_Error('wppilot_managers_self', __('Add yourself to the list, or you would lose access to GoBuildWP.', domain: 'wppilot'));
     }
 
     return $ids;

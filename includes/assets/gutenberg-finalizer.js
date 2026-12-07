@@ -17,6 +17,7 @@
     }
 
     const apiFetch = wp.apiFetch;
+    const { __, _n, sprintf } = wp.i18n;
     apiFetch.use( apiFetch.createNonceMiddleware( config.nonce ) );
 
     const progress = document.getElementById( 'wppilot-gb-progress' );
@@ -126,7 +127,7 @@
         const frame = document.createElement( 'iframe' );
         frame.id = 'wppilot-gb-editor-frame';
         frame.className = 'wppilot-gb-editor-frame';
-        frame.title = 'GoBuildWP hidden block editor';
+        frame.title = __( 'GoBuildWP hidden block editor', 'wppilot' );
         frame.tabIndex = -1;
         frame.src = 'about:blank';
         frame.style.display = 'block';
@@ -352,9 +353,11 @@
         }
 
         usingFallbackRuntime = true;
-        fallbackWarning = 'The hidden block editor iframe could not be used, so blocks were serialized with the '
-            + 'block runtime of this page. Only blocks registered on this page are supported. Reason: '
-            + ( frameError && frameError.message ? frameError.message : 'unknown.' );
+        fallbackWarning = sprintf(
+            /* translators: %s: why the hidden editor could not be used (technical, may be in English) */
+            __( 'The hidden block editor iframe could not be used, so blocks were serialized with the block runtime of this page. Only blocks registered on this page are supported. Reason: %s', 'wppilot' ),
+            frameError && frameError.message ? frameError.message : __( 'unknown.', 'wppilot' )
+        );
 
         return fallbackApi;
     };
@@ -547,9 +550,17 @@
             return null;
         }
 
-        mountWarning = 'The hidden block editor was still changing the blocks after '
-            + `${ Math.round( blockMountTimeoutMs / 1000 ) } seconds, so they were serialized as it last had them. `
-            + 'Blocks that assign their own style ids on mount may be incomplete.';
+        const mountSeconds = Math.round( blockMountTimeoutMs / 1000 );
+        mountWarning = sprintf(
+            /* translators: %d: number of seconds the editor was given to settle */
+            _n(
+                'The hidden block editor was still changing the blocks after %d second, so they were serialized as it last had them. Blocks that assign their own style ids on mount may be incomplete.',
+                'The hidden block editor was still changing the blocks after %d seconds, so they were serialized as it last had them. Blocks that assign their own style ids on mount may be incomplete.',
+                mountSeconds,
+                'wppilot'
+            ),
+            mountSeconds
+        );
 
         return settled;
     };
@@ -598,12 +609,12 @@
             } else {
                 clearNotice();
             }
-            setProgress( 'Nothing to do. The queue is ready.' );
+            setProgress( __( 'Nothing to do. The queue is ready.', 'wppilot' ) );
             return;
         }
 
-        setProgress( 'Something needs attention. Return to the agent.' );
-        setNotice( 'error', 'Something needs attention. Return to the agent.' );
+        setProgress( __( 'Something needs attention. Return to the agent.', 'wppilot' ) );
+        setNotice( 'error', __( 'Something needs attention. Return to the agent.', 'wppilot' ) );
     };
 
     const processBatch = async ( batchId, initialClaim = null ) => {
@@ -620,7 +631,7 @@
         mountWarning = '';
         try {
             clearNotice();
-            setProgress( 'Working on queued Gutenberg changes...' );
+            setProgress( __( 'Working on queued Gutenberg changes...', 'wppilot' ) );
             const claim = initialClaim || await apiFetch( {
                 path: path( `/gutenberg/batches/${ activeBatchId }/claim` ),
                 method: 'POST',
@@ -643,8 +654,9 @@
                 const item = next.item;
                 setProgress(
                     total > 1
-                        ? `Working on queued Gutenberg changes (${ processed + 1 } of ${ total })...`
-                        : 'Working on queued Gutenberg changes...'
+                        /* translators: 1: number of the change being worked on, 2: total number of changes */
+                        ? sprintf( __( 'Working on queued Gutenberg changes (%1$d of %2$d)...', 'wppilot' ), processed + 1, total )
+                        : __( 'Working on queued Gutenberg changes...', 'wppilot' )
                 );
                 const job = await apiFetch( {
                     path: path( `/gutenberg/items/${ item.item_id }/spec?lease_owner=${ encodeURIComponent( leaseOwner ) }` ),
@@ -655,8 +667,8 @@
                     const result = await serializeJob( job );
                     if ( result.errors.length ) {
                         await failCurrentItem( item.item_id, result.errors, 'JS validation failed; canonical content was not written.' );
-                        setProgress( 'Something needs attention. Return to the agent.' );
-                        setNotice( 'error', 'Something needs attention. Return to the agent.' );
+                        setProgress( __( 'Something needs attention. Return to the agent.', 'wppilot' ) );
+                        setNotice( 'error', __( 'Something needs attention. Return to the agent.', 'wppilot' ) );
                         break;
                     }
 
@@ -698,14 +710,14 @@
                             ? 'One or more Gutenberg blocks were not registered in the block editor runtime; canonical content was not written.'
                             : 'The browser block serializer threw an exception.'
                     );
-                    setProgress( 'Something needs attention. Return to the agent.' );
-                    setNotice( 'error', 'Something needs attention. Return to the agent.' );
+                    setProgress( __( 'Something needs attention. Return to the agent.', 'wppilot' ) );
+                    setNotice( 'error', __( 'Something needs attention. Return to the agent.', 'wppilot' ) );
                     break;
                 }
             }
         } catch ( error ) {
-            setNotice( 'error', 'The queue stopped. Return to the agent.' );
-            setProgress( 'Something needs attention. Return to the agent.' );
+            setNotice( 'error', __( 'The queue stopped. Return to the agent.', 'wppilot' ) );
+            setProgress( __( 'Something needs attention. Return to the agent.', 'wppilot' ) );
             return false;
         } finally {
             isRunning = false;
@@ -728,16 +740,16 @@
             } );
             if ( next.done || ! next.claim || ! next.claim.batch ) {
                 clearNotice();
-                setProgress( 'Nothing to do. The queue is ready.' );
+                setProgress( __( 'Nothing to do. The queue is ready.', 'wppilot' ) );
                 return;
             }
 
             clearNotice();
-            setProgress( 'Working on queued Gutenberg changes...' );
+            setProgress( __( 'Working on queued Gutenberg changes...', 'wppilot' ) );
             await processBatch( next.claim.batch.batch_id, next.claim );
         } catch ( error ) {
-            setNotice( 'error', 'Queue disconnected. Reload this page.' );
-            setProgress( 'Queue disconnected. Reload this page.' );
+            setNotice( 'error', __( 'Queue disconnected. Reload this page.', 'wppilot' ) );
+            setProgress( __( 'Queue disconnected. Reload this page.', 'wppilot' ) );
         } finally {
             dashboardPollRunning = false;
         }
@@ -746,7 +758,7 @@
     heartbeat().catch( () => {} );
     window.setInterval( () => {
         heartbeat().catch( () => {
-            setProgress( 'Queue disconnected. Reload this page.' );
+            setProgress( __( 'Queue disconnected. Reload this page.', 'wppilot' ) );
         } );
     }, 15000 );
 

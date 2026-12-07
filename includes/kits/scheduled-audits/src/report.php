@@ -218,21 +218,45 @@ function email_text(string $id, array $routine, array $record): array
     $total = (int) $record['totals']['issues'];
 
     if ($record['status'] === 'failed') {
-        $headline = 'the run failed';
+        $headline = __('the run failed', domain: 'wppilot');
     } elseif ($diff === null) {
-        $headline = sprintf('%d issue%s found (first run)', $total, $total === 1 ? '' : 's');
+        $headline = sprintf(
+            /* translators: %d: number of issues found. */
+            _n('%d issue found (first run)', '%d issues found (first run)', $total, domain: 'wppilot'),
+            $total,
+        );
     } else {
-        $headline = sprintf('%d new, %d resolved, %d open', (int) $diff['new_count'], (int) $diff['resolved_count'], $total);
+        $headline = sprintf(
+            /* translators: 1: new issues, 2: resolved issues, 3: open issues. */
+            __('%1$d new, %2$d resolved, %3$d open', domain: 'wppilot'),
+            (int) $diff['new_count'],
+            (int) $diff['resolved_count'],
+            $total,
+        );
     }
-    $subject = sprintf('[%s] Routine "%s": %s', $site, $label, $headline);
+    $subject = sprintf(
+        /* translators: 1: site name, 2: routine name, 3: short outcome such as "3 new, 1 resolved, 12 open". */
+        __('[%1$s] Routine "%2$s": %3$s', domain: 'wppilot'),
+        $site,
+        $label,
+        $headline,
+    );
 
+    $finished = wp_date('Y-m-d H:i', (int) $record['finished_at']) . ' ' . wp_timezone_string();
     $lines = [
-        sprintf(
-            'The routine "%s" %s at %s.',
-            $label,
-            $record['trigger'] === 'manual' ? 'was run on request and finished' : 'ran on schedule and finished',
-            wp_date('Y-m-d H:i', (int) $record['finished_at']) . ' ' . wp_timezone_string(),
-        ),
+        $record['trigger'] === 'manual'
+            ? sprintf(
+                /* translators: 1: routine name, 2: date and time the run finished. */
+                __('The routine "%1$s" was run on request and finished at %2$s.', domain: 'wppilot'),
+                $label,
+                $finished,
+            )
+            : sprintf(
+                /* translators: 1: routine name, 2: date and time the run finished. */
+                __('The routine "%1$s" ran on schedule and finished at %2$s.', domain: 'wppilot'),
+                $label,
+                $finished,
+            ),
         '',
     ];
     foreach ($record['steps'] as $step) {
@@ -240,25 +264,53 @@ function email_text(string $id, array $routine, array $record): array
     }
     $lines[] = '';
     if ($diff === null) {
-        $lines[] = 'This is the first run; later emails say what changed since the one before.';
+        $lines[] = __('This is the first run; later emails say what changed since the one before.', domain: 'wppilot');
     } else {
-        $lines[] = sprintf(
-            'Since the run of %s: %d new issue%s, %d resolved, %d changed in count%s.',
-            wp_date('Y-m-d H:i', (int) $diff['previous_finished_at']),
-            (int) $diff['new_count'],
-            (int) $diff['new_count'] === 1 ? '' : 's',
-            (int) $diff['resolved_count'],
-            (int) $diff['changed_count'],
-            $diff['approximate'] === true ? ' (approximate: an audit had more issues than a report keeps)' : '',
-        );
+        $previous = wp_date('Y-m-d H:i', (int) $diff['previous_finished_at']);
+        $new_count = (int) $diff['new_count'];
+        $lines[] = $diff['approximate'] === true
+            ? sprintf(
+                /* translators: 1: date and time of the previous run, 2: new issues, 3: resolved issues, 4: issues whose count changed. */
+                _n(
+                    'Since the run of %1$s: %2$d new issue, %3$d resolved, %4$d changed in count (approximate: an audit had more issues than a report keeps).',
+                    'Since the run of %1$s: %2$d new issues, %3$d resolved, %4$d changed in count (approximate: an audit had more issues than a report keeps).',
+                    $new_count,
+                    domain: 'wppilot',
+                ),
+                $previous,
+                $new_count,
+                (int) $diff['resolved_count'],
+                (int) $diff['changed_count'],
+            )
+            : sprintf(
+                /* translators: 1: date and time of the previous run, 2: new issues, 3: resolved issues, 4: issues whose count changed. */
+                _n(
+                    'Since the run of %1$s: %2$d new issue, %3$d resolved, %4$d changed in count.',
+                    'Since the run of %1$s: %2$d new issues, %3$d resolved, %4$d changed in count.',
+                    $new_count,
+                    domain: 'wppilot',
+                ),
+                $previous,
+                $new_count,
+                (int) $diff['resolved_count'],
+                (int) $diff['changed_count'],
+            );
         if ($diff['not_compared'] !== []) {
-            $lines[] = 'Not compared (failed, or new since the last run): ' . implode('; ', $diff['not_compared']) . '.';
+            $lines[] = sprintf(
+                /* translators: %s: semicolon-separated names of the audits that were not compared. */
+                __('Not compared (failed, or new since the last run): %s.', domain: 'wppilot'),
+                implode('; ', $diff['not_compared']),
+            );
         }
     }
     $lines[] = '';
-    $lines[] = 'Full report: ' . report_url($id);
+    $lines[] = sprintf(
+        /* translators: %s: URL of the full report in wp-admin. */
+        __('Full report: %s', domain: 'wppilot'),
+        report_url($id),
+    );
     $lines[] = '';
-    $lines[] = 'Routines only read the site; this run changed nothing.';
+    $lines[] = __('Routines only read the site; this run changed nothing.', domain: 'wppilot');
 
     return [$subject, implode("\n", $lines)];
 }
@@ -269,38 +321,60 @@ function email_text(string $id, array $routine, array $record): array
 function step_line(array $step): string
 {
     if ($step['status'] !== 'done') {
-        return 'did not finish (' . mb_substr((string) $step['error'], 0, 160) . ')';
+        return sprintf(
+            /* translators: %s: the error the audit step stopped with. */
+            __('did not finish (%s)', domain: 'wppilot'),
+            mb_substr((string) $step['error'], 0, 160),
+        );
     }
     $summary = is_array($step['summary']) ? $step['summary'] : [];
     if ($step['kind'] === 'accessibility') {
+        $pages = (int) $summary['pages_checked'];
+        $failing = (int) $summary['rules_failing'];
+        $score = $summary['average_score'] === null ? __('n/a', domain: 'wppilot') : (string) $summary['average_score'];
+        $severity = severity_suffix(is_array($summary['by_severity'] ?? null) ? $summary['by_severity'] : []);
         return sprintf(
-            '%d page%s checked, average score %s, %d rule failure%s%s',
-            (int) $summary['pages_checked'],
-            (int) $summary['pages_checked'] === 1 ? '' : 's',
-            $summary['average_score'] === null ? 'n/a' : (string) $summary['average_score'],
-            (int) $summary['rules_failing'],
-            (int) $summary['rules_failing'] === 1 ? '' : 's',
-            severity_suffix(is_array($summary['by_severity'] ?? null) ? $summary['by_severity'] : []),
+            /* translators: 1: "N pages checked" phrase, 2: average score, 3: "N rule failures" phrase, 4: optional severity breakdown in parentheses. */
+            __('%1$s, average score %2$s, %3$s%4$s', domain: 'wppilot'),
+            sprintf(
+                /* translators: %d: number of pages checked. */
+                _n('%d page checked', '%d pages checked', $pages, domain: 'wppilot'),
+                $pages,
+            ),
+            $score,
+            sprintf(
+                /* translators: %d: number of failing accessibility rules. */
+                _n('%d rule failure', '%d rule failures', $failing, domain: 'wppilot'),
+                $failing,
+            ),
+            $severity,
         );
     }
     if ($step['kind'] === 'content') {
+        $findings = (int) $summary['findings'];
         return sprintf(
-            '%d finding%s across %d posts%s',
-            (int) $summary['findings'],
-            (int) $summary['findings'] === 1 ? '' : 's',
+            /* translators: 1: number of findings, 2: number of posts scanned, 3: optional severity breakdown in parentheses. */
+            _n('%1$d finding across %2$d posts%3$s', '%1$d findings across %2$d posts%3$s', $findings, domain: 'wppilot'),
+            $findings,
             (int) $summary['posts_scanned'],
             severity_suffix(is_array($summary['by_severity'] ?? null) ? $summary['by_severity'] : []),
         );
     }
     $counts = is_array($summary['counts'] ?? null) ? $summary['counts'] : [];
+    $needs_alt = (int) ($summary['needs_alt'] ?? 0);
     return sprintf(
-        '%d image%s need alt text (%d missing, %d just a file name) of %d scanned%s',
-        (int) ($summary['needs_alt'] ?? 0),
-        (int) ($summary['needs_alt'] ?? 0) === 1 ? '' : 's',
+        /* translators: 1: images needing alt text, 2: images with no alt text, 3: images whose alt text is just a file name, 4: images scanned, 5: optional note that the library is larger than one run scans. */
+        _n(
+            '%1$d image needs alt text (%2$d missing, %3$d just a file name) of %4$d scanned%5$s',
+            '%1$d images need alt text (%2$d missing, %3$d just a file name) of %4$d scanned%5$s',
+            $needs_alt,
+            domain: 'wppilot',
+        ),
+        $needs_alt,
         (int) ($counts['missing'] ?? 0),
         (int) ($counts['filename'] ?? 0),
         (int) ($summary['images_scanned'] ?? 0),
-        $step['truncated'] ? ' (library larger than one run scans)' : '',
+        $step['truncated'] ? __(' (library larger than one run scans)', domain: 'wppilot') : '',
     );
 }
 
@@ -309,10 +383,20 @@ function step_line(array $step): string
  */
 function severity_suffix(array $by_severity): string
 {
+    $names = [
+        'critical' => __('critical', domain: 'wppilot'),
+        'high' => __('high', domain: 'wppilot'),
+        'serious' => __('serious', domain: 'wppilot'),
+        'medium' => __('medium', domain: 'wppilot'),
+        'moderate' => __('moderate', domain: 'wppilot'),
+        'low' => __('low', domain: 'wppilot'),
+        'minor' => __('minor', domain: 'wppilot'),
+        'info' => __('info', domain: 'wppilot'),
+    ];
     $parts = [];
-    foreach (['critical', 'high', 'serious', 'medium', 'moderate', 'low', 'minor', 'info'] as $severity) {
+    foreach ($names as $severity => $name) {
         if ((int) ($by_severity[$severity] ?? 0) > 0) {
-            $parts[] = (int) $by_severity[$severity] . ' ' . $severity;
+            $parts[] = (int) $by_severity[$severity] . ' ' . $name;
         }
     }
     return $parts === [] ? '' : ' (' . implode(', ', $parts) . ')';

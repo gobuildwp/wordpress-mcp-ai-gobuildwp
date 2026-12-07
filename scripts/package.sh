@@ -43,6 +43,25 @@ echo "Packaging GoBuildWP $VERSION"
 # The MCP Registry entry carries the version too; a release must not leave it describing the last one.
 php "$ROOT/scripts/generate-registry-server-json.php" --check
 
+# Translations. The .pot must cover every person-facing string in the code, and
+# every shipped .po must be compiled: WordPress reads the .l10n.php/.mo files,
+# and admin scripts read the per-script .json, never the .po itself.
+php "$ROOT/scripts/check-pot.php" >/dev/null || { php "$ROOT/scripts/check-pot.php"; echo "Refusing to package with stale or broken translation files." >&2; exit 1; }
+check_languages() {
+  local dir="$1/languages" domain="$2" po base
+  [ -f "$dir/$domain.pot" ] || { echo "Missing languages/$domain.pot in the package" >&2; exit 1; }
+  for po in "$dir"/*.po; do
+    [ -e "$po" ] || continue
+    base="${po%.po}"
+    for ext in mo l10n.php; do
+      [ -f "$base.$ext" ] || { echo "languages/$(basename "$base").$ext is missing; run ./scripts/i18n.sh compile" >&2; exit 1; }
+    done
+  done
+  # Compiled files that lag the .po ship old text; check-pot compares their contents.
+  php "$ROOT/scripts/check-pot.php" --po-only --compiled >/dev/null || { php "$ROOT/scripts/check-pot.php" --po-only --compiled; exit 1; }
+  echo "  languages: $(ls "$dir"/*.po 2>/dev/null | wc -l) locale(s), $(ls "$dir"/*.json 2>/dev/null | wc -l) script translation file(s)"
+}
+
 # zip(1) is absent on a stock Windows Git Bash. bsdtar (shipped as tar.exe in
 # System32 on Windows 10+, and as `tar` on macOS) writes a spec-compliant zip;
 # GNU tar cannot write zip at all, and PowerShell's Compress-Archive emits
@@ -129,6 +148,7 @@ if [ -d "$BUILD/wppilot/includes/kits" ]; then
 fi
 
 verify_tree "$BUILD/wppilot" "release build"
+check_languages "$BUILD/wppilot" wppilot
 make_zip "$ROOT/build/wppilot.zip" "$BUILD" wppilot
 echo "  build/wppilot.zip"
 

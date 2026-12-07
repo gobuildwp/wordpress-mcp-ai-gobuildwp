@@ -1,4 +1,5 @@
-import { render, useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import { createInterpolateElement, render, useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Button,
 	Modal,
@@ -157,7 +158,7 @@ const config = window.wppilotChat || {
 	status: {
 		available: false,
 		reason: 'missing_config',
-		message: 'Dashboard Chat configuration is missing.',
+		message: __('Dashboard Chat configuration is missing.', 'wppilot'),
 	},
 	connectorsUrl: '',
 	consented: false,
@@ -185,7 +186,7 @@ async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
 	});
 	const body = await response.json().catch(() => ({}));
 	if (!response.ok) {
-		const message = body?.message || `Request failed with status ${response.status}`;
+		const message = body?.message || sprintf(/* translators: %d: HTTP status code. */ __('Request failed with status %d', 'wppilot'), response.status);
 		throw new Error(message);
 	}
 	return body as T;
@@ -333,19 +334,19 @@ function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null 
 function readImageFile(file: File): Promise<ChatAttachment> {
 	return new Promise((resolve, reject) => {
 		if (!ALLOWED_IMAGE_MIME_TYPES.includes(file.type)) {
-			reject(new Error(`${file.name} must be a JPEG, PNG, WebP, or GIF image.`));
+			reject(new Error(sprintf(/* translators: %s: file name. */ __('%s must be a JPEG, PNG, WebP, or GIF image.', 'wppilot'), file.name)));
 			return;
 		}
 		if (file.size > MAX_IMAGE_BYTES) {
-			reject(new Error(`${file.name} is larger than 3 MB.`));
+			reject(new Error(sprintf(/* translators: %s: file name. */ __('%s is larger than 3 MB.', 'wppilot'), file.name)));
 			return;
 		}
 
 		const reader = new FileReader();
-		reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+		reader.onerror = () => reject(new Error(sprintf(/* translators: %s: file name. */ __('Could not read %s.', 'wppilot'), file.name)));
 		reader.onload = () => {
 			if (typeof reader.result !== 'string') {
-				reject(new Error(`Could not read ${file.name}.`));
+				reject(new Error(sprintf(/* translators: %s: file name. */ __('Could not read %s.', 'wppilot'), file.name)));
 				return;
 			}
 			resolve({
@@ -443,8 +444,8 @@ function App() {
 	const attachmentModelOption = activeSession ? activeSessionModelOption : selectedModelOption;
 	const canAttachImages = status.available && !modelsLoading && attachmentModelOption?.supportsImageInput === true;
 	const imageUnsupportedMessage = activeSession
-		? 'This chat model does not support image input.'
-		: 'The selected model does not support image input.';
+		? __('This chat model does not support image input.', 'wppilot')
+		: __('The selected model does not support image input.', 'wppilot');
 
 	const hasPendingApproval = useMemo(
 		() => activeSession?.tool_calls.some((call) => call.status === 'pending_approval') || false,
@@ -669,7 +670,7 @@ function App() {
 		}
 
 		setPendingAttachments([]);
-		setError(`${imageUnsupportedMessage} Attached images were removed.`);
+		setError(sprintf(/* translators: %s: a sentence saying the model does not support image input. */ __('%s Attached images were removed.', 'wppilot'), imageUnsupportedMessage));
 	}, [canAttachImages, imageUnsupportedMessage, modelsLoading, pendingAttachments.length, status.available]);
 
 	const executeReadyTools = useCallback(
@@ -777,26 +778,36 @@ function App() {
 
 	const addImageFiles = useCallback(async (files: FileList | File[]) => {
 		if (!canAttachImages) {
-			setError(`${imageUnsupportedMessage} Select an image-capable model first.`);
+			setError(sprintf(/* translators: %s: a sentence saying the model does not support image input. */ __('%s Select an image-capable model first.', 'wppilot'), imageUnsupportedMessage));
 			return;
 		}
 
 		const imageFiles = Array.from(files).filter((file) => ALLOWED_IMAGE_MIME_TYPES.includes(file.type));
 		if (imageFiles.length === 0) {
-			setError('Add an image file.');
+			setError(__('Add an image file.', 'wppilot'));
 			return;
 		}
 
 		const remaining = MAX_ATTACHMENTS_PER_MESSAGE - pendingAttachments.length;
 		if (remaining <= 0) {
-			setError(`Attach up to ${MAX_ATTACHMENTS_PER_MESSAGE} images per message.`);
+			setError(sprintf(
+				/* translators: %d: maximum number of images per message. */
+				_n('Attach up to %d image per message.', 'Attach up to %d images per message.', MAX_ATTACHMENTS_PER_MESSAGE, 'wppilot'),
+				MAX_ATTACHMENTS_PER_MESSAGE,
+			));
 			return;
 		}
 
 		try {
 			const attachments = await Promise.all(imageFiles.slice(0, remaining).map(readImageFile));
 			setPendingAttachments((current) => [...current, ...attachments].slice(0, MAX_ATTACHMENTS_PER_MESSAGE));
-			setError(imageFiles.length > remaining ? `Attached the first ${remaining} images.` : '');
+			setError(imageFiles.length > remaining
+				? sprintf(
+					/* translators: %d: number of images that were attached. */
+					_n('Attached the first %d image.', 'Attached the first %d images.', remaining, 'wppilot'),
+					remaining,
+				)
+				: '');
 		} catch (err) {
 			setError(err instanceof Error ? err.message : String(err));
 		}
@@ -808,7 +819,7 @@ function App() {
 			return;
 		}
 		if (pendingAttachments.length > 0 && !canAttachImages) {
-			setError(`${imageUnsupportedMessage} Select an image-capable model first.`);
+			setError(sprintf(/* translators: %s: a sentence saying the model does not support image input. */ __('%s Select an image-capable model first.', 'wppilot'), imageUnsupportedMessage));
 			return;
 		}
 		recognitionRef.current?.stop();
@@ -869,7 +880,7 @@ function App() {
 			return false;
 		}
 		if (content.trim() === '' && (message.attachments || []).length === 0 && (message.element_refs || []).length === 0) {
-			setError('Message is required.');
+			setError(__('Message is required.', 'wppilot'));
 			return false;
 		}
 
@@ -943,7 +954,7 @@ function App() {
 		recognition.onerror = (event) => {
 			setIsListening(false);
 			if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-				setError('Microphone permission was denied.');
+				setError(__('Microphone permission was denied.', 'wppilot'));
 			}
 		};
 		recognition.onend = () => {
@@ -1070,7 +1081,7 @@ function App() {
 	const canUseVoiceInput = supportsVoiceInput && status.available && !isBusy;
 	const selectedModelLabel = selectedModelOption
 		? `${selectedModelOption.providerName} / ${selectedModelOption.modelName}`
-		: 'No model selected';
+		: __('No model selected', 'wppilot');
 	const currentModelLabel = selectedModelLabel || activeSessionModelLabel;
 	const canPickMoreImages = status.available && !isBusy && pendingAttachments.length < MAX_ATTACHMENTS_PER_MESSAGE;
 	const hasDraftMessage = draft.trim() !== '' || pendingAttachments.length > 0 || pendingElementRefs.length > 0;
@@ -1081,7 +1092,11 @@ function App() {
 		setPendingElementRefs((current) => [...current, ref].slice(0, MAX_ELEMENT_REFS));
 		if (image) {
 			if (pendingAttachments.length >= MAX_ATTACHMENTS_PER_MESSAGE) {
-				setError(`The element was added, but not its screenshot: attach up to ${MAX_ATTACHMENTS_PER_MESSAGE} images per message.`);
+				setError(sprintf(
+					/* translators: %d: maximum number of images per message. */
+					_n('The element was added, but not its screenshot: attach up to %d image per message.', 'The element was added, but not its screenshot: attach up to %d images per message.', MAX_ATTACHMENTS_PER_MESSAGE, 'wppilot'),
+					MAX_ATTACHMENTS_PER_MESSAGE,
+				));
 				return;
 			}
 			setPendingAttachments((current) => [...current, image].slice(0, MAX_ATTACHMENTS_PER_MESSAGE));
@@ -1121,13 +1136,16 @@ function App() {
 			<div className="wppilot-chat">
 				<div className="wppilot-chat__consent">
 					<div className="wppilot-chat__consent-card">
-						<strong>Before you start</strong>
-						<p>GoBuildWP Chat runs on your own AI provider API key. Every message and tool call is billed to that key, not a flat subscription.</p>
-						<p>If you use an expensive model, large jobs can get expensive fast, so GoBuildWP Chat is best for quick changes on the fly. For heavier work, <a href={config.backUrl}>connect GoBuildWP over MCP</a>, where you can use your subscription instead.</p>
+						<strong>{__('Before you start', 'wppilot')}</strong>
+						<p>{__('GoBuildWP Chat runs on your own AI provider API key. Every message and tool call is billed to that key, not a flat subscription.', 'wppilot')}</p>
+						<p>{createInterpolateElement(
+							__('If you use an expensive model, large jobs can get expensive fast, so GoBuildWP Chat is best for quick changes on the fly. For heavier work, <a>connect GoBuildWP over MCP</a>, where you can use your subscription instead.', 'wppilot'),
+							{ a: <a href={config.backUrl} /> },
+						)}</p>
 						{error && <Notice status="error" onRemove={() => setError('')}>{error}</Notice>}
 						<div className="wppilot-chat__consent-actions">
-							<Button variant="tertiary" href={config.backUrl}>Go back</Button>
-							<Button variant="primary" isBusy={savingConsent} disabled={savingConsent} onClick={acceptConsent}>I understand</Button>
+							<Button variant="tertiary" href={config.backUrl}>{__('Go back', 'wppilot')}</Button>
+							<Button variant="primary" isBusy={savingConsent} disabled={savingConsent} onClick={acceptConsent}>{__('I understand', 'wppilot')}</Button>
 						</div>
 					</div>
 				</div>
@@ -1144,19 +1162,19 @@ function App() {
 						<Spinner />
 					) : (
 						<>
-							<strong>{status.available ? 'Connect an AI provider to start' : 'WordPress 7 required'}</strong>
+							<strong>{status.available ? __('Connect an AI provider to start', 'wppilot') : __('WordPress 7 required', 'wppilot')}</strong>
 							<p>
 								{status.available
-									? 'GoBuildWP Chat runs on your own AI provider. It needs one with a function-calling model. Once it is connected, reload this page.'
+									? __('GoBuildWP Chat runs on your own AI provider. It needs one with a function-calling model. Once it is connected, reload this page.', 'wppilot')
 									: status.message}
 							</p>
 							{status.available && (
 								<Button variant="primary" href={config.connectorsUrl}>
-									Set up a provider in WordPress Connectors
+									{__('Set up a provider in WordPress Connectors', 'wppilot')}
 								</Button>
 							)}
 							<Button variant="link" className="wppilot-chat__bug-link" onClick={() => setBugReportOpen(true)}>
-								Report a bug
+								{__('Report a bug', 'wppilot')}
 							</Button>
 						</>
 					)}
@@ -1174,8 +1192,12 @@ function App() {
 				<aside className="wppilot-chat__sidebar">
 					<div className="wppilot-chat__sidebar-head">
 						<div className="wppilot-chat__sidebar-title">
-							<strong>Chats</strong>
-							<span>{sessions.length === 1 ? '1 conversation' : `${sessions.length} conversations`}</span>
+							<strong>{__('Chats', 'wppilot')}</strong>
+							<span>{sprintf(
+								/* translators: %d: number of chat conversations. */
+								_n('%d conversation', '%d conversations', sessions.length, 'wppilot'),
+								sessions.length,
+							)}</span>
 						</div>
 						<Button
 							variant="secondary"
@@ -1189,11 +1211,11 @@ function App() {
 							disabled={isBusy}
 						>
 							<span aria-hidden="true">+</span>
-							New Chat
+							{__('New Chat', 'wppilot')}
 						</Button>
 					</div>
 					<div className="wppilot-chat__session-list">
-						{sessions.length === 0 && <p className="wppilot-chat__session-empty">No chats yet.</p>}
+						{sessions.length === 0 && <p className="wppilot-chat__session-empty">{__('No chats yet.', 'wppilot')}</p>}
 						{sessions.map((session) => {
 							const title = chatTitle(session);
 							return (
@@ -1218,8 +1240,8 @@ function App() {
 											setPendingDeleteId(session.id);
 										}}
 										disabled={isBusy}
-										aria-label={`Delete ${title}`}
-										title="Delete chat"
+										aria-label={sprintf(/* translators: %s: chat title. */ __('Delete %s', 'wppilot'), title)}
+										title={__('Delete chat', 'wppilot')}
 									/>
 								</div>
 							);
@@ -1230,7 +1252,7 @@ function App() {
 					<div className="wppilot-chat__chat">
 						<div className="wppilot-chat__runbar">
 							<div>
-								<strong>GoBuildWP Chat</strong>
+								<strong>{__('GoBuildWP Chat', 'wppilot')}</strong>
 								<span>{currentModelLabel}</span>
 							</div>
 							<Button
@@ -1239,11 +1261,11 @@ function App() {
 								className="wppilot-chat__bug-button"
 								onClick={() => setBugReportOpen(true)}
 							>
-								Report a bug
+								{__('Report a bug', 'wppilot')}
 							</Button>
 							{bugReportModal}
 							<ToggleControl
-								label="Allow everything"
+								label={__('Allow everything', 'wppilot')}
 								checked={yoloMode}
 								onChange={(value) => {
 									if (value) {
@@ -1257,29 +1279,32 @@ function App() {
 							/>
 							{confirmYolo && (
 								<Modal
-									title="Allow everything?"
+									title={__('Allow everything?', 'wppilot')}
 									onRequestClose={closeConfirmYolo}
 									className="wppilot-chat__confirm-modal"
 								>
 									<Notice status="warning" isDismissible={false}>
-										<strong>Security note:</strong> This turns on automatic approval for all of GoBuildWP Chat, not just this conversation. Every tool call then runs automatically, without asking you first, including executing PHP code and changing files on this site. You will not see a confirmation before each action.
+										{createInterpolateElement(
+											__('<strong>Security note:</strong> This turns on automatic approval for all of GoBuildWP Chat, not just this conversation. Every tool call then runs automatically, without asking you first, including executing PHP code and changing files on this site. You will not see a confirmation before each action.', 'wppilot'),
+											{ strong: <strong /> },
+										)}
 									</Notice>
-									<p>Turn it on only when you trust what GoBuildWP Chat will do without reviewing each step first. You can switch it off anytime to go back to confirming every action.</p>
+									<p>{__('Turn it on only when you trust what GoBuildWP Chat will do without reviewing each step first. You can switch it off anytime to go back to confirming every action.', 'wppilot')}</p>
 									<div className="wppilot-chat__confirm-actions">
-										<Button variant="tertiary" onClick={closeConfirmYolo}>Cancel</Button>
-										<Button variant="primary" isDestructive onClick={acceptConfirmYolo}>Allow everything</Button>
+										<Button variant="tertiary" onClick={closeConfirmYolo}>{__('Cancel', 'wppilot')}</Button>
+										<Button variant="primary" isDestructive onClick={acceptConfirmYolo}>{__('Allow everything', 'wppilot')}</Button>
 									</div>
 								</Modal>
 							)}
 							{pendingDeleteId && (
 								<Modal
-									title="Delete conversation?"
+									title={__('Delete conversation?', 'wppilot')}
 									onRequestClose={() => setPendingDeleteId(null)}
 									className="wppilot-chat__confirm-modal"
 								>
-									<p>This conversation will be permanently deleted. This cannot be undone.</p>
+									<p>{__('This conversation will be permanently deleted. This cannot be undone.', 'wppilot')}</p>
 									<div className="wppilot-chat__confirm-actions">
-										<Button variant="tertiary" onClick={() => setPendingDeleteId(null)}>Cancel</Button>
+										<Button variant="tertiary" onClick={() => setPendingDeleteId(null)}>{__('Cancel', 'wppilot')}</Button>
 										<Button
 											variant="primary"
 											isDestructive
@@ -1289,7 +1314,7 @@ function App() {
 												void deleteSession(id);
 											}}
 										>
-											Delete
+											{__('Delete', 'wppilot')}
 										</Button>
 									</div>
 								</Modal>
@@ -1304,19 +1329,26 @@ function App() {
 								</div>
 							) : (
 								<div className="wppilot-chat__empty">
-									<strong>Welcome to GoBuildWP Chat</strong>
-									<p>Another way to use GoBuildWP: instead of connecting an external client over MCP, you work with it right here in your dashboard, on your own API keys, using the AI client built into WordPress 7.</p>
+									<strong>{__('Welcome to GoBuildWP Chat', 'wppilot')}</strong>
+									<p>{__('Another way to use GoBuildWP: instead of connecting an external client over MCP, you work with it right here in your dashboard, on your own API keys, using the AI client built into WordPress 7.', 'wppilot')}</p>
 									<Notice status="info" isDismissible={false}>
-										Each message is billed to your own API key, so it's best for quick changes. For heavier work, <a href={config.backUrl}>connect GoBuildWP over MCP</a>.
+										{createInterpolateElement(
+											__('Each message is billed to your own API key, so it\'s best for quick changes. For heavier work, <a>connect GoBuildWP over MCP</a>.', 'wppilot'),
+											{ a: <a href={config.backUrl} /> },
+										)}
 									</Notice>
 								</div>
 							)}
 							{awaitingContinue && !isBusy && (
 								<div className="wppilot-chat__continue">
-									<p>GoBuildWP Chat has run {AUTO_APPROVE_STEP_LIMIT} steps automatically with Allow everything on. Continue?</p>
+									<p>{sprintf(
+										/* translators: %d: number of steps run without asking. */
+										_n('GoBuildWP Chat has run %d step automatically with Allow everything on. Continue?', 'GoBuildWP Chat has run %d steps automatically with Allow everything on. Continue?', AUTO_APPROVE_STEP_LIMIT, 'wppilot'),
+										AUTO_APPROVE_STEP_LIMIT,
+									)}</p>
 									<div className="wppilot-chat__confirm-actions">
-										<Button variant="tertiary" onClick={() => setAwaitingContinue(null)}>Stop</Button>
-										<Button variant="primary" onClick={continueRun}>Continue</Button>
+										<Button variant="tertiary" onClick={() => setAwaitingContinue(null)}>{__('Stop', 'wppilot')}</Button>
+										<Button variant="primary" onClick={continueRun}>{__('Continue', 'wppilot')}</Button>
 									</div>
 								</div>
 							)}
@@ -1353,14 +1385,14 @@ function App() {
 								}}
 							>
 								{pendingAttachments.length > 0 && (
-									<div className="wppilot-chat__attachments" aria-label="Attached images">
+									<div className="wppilot-chat__attachments" aria-label={__('Attached images', 'wppilot')}>
 										{pendingAttachments.map((attachment) => (
 											<div className="wppilot-chat__attachment" key={attachment.id}>
 												<img src={attachment.data} alt={attachment.name} />
 												<span>{attachment.name}</span>
 												<button
 													type="button"
-													aria-label={`Remove ${attachment.name}`}
+													aria-label={sprintf(/* translators: %s: image file name. */ __('Remove %s', 'wppilot'), attachment.name)}
 													onClick={() => setPendingAttachments((current) => current.filter((item) => item.id !== attachment.id))}
 													disabled={isBusy}
 												/>
@@ -1369,14 +1401,14 @@ function App() {
 									</div>
 								)}
 								{pendingElementRefs.length > 0 && (
-									<ul className="wppilot-chat__element-refs" aria-label="Picked elements">
+									<ul className="wppilot-chat__element-refs" aria-label={__('Picked elements', 'wppilot')}>
 										{pendingElementRefs.map((ref, index) => (
 											<li className="wppilot-chat__element-ref" key={`${ref.selector}-${index}`} title={ref.selector}>
 												<span className="wppilot-chat__element-ref-icon" aria-hidden="true" />
 												<span className="wppilot-chat__element-ref-label">{elementRefDescription(ref)}</span>
 												<button
 													type="button"
-													aria-label={`Remove picked element ${elementRefLabel(ref)}`}
+													aria-label={sprintf(/* translators: %s: a short element label, such as "paragraph" or "div.hero". */ __('Remove picked element %s', 'wppilot'), elementRefLabel(ref))}
 													onClick={() => setPendingElementRefs((current) => current.filter((_, i) => i !== index))}
 													disabled={isBusy}
 												/>
@@ -1386,8 +1418,8 @@ function App() {
 								)}
 								<textarea
 									className="wppilot-chat__prompt"
-									aria-label="Message"
-									placeholder={activeSession ? 'Message GoBuildWP Chat...' : 'Ask GoBuildWP Chat to change, inspect, or build something on your WordPress...'}
+									aria-label={__('Message', 'wppilot')}
+									placeholder={activeSession ? __('Message GoBuildWP Chat...', 'wppilot') : __('Ask GoBuildWP Chat to change, inspect, or build something on your WordPress...', 'wppilot')}
 									value={draft}
 									onChange={(event) => setDraft(event.target.value)}
 									onKeyDown={(event) => {
@@ -1421,11 +1453,11 @@ function App() {
 									<button
 										type="button"
 										className="wppilot-chat__icon-button wppilot-chat__icon-button--add"
-										aria-label="Add image"
-										title={canAttachImages ? 'Add image' : 'Image input unavailable for this model'}
+										aria-label={__('Add image', 'wppilot')}
+										title={canAttachImages ? __('Add image', 'wppilot') : __('Image input unavailable for this model', 'wppilot')}
 										onClick={() => {
 											if (!canAttachImages) {
-												setError(`${imageUnsupportedMessage} Select an image-capable model first.`);
+												setError(sprintf(/* translators: %s: a sentence saying the model does not support image input. */ __('%s Select an image-capable model first.', 'wppilot'), imageUnsupportedMessage));
 												return;
 											}
 											fileInputRef.current?.click();
@@ -1435,8 +1467,14 @@ function App() {
 									<button
 										type="button"
 										className="wppilot-chat__icon-button wppilot-chat__icon-button--pick"
-										aria-label="Pick an element on the page"
-										title={pendingElementRefs.length >= MAX_ELEMENT_REFS ? `Up to ${MAX_ELEMENT_REFS} elements per message` : 'Pick an element on the page'}
+										aria-label={__('Pick an element on the page', 'wppilot')}
+										title={pendingElementRefs.length >= MAX_ELEMENT_REFS
+											? sprintf(
+												/* translators: %d: maximum number of picked elements per message. */
+												_n('Up to %d element per message', 'Up to %d elements per message', MAX_ELEMENT_REFS, 'wppilot'),
+												MAX_ELEMENT_REFS,
+											)
+											: __('Pick an element on the page', 'wppilot')}
 										onClick={() => setPickerOpen(true)}
 										disabled={!canPickElement}
 									/>
@@ -1464,9 +1502,9 @@ function App() {
 										<button
 											type="button"
 											className={`wppilot-chat__icon-button wppilot-chat__icon-button--mic ${isListening ? 'is-listening' : ''}`}
-											aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
+											aria-label={isListening ? __('Stop voice input', 'wppilot') : __('Start voice input', 'wppilot')}
 											aria-pressed={isListening}
-											title={isListening ? 'Stop voice input' : 'Start voice input'}
+											title={isListening ? __('Stop voice input', 'wppilot') : __('Start voice input', 'wppilot')}
 											onClick={toggleVoiceInput}
 											disabled={!canUseVoiceInput}
 										/>
@@ -1474,8 +1512,8 @@ function App() {
 									<button
 										type="button"
 										className={`wppilot-chat__send-button ${isBusy ? 'is-running' : ''}`}
-										aria-label={isBusy ? 'Interrupt' : 'Send message'}
-										title={isBusy ? 'Interrupt' : 'Send message'}
+										aria-label={isBusy ? __('Interrupt', 'wppilot') : __('Send message', 'wppilot')}
+										title={isBusy ? __('Interrupt', 'wppilot') : __('Send message', 'wppilot')}
 										onClick={() => {
 											if (isBusy) {
 												interruptChat();
@@ -1505,18 +1543,18 @@ function chatTitle(session: ChatSession): string {
 	const firstAttachment = session.messages
 		.find((message) => message.role === 'user' && (message.attachments || []).length > 0)
 		?.attachments?.[0];
-	return firstAttachment ? `Image: ${firstAttachment.name}` : 'Untitled chat';
+	return firstAttachment ? sprintf(/* translators: %s: image file name. */ __('Image: %s', 'wppilot'), firstAttachment.name) : __('Untitled chat', 'wppilot');
 }
 
 function chatMeta(session: ChatSession): string {
 	const messageCount = session.messages.length;
-	const messageLabel = messageCount === 1 ? '1 message' : `${messageCount} messages`;
-	return `${formatSessionTime(session.updated_at)} / ${messageLabel}`;
+	const messageLabel = sprintf(/* translators: %d: number of messages in a chat. */ _n('%d message', '%d messages', messageCount, 'wppilot'), messageCount);
+	return sprintf(/* translators: 1: when the chat was last updated, 2: number of messages, such as "3 messages". */ __('%1$s / %2$s', 'wppilot'), formatSessionTime(session.updated_at), messageLabel);
 }
 
 function formatSessionTime(timestamp: number): string {
 	if (!Number.isFinite(timestamp) || timestamp <= 0) {
-		return 'Recently';
+		return __('Recently', 'wppilot');
 	}
 
 	const date = new Date(timestamp * 1000);
@@ -1525,11 +1563,11 @@ function formatSessionTime(timestamp: number): string {
 	yesterday.setDate(now.getDate() - 1);
 
 	if (date.toDateString() === now.toDateString()) {
-		return `Today ${formatTime(date)}`;
+		return sprintf(/* translators: %s: a time of day. */ __('Today %s', 'wppilot'), formatTime(date));
 	}
 
 	if (date.toDateString() === yesterday.toDateString()) {
-		return `Yesterday ${formatTime(date)}`;
+		return sprintf(/* translators: %s: a time of day. */ __('Yesterday %s', 'wppilot'), formatTime(date));
 	}
 
 	return new Intl.DateTimeFormat(undefined, {
@@ -1568,10 +1606,10 @@ function ModelSelect({
 	const favoriteKeySet = useMemo(() => new Set(favoriteKeys), [favoriteKeys]);
 	const selectedLabel = selected ? `${selected.providerName} / ${selected.modelName}` : '';
 	const placeholder = loading
-		? 'Loading models...'
+		? __('Loading models...', 'wppilot')
 		: options.length === 0
-			? 'No native tool-call models available'
-			: 'Select a model...';
+			? __('No native tool-call models available', 'wppilot')
+			: __('Select a model...', 'wppilot');
 
 	const filteredOptions = useMemo(() => {
 		const trimmedQuery = query.trim();
@@ -1607,7 +1645,7 @@ function ModelSelect({
 		}
 
 		return [
-			...(favorites.length > 0 ? [{ id: 'favorites', label: 'Favorites', options: favorites }] : []),
+			...(favorites.length > 0 ? [{ id: 'favorites', label: __('Favorites', 'wppilot'), options: favorites }] : []),
 			...Array.from(providerGroups.entries()).map(([id, group]) => ({ id, ...group })),
 		];
 	}, [favoriteKeySet, filteredOptions]);
@@ -1671,13 +1709,13 @@ function ModelSelect({
 					<div className="wppilot-chat__model-select-modal" role="dialog" aria-modal="true" aria-labelledby="wppilot-chat-model-select-title">
 						<div className="wppilot-chat__model-select-modal-head">
 							<div>
-								<strong id="wppilot-chat-model-select-title">Select model</strong>
-								<span>{selectedLabel || 'No model selected'}</span>
+								<strong id="wppilot-chat-model-select-title">{__('Select model', 'wppilot')}</strong>
+								<span>{selectedLabel || __('No model selected', 'wppilot')}</span>
 							</div>
 							<button
 								type="button"
 								className="wppilot-chat__model-select-close"
-								aria-label="Close model selection"
+								aria-label={__('Close model selection', 'wppilot')}
 								onClick={() => {
 									setIsOpen(false);
 									setQuery('');
@@ -1690,7 +1728,7 @@ function ModelSelect({
 								className="wppilot-chat__model-select-search"
 								type="text"
 								value={query}
-								placeholder="Search models across all providers..."
+								placeholder={__('Search models across all providers...', 'wppilot')}
 								autoComplete="off"
 								aria-controls="wppilot-chat-model-select-results"
 								onChange={(event) => setQuery(event.target.value)}
@@ -1705,7 +1743,7 @@ function ModelSelect({
 								<button
 									type="button"
 									className="wppilot-chat__model-select-search-clear"
-									aria-label="Clear model search"
+									aria-label={__('Clear model search', 'wppilot')}
 									onClick={() => {
 										setQuery('');
 										searchRef.current?.focus();
@@ -1716,7 +1754,7 @@ function ModelSelect({
 						<div className="wppilot-chat__model-select-menu" id="wppilot-chat-model-select-results" role="listbox">
 							{groups.length === 0 ? (
 								<div className="wppilot-chat__model-select-empty">
-									{loading ? 'Loading models...' : 'No matching models'}
+									{loading ? __('Loading models...', 'wppilot') : __('No matching models', 'wppilot')}
 								</div>
 							) : groups.map((group) => (
 								<div className="wppilot-chat__model-select-group" key={group.id}>
@@ -1742,7 +1780,9 @@ function ModelSelect({
 												<button
 													type="button"
 													className={`wppilot-chat__model-select-favorite ${isFavorite ? 'is-favorite' : ''}`}
-													aria-label={`${isFavorite ? 'Remove' : 'Add'} favorite for ${option.providerName} ${option.modelName}`}
+													aria-label={isFavorite
+														? sprintf(/* translators: 1: AI provider name, 2: model name. */ __('Remove favorite for %1$s %2$s', 'wppilot'), option.providerName, option.modelName)
+														: sprintf(/* translators: 1: AI provider name, 2: model name. */ __('Add favorite for %1$s %2$s', 'wppilot'), option.providerName, option.modelName)}
 													aria-pressed={isFavorite}
 													onClick={(event) => toggleFavorite(event, option)}
 												/>
@@ -1809,8 +1849,8 @@ function Timeline({
 
 function ChatActivity() {
 	return (
-		<div className="wppilot-chat__activity" role="status" aria-live="polite" aria-label="GoBuildWP Chat is working">
-			<div className="wppilot-chat__activity-label">GoBuildWP Chat is working</div>
+		<div className="wppilot-chat__activity" role="status" aria-live="polite" aria-label={__('GoBuildWP Chat is working', 'wppilot')}>
+			<div className="wppilot-chat__activity-label">{__('GoBuildWP Chat is working', 'wppilot')}</div>
 			<div className="wppilot-chat__activity-card">
 				<span className="wppilot-chat__activity-dot" />
 				<span className="wppilot-chat__activity-dot" />
@@ -1862,8 +1902,8 @@ function MessageBubble({
 				<Button
 					variant="link"
 					className="wppilot-chat__message-edit"
-					aria-label="Edit message"
-					title="Edit message"
+					aria-label={__('Edit message', 'wppilot')}
+					title={__('Edit message', 'wppilot')}
 					onClick={() => {
 						setEditDraft(message.content);
 						setIsEditing(true);
@@ -1878,14 +1918,14 @@ function MessageBubble({
 						) : (
 							<div key={attachment.id} className="wppilot-chat__message-attachment-placeholder">
 								<strong>{attachment.name}</strong>
-								<span>Image no longer available</span>
+								<span>{__('Image no longer available', 'wppilot')}</span>
 							</div>
 						)
 					))}
 				</div>
 			)}
 			{elementRefs.length > 0 && (
-				<ul className="wppilot-chat__element-refs is-sent" aria-label="Picked elements">
+				<ul className="wppilot-chat__element-refs is-sent" aria-label={__('Picked elements', 'wppilot')}>
 					{elementRefs.map((ref, index) => (
 						<li className="wppilot-chat__element-ref" key={`${ref.selector}-${index}`} title={ref.selector}>
 							<span className="wppilot-chat__element-ref-icon" aria-hidden="true" />
@@ -1909,7 +1949,7 @@ function MessageBubble({
 						}}
 						rows={Math.min(8, Math.max(3, editDraft.split(/\r?\n/).length))}
 						disabled={isSaving || disabled}
-						aria-label="Edit message"
+						aria-label={__('Edit message', 'wppilot')}
 					/>
 					<div className="wppilot-chat__message-edit-actions">
 						<Button
@@ -1920,14 +1960,14 @@ function MessageBubble({
 							}}
 							disabled={isSaving || disabled}
 						>
-							Cancel
+							{__('Cancel', 'wppilot')}
 						</Button>
 						<Button
 							variant="primary"
 							onClick={() => void confirmEdit()}
 							disabled={isSaving || disabled || (editDraft.trim() === '' && attachments.length === 0 && elementRefs.length === 0)}
 						>
-							Confirm edit
+							{__('Confirm edit', 'wppilot')}
 						</Button>
 					</div>
 				</div>
@@ -2314,7 +2354,15 @@ function ToolCallCard({
 	const isComplete = ['succeeded', 'failed', 'denied'].includes(call.status);
 	const showDetails = !isComplete || isExpanded;
 	const hasResult = showDetails && (isComplete || call.status === 'failed' || call.error !== '');
-	const statusLabel = call.status.replace(/_/g, ' ');
+	const statusLabels: Record<string, string> = {
+		pending_approval: __('pending approval', 'wppilot'),
+		approved: __('approved', 'wppilot'),
+		running: __('running', 'wppilot'),
+		succeeded: __('succeeded', 'wppilot'),
+		failed: __('failed', 'wppilot'),
+		denied: __('denied', 'wppilot'),
+	};
+	const statusLabel = statusLabels[call.status] || call.status.replace(/_/g, ' ');
 	const argumentsJson = formatArguments(call.arguments);
 	const shouldPreviewArguments = call.status === 'pending_approval' && !areArgumentsExpanded;
 	const argumentPreview = firstLines(argumentsJson, 3);
@@ -2333,21 +2381,21 @@ function ToolCallCard({
 							onClick={() => setIsExpanded((current) => !current)}
 							aria-expanded={isExpanded}
 						>
-							{isExpanded ? 'Hide Details' : 'Details'}
+							{isExpanded ? __('Hide Details', 'wppilot') : __('Details', 'wppilot')}
 						</Button>
 					)}
 				</div>
 			</header>
 			{showDetails && call.reason && (
 				<div className="wppilot-chat__field">
-					<strong>Reason</strong>
+					<strong>{__('Reason', 'wppilot')}</strong>
 					<p>{call.reason}</p>
 				</div>
 			)}
 			{showDetails && (
 				<div className={`wppilot-chat__grid ${hasResult ? '' : 'is-single'}`}>
 					<div>
-						<strong>Arguments</strong>
+						<strong>{__('Arguments', 'wppilot')}</strong>
 						<pre>
 							{shouldPreviewArguments && canExpandArguments ? (
 								<>
@@ -2358,8 +2406,8 @@ function ToolCallCard({
 										className="wppilot-chat__arguments-toggle"
 										onClick={() => setAreArgumentsExpanded(true)}
 										aria-expanded={areArgumentsExpanded}
-										aria-label="Show all arguments"
-										title="Show all arguments"
+										aria-label={__('Show all arguments', 'wppilot')}
+										title={__('Show all arguments', 'wppilot')}
 									>
 										▾
 									</button>
@@ -2375,8 +2423,8 @@ function ToolCallCard({
 												className="wppilot-chat__arguments-toggle"
 												onClick={() => setAreArgumentsExpanded(false)}
 												aria-expanded={areArgumentsExpanded}
-												aria-label="Collapse arguments"
-												title="Collapse arguments"
+												aria-label={__('Collapse arguments', 'wppilot')}
+												title={__('Collapse arguments', 'wppilot')}
 											>
 												▴
 											</button>
@@ -2388,7 +2436,7 @@ function ToolCallCard({
 					</div>
 					{hasResult && (
 						<div>
-							<strong>Result</strong>
+							<strong>{__('Result', 'wppilot')}</strong>
 							<pre>{call.error || prettyJson(call.result)}</pre>
 						</div>
 					)}
@@ -2396,10 +2444,10 @@ function ToolCallCard({
 			)}
 			{call.status === 'pending_approval' && (
 				<div className="wppilot-chat__controls">
-					<Button variant="primary" onClick={() => onApprove(call, 'approve')}>Approve Once</Button>
-					<Button variant="secondary" isDestructive onClick={() => onApprove(call, 'deny')}>Deny Once</Button>
-					<Button variant="secondary" onClick={() => onApprove(call, 'allow_session')}>Allow This Tool</Button>
-					<Button variant="secondary" onClick={() => onApprove(call, 'yolo')}>Allow Everything</Button>
+					<Button variant="primary" onClick={() => onApprove(call, 'approve')}>{__('Approve Once', 'wppilot')}</Button>
+					<Button variant="secondary" isDestructive onClick={() => onApprove(call, 'deny')}>{__('Deny Once', 'wppilot')}</Button>
+					<Button variant="secondary" onClick={() => onApprove(call, 'allow_session')}>{__('Allow This Tool', 'wppilot')}</Button>
+					<Button variant="secondary" onClick={() => onApprove(call, 'yolo')}>{__('Allow Everything', 'wppilot')}</Button>
 				</div>
 			)}
 		</article>

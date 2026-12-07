@@ -9,6 +9,7 @@
  * Data: window.wppilotVisualRuntime = { nonce }.
  */
 ( function () {
+	var __ = wp.i18n.__, sprintf = wp.i18n.sprintf;
 	var config = window.wppilotVisualRuntime || {};
 	var apiFetch = window.wp && window.wp.apiFetch;
 	if ( ! apiFetch ) {
@@ -172,7 +173,8 @@
 		viewports.forEach( function ( width ) {
 			chain = chain.then( function () {
 				var notes = [];
-				status( 'capturing ' + job.url + ' at ' + width + 'px' );
+				/* translators: 1: page URL, 2: viewport width in pixels */
+				status( sprintf( __( 'Capturing %1$s at %2$dpx', 'wppilot' ), job.url, width ) );
 				return loadFrame( job.url, width )
 					.then( function ( doc ) {
 						return rasterise( doc, width, notes );
@@ -185,13 +187,15 @@
 						} );
 					} )
 					.then( function () {
-						log( 'captured ' + job.url + ' at ' + width + 'px' );
+						/* translators: 1: page URL, 2: viewport width in pixels */
+						log( sprintf( __( 'Captured %1$s at %2$dpx', 'wppilot' ), job.url, width ) );
 					} );
 			} );
 		} );
 
 		return chain.catch( function ( error ) {
-			log( 'failed: ' + error.message );
+			/* translators: %s: why the capture failed (technical, may be in English) */
+			log( sprintf( __( 'Failed: %s', 'wppilot' ), error.message ) );
 			return apiFetch( {
 				path: '/wppilot/v1/visual/fail',
 				method: 'POST',
@@ -208,22 +212,22 @@
 		apiFetch( { path: '/wppilot/v1/visual/claim', method: 'POST' } )
 			.then( function ( response ) {
 				if ( ! response || ! response.job ) {
-					status( 'waiting for a capture request' );
+					status( __( 'Waiting for a capture request', 'wppilot' ) );
 					busy = false;
 					return null;
 				}
 				return runJob( response.job ).then( function () {
-					status( 'waiting for a capture request' );
+					status( __( 'Waiting for a capture request', 'wppilot' ) );
 					busy = false;
 				} );
 			} )
 			.catch( function () {
-				status( 'could not reach the site; retrying' );
+				status( __( 'Could not reach the site. Retrying.', 'wppilot' ) );
 				busy = false;
 			} );
 	}
 
-	status( 'waiting for a capture request' );
+	status( __( 'Waiting for a capture request', 'wppilot' ) );
 	tick();
 	setInterval( tick, 5000 );
 } )();

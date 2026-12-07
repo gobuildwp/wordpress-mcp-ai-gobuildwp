@@ -138,11 +138,12 @@ function enqueue_assets(string $hook_suffix): void
     wp_register_script(
         handle: 'wppilot-visual-runtime',
         src: WPPILOT_PLUGIN_URL . 'includes/assets/visual-runtime.js',
-        deps: ['wp-api-fetch'],
+        deps: ['wp-api-fetch', 'wp-i18n'],
         ver: defined('WPPILOT_VERSION') ? WPPILOT_VERSION : '1',
         args: true,
     );
     // phpcs:enable WordPress.WP.EnqueuedResourceParameters.NotInFooter
+    \wppilot_script_translations('wppilot-visual-runtime');
 
     $config = wp_json_encode(['nonce' => wp_create_nonce('wp_rest')]);
     if (is_string($config)) {

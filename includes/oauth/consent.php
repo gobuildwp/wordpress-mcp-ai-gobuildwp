@@ -81,31 +81,31 @@ function render(): void
 function resolve_pending(): ?array
 {
     if (!is_user_logged_in()) {
-        wp_die('You must be logged in.', title: '', args: ['response' => 403]);
+        wp_die(esc_html__('You must be logged in.', domain: 'wppilot'), title: '', args: ['response' => 403]);
         return null;
     }
     if (!\wppilot_current_user_can_manage()) {
-        wp_die('You are not allowed to authorize GoBuildWP applications.', title: '', args: ['response' => 403]);
+        wp_die(esc_html__('You are not allowed to authorize GoBuildWP applications.', domain: 'wppilot'), title: '', args: ['response' => 403]);
         return null;
     }
 
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The token only looks up a pending grant that is bound to the current user (checked below); the Approve/Deny POST is nonce-checked in render_post() with an action that includes this token.
     $token = is_string($_GET['token'] ?? null) ? sanitize_text_field(wp_unslash($_GET['token'])) : '';
     if ($token === '') {
-        wp_die('Missing consent token.', title: '', args: ['response' => 400]);
+        wp_die(esc_html__('Missing consent token.', domain: 'wppilot'), title: '', args: ['response' => 400]);
         return null;
     }
 
     // @mago-expect analysis:mixed-assignment
     $pending = get_transient(Authorize\PENDING_PREFIX . $token);
     if ($pending === false || !is_array($pending)) {
-        wp_die('Invalid or expired consent token.', title: '', args: ['response' => 400]);
+        wp_die(esc_html__('Invalid or expired consent token.', domain: 'wppilot'), title: '', args: ['response' => 400]);
         return null;
     }
 
     $stored_user_id = (int) ($pending['user_id'] ?? 0);
     if ($stored_user_id !== get_current_user_id()) {
-        wp_die('Session mismatch.', title: '', args: ['response' => 403]);
+        wp_die(esc_html__('Session mismatch.', domain: 'wppilot'), title: '', args: ['response' => 403]);
         return null;
     }
 
@@ -113,7 +113,7 @@ function resolve_pending(): ?array
     $client = (new ClientRepository())->getClientEntity($client_id);
     if ($client === null) {
         delete_transient(Authorize\PENDING_PREFIX . $token);
-        wp_die('The application is no longer registered.', title: '', args: ['response' => 400]);
+        wp_die(esc_html__('The application is no longer registered.', domain: 'wppilot'), title: '', args: ['response' => 400]);
         return null;
     }
 
@@ -223,7 +223,7 @@ function render_post(string $token, array $pending, string $redirect_uri, string
         );
     } catch (\Throwable $e) {
         delete_transient(Authorize\PENDING_PREFIX . $token);
-        wp_die('An error occurred during authorization. Please try again.', title: '', args: ['response' => 500]);
+        wp_die(esc_html__('An error occurred during authorization. Please try again.', domain: 'wppilot'), title: '', args: ['response' => 500]);
     }
 }
 

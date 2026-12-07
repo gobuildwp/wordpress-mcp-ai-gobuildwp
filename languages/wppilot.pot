@@ -7,7 +7,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-06T21:16:39+00:00\n"
+"POT-Creation-Date: 2026-12-06T21:34:54+00:00\n"
 "Project-Id-Version: GoBuildWP 1.24.0\n"
 "Report-Msgid-Bugs-To: https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/issues\n"
 "X-Domain: wppilot\n"
@@ -392,7 +392,23 @@ msgstr ""
 msgid "Not allowed"
 msgstr ""
 
-#: includes/access/managers.php:228
+#. translators: %s: the user login or ID that was typed.
+#: includes/access/managers.php:212
+#, php-format
+msgid "No user \"%s\" on this site."
+msgstr ""
+
+#. translators: %s: a user login.
+#: includes/access/managers.php:219
+#, php-format
+msgid "%s is not an administrator."
+msgstr ""
+
+#: includes/access/managers.php:227
+msgid "Add yourself to the list, or you would lose access to GoBuildWP."
+msgstr ""
+
+#: includes/access/managers.php:236
 #: includes/admin/approvals.php:53
 #: includes/admin/approvals.php:184
 #: includes/admin/changes/changes.php:82
@@ -406,7 +422,7 @@ msgstr ""
 #: includes/admin/held-mail.php:86
 #: includes/admin/request-log.php:53
 #: includes/admin/request-log.php:85
-#: includes/design/admin.php:168
+#: includes/design/admin.php:169
 #: includes/preview/admin.php:87
 #: includes/preview/admin.php:151
 #: includes/preview/templates/detail.php:19
@@ -415,47 +431,47 @@ msgstr ""
 msgid "Not allowed."
 msgstr ""
 
-#: includes/access/managers.php:265
+#: includes/access/managers.php:273
 msgid "(no such user)"
 msgstr ""
 
-#: includes/access/managers.php:284
+#: includes/access/managers.php:292
 msgid "Management access"
 msgstr ""
 
-#: includes/access/managers.php:285
+#: includes/access/managers.php:293
 msgid "Who can manage GoBuildWP here: settings, connections, tokens and approvals. Leave empty to let every administrator manage it. Agents keep working on connections that already exist; revoke those under Connections."
 msgstr ""
 
-#: includes/access/managers.php:290
+#: includes/access/managers.php:298
 msgid "Management access saved."
 msgstr ""
 
-#: includes/access/managers.php:292
+#: includes/access/managers.php:300
 msgid "Nothing was changed."
 msgstr ""
 
 #. translators: %s: WPPILOT_MANAGERS
 #. translators: %s: the constant name, e.g. WPPILOT_SETTING_SAFETY_PROFILE
-#: includes/access/managers.php:297
+#: includes/access/managers.php:305
 #: includes/config-locks.php:440
 #, php-format
 msgid "Locked by %s in wp-config.php. Remove that line to change it here."
 msgstr ""
 
-#: includes/access/managers.php:300
+#: includes/access/managers.php:308
 msgid "Every administrator."
 msgstr ""
 
-#: includes/access/managers.php:306
+#: includes/access/managers.php:314
 msgid "Administrators allowed (user ID or login, one per line)"
 msgstr ""
 
-#: includes/access/managers.php:309
+#: includes/access/managers.php:317
 msgid "You must include yourself. To pin the list, define WPPILOT_MANAGERS in wp-config.php, for example define( 'WPPILOT_MANAGERS', '1, jane' )."
 msgstr ""
 
-#: includes/access/managers.php:310
+#: includes/access/managers.php:318
 msgid "Save management access"
 msgstr ""
 
@@ -615,6 +631,7 @@ msgstr ""
 #: includes/admin/abilities-hub.php:621
 #: includes/oauth/connected-apps.php:317
 #: includes/skills/templates/list.php:301
+#: includes/assets/chat/index.js:7
 msgid "Delete"
 msgstr ""
 
@@ -632,6 +649,7 @@ msgstr ""
 
 #: includes/admin/abilities-hub.php:702
 #: includes/admin/abilities-hub.php:859
+#: includes/assets/hub.js:223
 msgid "All disabled"
 msgstr ""
 
@@ -1192,6 +1210,7 @@ msgstr ""
 
 #: includes/admin/changes/templates/detail.php:186
 #: includes/troubleshoot/doctor-ui.php:98
+#: includes/assets/chat/index.js:10
 msgid "Result"
 msgstr ""
 
@@ -1407,6 +1426,7 @@ msgid "Refused, did not run"
 msgstr ""
 
 #: includes/admin/changes/templates/list.php:353
+#: includes/assets/chat/index.js:10
 msgid "Details"
 msgstr ""
 
@@ -2347,6 +2367,10 @@ msgstr ""
 #: includes/admin/deactivate-dialog.php:103
 #: includes/design/templates/edit.php:64
 #: includes/design/templates/import.php:77
+#: includes/assets/chat/index.js:1
+#: includes/assets/chat/index.js:2
+#: includes/assets/chat/index.js:7
+#: includes/assets/chat/index.js:10
 msgid "Cancel"
 msgstr ""
 
@@ -3720,6 +3744,15 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
+#: includes/admin/features.php:144
+#: includes/prompt-library/admin.php:230
+msgid "Pro"
+msgstr ""
+
+#: includes/admin/features.php:144
+msgid "Free"
+msgstr ""
+
 #: includes/admin/features.php:146
 msgid "Always on: "
 msgstr ""
@@ -3728,19 +3761,20 @@ msgstr ""
 msgid "Block Queue"
 msgstr ""
 
-#: includes/admin/gutenberg-finalizer.php:169
+#: includes/admin/gutenberg-finalizer.php:170
 msgid "This background utility page is used by GoBuildWP to safely validate and serialize Gutenberg blocks. During Gutenberg editing sessions, this page serves as a technical bridge, utilizing the native WordPress editor engine to serialize block structures securely."
 msgstr ""
 
-#: includes/admin/gutenberg-finalizer.php:173
+#: includes/admin/gutenberg-finalizer.php:174
 msgid "Please keep this tab open in the background while an active session is running. You can safely ignore this page, but closing it before the session completes will pause the updates."
 msgstr ""
 
-#: includes/admin/gutenberg-finalizer.php:177
+#: includes/admin/gutenberg-finalizer.php:178
 msgid "Checking for queued Gutenberg changes..."
 msgstr ""
 
-#: includes/admin/gutenberg-finalizer.php:186
+#: includes/admin/gutenberg-finalizer.php:187
+#: includes/assets/gutenberg-finalizer.js:130
 msgid "GoBuildWP hidden block editor"
 msgstr ""
 
@@ -3749,6 +3783,12 @@ msgstr ""
 #: includes/admin/held-mail.php:39
 #: includes/admin/held-mail.php:94
 msgid "Held email"
+msgstr ""
+
+#: includes/admin/held-mail.php:67
+#: includes/admin/held-mail.php:79
+#: includes/mail-hold.php:407
+msgid "That email is no longer held."
 msgstr ""
 
 #: includes/admin/held-mail.php:95
@@ -5054,6 +5094,7 @@ msgid "No changes were recorded under that session."
 msgstr ""
 
 #: includes/chat/admin.php:107
+#: includes/assets/chat/index.js:7
 msgid "GoBuildWP Chat"
 msgstr ""
 
@@ -5105,6 +5146,7 @@ msgstr ""
 
 #: includes/chat/rest.php:157
 #: includes/chat/rest.php:314
+#: includes/assets/chat/index.js:6
 msgid "Message is required."
 msgstr ""
 
@@ -5415,139 +5457,143 @@ msgid "You do not have permission to manage the design system."
 msgstr ""
 
 #. translators: %s: comma separated list of font names
-#: includes/design/admin.php:133
-#, php-format
+#: includes/design/admin.php:134
+#: includes/design/assets/admin.js:246
+#, js-format,php-format
 msgid "This preview is not showing the design's real fonts (%s). The site itself displays them normally. To see them here, press:"
 msgstr ""
 
-#: includes/design/admin.php:137
+#: includes/design/admin.php:138
+#: includes/design/assets/admin.js:252
 msgid "Preview with Google Fonts"
 msgstr ""
 
 #. translators: %s: the font name Google Fonts does not carry
-#: includes/design/admin.php:139
-#, php-format
+#: includes/design/admin.php:140
+#: includes/design/assets/admin.js:263
+#, js-format,php-format
 msgid "Google Fonts does not have %s."
 msgstr ""
 
-#: includes/design/admin.php:140
+#: includes/design/admin.php:141
 #: includes/prompt-library/admin.php:218
+#: includes/design/assets/admin.js:320
 msgid "Copied"
 msgstr ""
 
-#: includes/design/admin.php:193
-#: includes/design/admin.php:448
+#: includes/design/admin.php:194
+#: includes/design/admin.php:449
 msgid "That design does not exist."
 msgstr ""
 
-#: includes/design/admin.php:203
+#: includes/design/admin.php:204
 msgid "Design activated."
 msgstr ""
 
-#: includes/design/admin.php:223
+#: includes/design/admin.php:224
 msgid "Please upload a .md file."
 msgstr ""
 
-#: includes/design/admin.php:227
+#: includes/design/admin.php:228
 msgid "File too large (max 1 MB)."
 msgstr ""
 
-#: includes/design/admin.php:232
+#: includes/design/admin.php:233
 msgid "Could not read the uploaded file."
 msgstr ""
 
-#: includes/design/admin.php:250
+#: includes/design/admin.php:251
 msgid "Nothing to import. Upload a file or paste a DESIGN.md."
 msgstr ""
 
-#: includes/design/admin.php:254
+#: includes/design/admin.php:255
 msgid "DESIGN.md exceeds the size limit (max 1 MB)."
 msgstr ""
 
-#: includes/design/admin.php:258
-#: includes/design/admin.php:367
+#: includes/design/admin.php:259
+#: includes/design/admin.php:368
 msgid "Not a valid DESIGN.md (could not find a name: add YAML front matter or a # heading)."
 msgstr ""
 
-#: includes/design/admin.php:271
+#: includes/design/admin.php:272
 msgid "The active design was not overwritten because the import is incomplete. "
 msgstr ""
 
-#: includes/design/admin.php:279
+#: includes/design/admin.php:280
 msgid "Could not save the imported design."
 msgstr ""
 
-#: includes/design/admin.php:287
+#: includes/design/admin.php:288
 msgid "Saved, but not activated: "
 msgstr ""
 
 #. translators: %s: design name
-#: includes/design/admin.php:318
+#: includes/design/admin.php:319
 #, php-format
 msgid "Imported \"%s\"."
 msgstr ""
 
 #. translators: %s: list of anti-slop rules this design waives
-#: includes/design/admin.php:325
+#: includes/design/admin.php:326
 #, php-format
 msgid " Allows: %s."
 msgstr ""
 
-#: includes/design/admin.php:347
+#: includes/design/admin.php:348
 #: includes/design/templates/detail.php:31
 #: includes/design/templates/edit.php:27
 msgid "Design not found."
 msgstr ""
 
-#: includes/design/admin.php:363
+#: includes/design/admin.php:364
 msgid "DESIGN.md exceeds the size limit."
 msgstr ""
 
-#: includes/design/admin.php:377
+#: includes/design/admin.php:378
 msgid "Could not derive a slug from the name."
 msgstr ""
 
-#: includes/design/admin.php:386
+#: includes/design/admin.php:387
 msgid "The active design was not changed because the edited version is incomplete. "
 msgstr ""
 
-#: includes/design/admin.php:401
+#: includes/design/admin.php:402
 msgid "The design could not be saved."
 msgstr ""
 
-#: includes/design/admin.php:418
+#: includes/design/admin.php:419
 msgid "Design saved."
 msgstr ""
 
-#: includes/design/admin.php:454
+#: includes/design/admin.php:455
 msgid "Could not duplicate the design."
 msgstr ""
 
-#: includes/design/admin.php:460
+#: includes/design/admin.php:461
 msgid "Design duplicated. Edit your copy."
 msgstr ""
 
-#: includes/design/admin.php:481
+#: includes/design/admin.php:482
 msgid "That revision does not belong to this design."
 msgstr ""
 
-#: includes/design/admin.php:496
+#: includes/design/admin.php:497
 msgid "Design revision restored."
 msgstr ""
 
-#: includes/design/admin.php:512
+#: includes/design/admin.php:513
 msgid "Design deleted."
 msgstr ""
 
-#: includes/design/admin.php:536
+#: includes/design/admin.php:537
 msgid "That starter kit does not exist."
 msgstr ""
 
-#: includes/design/admin.php:543
+#: includes/design/admin.php:544
 msgid "Could not copy that starter kit."
 msgstr ""
 
-#: includes/design/admin.php:552
+#: includes/design/admin.php:553
 msgid "Copied into your designs. Change the palette and the wording to suit this business, then activate it. A starter used unchanged will look like a starter."
 msgstr ""
 
@@ -5645,59 +5691,64 @@ msgstr ""
 msgid "Typography"
 msgstr ""
 
-#: includes/design/templates/detail.php:310
-msgid "Components"
+#. translators: Sample text that shows a typeface; any short phrase in your language works.
+#: includes/design/templates/detail.php:304
+msgid "Ag · The quick brown fox"
 msgstr ""
 
 #: includes/design/templates/detail.php:313
+msgid "Components"
+msgstr ""
+
+#: includes/design/templates/detail.php:316
 msgid "Primary"
 msgstr ""
 
-#: includes/design/templates/detail.php:317
+#: includes/design/templates/detail.php:320
 msgid "Secondary"
 msgstr ""
 
-#: includes/design/templates/detail.php:321
+#: includes/design/templates/detail.php:324
 msgid "Ghost"
 msgstr ""
 
-#: includes/design/templates/detail.php:325
+#: includes/design/templates/detail.php:328
 msgid "Badge"
 msgstr ""
 
-#: includes/design/templates/detail.php:327
+#: includes/design/templates/detail.php:330
 msgid "Input field"
 msgstr ""
 
-#: includes/design/templates/detail.php:332
+#: includes/design/templates/detail.php:335
 msgid "Card title"
 msgstr ""
 
-#: includes/design/templates/detail.php:333
+#: includes/design/templates/detail.php:336
 msgid "A small surface, rendered in this design system."
 msgstr ""
 
-#: includes/design/templates/detail.php:340
+#: includes/design/templates/detail.php:343
 msgid "Elevation"
 msgstr ""
 
-#: includes/design/templates/detail.php:359
+#: includes/design/templates/detail.php:362
 msgid "Do's &amp; Don'ts"
 msgstr ""
 
-#: includes/design/templates/detail.php:367
+#: includes/design/templates/detail.php:370
 msgid "Do"
 msgstr ""
 
-#: includes/design/templates/detail.php:380
+#: includes/design/templates/detail.php:383
 msgid "Don't"
 msgstr ""
 
-#: includes/design/templates/detail.php:398
+#: includes/design/templates/detail.php:401
 msgid "Animations"
 msgstr ""
 
-#: includes/design/templates/detail.php:414
+#: includes/design/templates/detail.php:417
 msgid "Raw DESIGN.md"
 msgstr ""
 
@@ -5958,8 +6009,10 @@ msgid "Finished directions to begin from, each one already checked for readable 
 msgstr ""
 
 #. translators: 1: heading typeface, 2: body typeface.
+#. translators: 1: when the chat was last updated, 2: number of messages, such as "3 messages".
 #: includes/design/templates/starters.php:91
-#, php-format
+#: includes/assets/chat/index.js:10
+#, js-format,php-format
 msgid "%1$s / %2$s"
 msgstr ""
 
@@ -6011,33 +6064,33 @@ msgstr ""
 msgid "starting…"
 msgstr ""
 
-#: includes/design/visual-runtime.php:289
+#: includes/design/visual-runtime.php:290
 msgid "A capture tab is open and will pick this up within a few seconds."
 msgstr ""
 
-#: includes/design/visual-runtime.php:290
+#: includes/design/visual-runtime.php:291
 msgid "No capture tab is open, so this job will sit queued. Ask the person you are working with to open the Visual Runtime page in wp-admin and leave it open; the URL is in page_url."
 msgstr ""
 
-#: includes/design/visual-runtime.php:356
-#: includes/design/visual-runtime.php:400
+#: includes/design/visual-runtime.php:357
+#: includes/design/visual-runtime.php:401
 msgid "No such capture job."
 msgstr ""
 
-#: includes/design/visual-runtime.php:359
-#: includes/design/visual-runtime.php:403
+#: includes/design/visual-runtime.php:360
+#: includes/design/visual-runtime.php:404
 msgid "That capture job is not running for you."
 msgstr ""
 
-#: includes/design/visual-runtime.php:424
+#: includes/design/visual-runtime.php:425
 msgid "The capture was not a PNG data URL."
 msgstr ""
 
-#: includes/design/visual-runtime.php:433
+#: includes/design/visual-runtime.php:434
 msgid "The capture could not be decoded."
 msgstr ""
 
-#: includes/design/visual-runtime.php:447
+#: includes/design/visual-runtime.php:448
 msgid "The capture could not be written to uploads."
 msgstr ""
 
@@ -6157,6 +6210,162 @@ msgstr ""
 #: includes/kits/maintenance-mode/src/mode.php:165
 #, php-format
 msgid "Visitors get a maintenance page. It switches off by itself in %d min."
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:221
+msgid "the run failed"
+msgstr ""
+
+#. translators: %d: number of issues found.
+#: includes/kits/scheduled-audits/src/report.php:225
+#, php-format
+msgid "%d issue found (first run)"
+msgid_plural "%d issues found (first run)"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: new issues, 2: resolved issues, 3: open issues.
+#: includes/kits/scheduled-audits/src/report.php:231
+#, php-format
+msgid "%1$d new, %2$d resolved, %3$d open"
+msgstr ""
+
+#. translators: 1: site name, 2: routine name, 3: short outcome such as "3 new, 1 resolved, 12 open".
+#: includes/kits/scheduled-audits/src/report.php:239
+#, php-format
+msgid "[%1$s] Routine \"%2$s\": %3$s"
+msgstr ""
+
+#. translators: 1: routine name, 2: date and time the run finished.
+#: includes/kits/scheduled-audits/src/report.php:250
+#, php-format
+msgid "The routine \"%1$s\" was run on request and finished at %2$s."
+msgstr ""
+
+#. translators: 1: routine name, 2: date and time the run finished.
+#: includes/kits/scheduled-audits/src/report.php:256
+#, php-format
+msgid "The routine \"%1$s\" ran on schedule and finished at %2$s."
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:267
+msgid "This is the first run; later emails say what changed since the one before."
+msgstr ""
+
+#. translators: 1: date and time of the previous run, 2: new issues, 3: resolved issues, 4: issues whose count changed.
+#: includes/kits/scheduled-audits/src/report.php:274
+#, php-format
+msgid "Since the run of %1$s: %2$d new issue, %3$d resolved, %4$d changed in count (approximate: an audit had more issues than a report keeps)."
+msgid_plural "Since the run of %1$s: %2$d new issues, %3$d resolved, %4$d changed in count (approximate: an audit had more issues than a report keeps)."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: date and time of the previous run, 2: new issues, 3: resolved issues, 4: issues whose count changed.
+#: includes/kits/scheduled-audits/src/report.php:287
+#, php-format
+msgid "Since the run of %1$s: %2$d new issue, %3$d resolved, %4$d changed in count."
+msgid_plural "Since the run of %1$s: %2$d new issues, %3$d resolved, %4$d changed in count."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: semicolon-separated names of the audits that were not compared.
+#: includes/kits/scheduled-audits/src/report.php:301
+#, php-format
+msgid "Not compared (failed, or new since the last run): %s."
+msgstr ""
+
+#. translators: %s: URL of the full report in wp-admin.
+#: includes/kits/scheduled-audits/src/report.php:309
+#, php-format
+msgid "Full report: %s"
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:313
+msgid "Routines only read the site; this run changed nothing."
+msgstr ""
+
+#. translators: %s: the error the audit step stopped with.
+#: includes/kits/scheduled-audits/src/report.php:326
+#, php-format
+msgid "did not finish (%s)"
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:334
+msgid "n/a"
+msgstr ""
+
+#. translators: 1: "N pages checked" phrase, 2: average score, 3: "N rule failures" phrase, 4: optional severity breakdown in parentheses.
+#: includes/kits/scheduled-audits/src/report.php:338
+#, php-format
+msgid "%1$s, average score %2$s, %3$s%4$s"
+msgstr ""
+
+#. translators: %d: number of pages checked.
+#: includes/kits/scheduled-audits/src/report.php:341
+#, php-format
+msgid "%d page checked"
+msgid_plural "%d pages checked"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of failing accessibility rules.
+#: includes/kits/scheduled-audits/src/report.php:347
+#, php-format
+msgid "%d rule failure"
+msgid_plural "%d rule failures"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of findings, 2: number of posts scanned, 3: optional severity breakdown in parentheses.
+#: includes/kits/scheduled-audits/src/report.php:357
+#, php-format
+msgid "%1$d finding across %2$d posts%3$s"
+msgid_plural "%1$d findings across %2$d posts%3$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: images needing alt text, 2: images with no alt text, 3: images whose alt text is just a file name, 4: images scanned, 5: optional note that the library is larger than one run scans.
+#: includes/kits/scheduled-audits/src/report.php:367
+#, php-format
+msgid "%1$d image needs alt text (%2$d missing, %3$d just a file name) of %4$d scanned%5$s"
+msgid_plural "%1$d images need alt text (%2$d missing, %3$d just a file name) of %4$d scanned%5$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/kits/scheduled-audits/src/report.php:377
+msgid " (library larger than one run scans)"
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:387
+msgid "critical"
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:388
+msgid "high"
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:389
+msgid "serious"
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:390
+msgid "medium"
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:391
+msgid "moderate"
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:392
+msgid "low"
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:393
+msgid "minor"
+msgstr ""
+
+#: includes/kits/scheduled-audits/src/report.php:394
+msgid "info"
 msgstr ""
 
 #: includes/kits/security-2fa/src/login.php:72
@@ -6318,19 +6527,29 @@ msgstr ""
 msgid "Set up two-factor login"
 msgstr ""
 
-#: includes/mail-hold.php:477
+#: includes/mail-hold.php:411
+msgid "That email expired and was discarded."
+msgstr ""
+
+#. translators: %s: comma-separated file names of the missing attachments.
+#: includes/mail-hold.php:419
+#, php-format
+msgid "An attachment is no longer on the server, so it was not sent: %s"
+msgstr ""
+
+#: includes/mail-hold.php:481
 msgid "Agent email"
 msgstr ""
 
-#: includes/mail-hold.php:478
+#: includes/mail-hold.php:482
 msgid "What happens to email that WordPress sends while an agent is working."
 msgstr ""
 
-#: includes/mail-hold.php:483
+#: includes/mail-hold.php:487
 msgid "Hold email sent during agent work"
 msgstr ""
 
-#: includes/mail-hold.php:484
+#: includes/mail-hold.php:488
 msgid "On: email that an agent call makes WordPress send is held under GoBuildWP > Held email until a person sends or discards it. Held email is discarded after 7 days, never sent. Email from wp-admin, visitors and scheduled tasks is not held."
 msgstr ""
 
@@ -6422,6 +6641,15 @@ msgstr ""
 msgid "On: an OAuth app this site has not approved stops at a waiting page instead of the consent screen, and an administrator approves it under Connected Apps. Apps already connected when you switch this on stay approved."
 msgstr ""
 
+#: includes/oauth/connected-apps.php:51
+#: includes/oauth/consent.php:84
+msgid "You must be logged in."
+msgstr ""
+
+#: includes/oauth/connected-apps.php:55
+msgid "You are not allowed to manage GoBuildWP connected apps."
+msgstr ""
+
 #: includes/oauth/connected-apps.php:190
 msgid "Connected Apps"
 msgstr ""
@@ -6470,8 +6698,33 @@ msgstr ""
 msgid "manually created"
 msgstr ""
 
+#: includes/oauth/consent.php:88
+#: includes/oauth/endpoints/authorize.php:56
+msgid "You are not allowed to authorize GoBuildWP applications."
+msgstr ""
+
+#: includes/oauth/consent.php:95
+msgid "Missing consent token."
+msgstr ""
+
+#: includes/oauth/consent.php:102
+msgid "Invalid or expired consent token."
+msgstr ""
+
+#: includes/oauth/consent.php:108
+msgid "Session mismatch."
+msgstr ""
+
+#: includes/oauth/consent.php:116
+msgid "The application is no longer registered."
+msgstr ""
+
 #: includes/oauth/consent.php:217
 msgid "GoBuildWP could not create the OAuth signing keys for this site. Run \"wp wppilot oauth-keys generate\" from WP-CLI to create the keys, then authorize again. With WP_DEBUG enabled, the PHP error log records the OpenSSL reason."
+msgstr ""
+
+#: includes/oauth/consent.php:226
+msgid "An error occurred during authorization. Please try again."
 msgstr ""
 
 #: includes/oauth/consent.php:237
@@ -6544,10 +6797,6 @@ msgstr ""
 
 #: includes/oauth/consent.php:330
 msgid "Create temporary administrator access."
-msgstr ""
-
-#: includes/oauth/endpoints/authorize.php:56
-msgid "You are not allowed to authorize GoBuildWP applications."
 msgstr ""
 
 #: includes/oauth/endpoints/authorize.php:67
@@ -6861,10 +7110,6 @@ msgstr ""
 
 #: includes/prompt-library/admin.php:219
 msgid "Copy failed"
-msgstr ""
-
-#: includes/prompt-library/admin.php:230
-msgid "Pro"
 msgstr ""
 
 #: includes/prompt-library/admin.php:246
@@ -7741,314 +7986,382 @@ msgstr ""
 msgid "Fix"
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:392
+#: includes/troubleshoot/doctor.php:200
+msgid "HTTP authentication"
+msgstr ""
+
+#: includes/troubleshoot/doctor.php:203
+msgid "Host firewall"
+msgstr ""
+
+#: includes/troubleshoot/doctor.php:314
+msgid "Cloudflare dashboard > Security > WAF > Custom rules > Create rule"
+msgstr ""
+
+#: includes/troubleshoot/doctor.php:315
+msgid "Rule name: Allow GoBuildWP MCP"
+msgstr ""
+
+#: includes/troubleshoot/doctor.php:317
+msgid "Action: Skip - All remaining custom rules, Rate limiting rules, All managed rules, Super Bot Fight Mode"
+msgstr ""
+
+#: includes/troubleshoot/doctor.php:318
+msgid "Place it first in the rule order."
+msgstr ""
+
+#: includes/troubleshoot/doctor.php:319
+msgid "Bot Fight Mode on the Free plan cannot be skipped by a rule; if challenges continue, turn it off under Security > Bots."
+msgstr ""
+
+#: includes/troubleshoot/doctor.php:320
+msgid "Ask your host to exclude the rule that fired for these paths rather than switching ModSecurity off."
+msgstr ""
+
+#: includes/troubleshoot/doctor.php:321
+msgid "Find the rule id in the ModSecurity audit log (cPanel: Security > ModSecurity; WHM: ModSecurity Tools), then in the server configuration:"
+msgstr ""
+
+#: includes/troubleshoot/doctor.php:325
+msgid "Sucuri Firewall dashboard > Access Control > Allowlist URL Paths, add:"
+msgstr ""
+
+#: includes/troubleshoot/doctor.php:327
+msgid "WordPress admin > Wordfence > Firewall > All Firewall Options > Advanced Firewall Options > Allowlisted URLs."
+msgstr ""
+
+#. translators: %s: path prefix of the MCP routes, e.g. /wp-json/mcp/.
+#: includes/troubleshoot/doctor.php:330
+#, php-format
+msgid "Allowlist the blocked request from Wordfence > Tools > Live Traffic, or add the path %s for Body and Query parameters."
+msgstr ""
+
+#. translators: %s: path prefix of the MCP routes, e.g. /wp-json/mcp/.
+#: includes/troubleshoot/doctor.php:335
+#, php-format
+msgid "Imunify360 > Firewall: ask the host to disable the triggered rule for %s (the incident list names the rule id). Do not add the MCP client's IP to a blanket allowlist."
+msgstr ""
+
+#. translators: 1: path prefix of the MCP routes, 2: path of the site's .well-known folder.
+#: includes/troubleshoot/doctor.php:340
+#, php-format
+msgid "The site is behind HTTP Basic authentication (a staging password), which uses the same Authorization header MCP credentials travel in. Exempt %1$s and %2$s from the password, or connect to a copy of the site without one."
+msgstr ""
+
+#. translators: %s: path prefix of the MCP routes, e.g. /wp-json/mcp/.
+#: includes/troubleshoot/doctor.php:346
+#, php-format
+msgid "Ask your host which firewall rule answered for %s, and to allow that path by path (not by User-Agent or by turning the firewall off)."
+msgstr ""
+
+#: includes/troubleshoot/doctor.php:409
 msgid "WordPress answered and refused the unauthenticated request, as it should."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:393
+#: includes/troubleshoot/doctor.php:410
 msgid "A request carrying an Authorization header reached WordPress and was judged by it (the probe credential is deliberately invalid)."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:396
+#: includes/troubleshoot/doctor.php:413
 msgid "WordPress answered, but the MCP route is not registered."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:396
+#: includes/troubleshoot/doctor.php:413
 msgid "Turn on AI Abilities on the Overview screen. If it is on, reinstall the GoBuildWP release ZIP: the MCP Adapter did not load."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:400
+#: includes/troubleshoot/doctor.php:417
 msgid "The MCP endpoint completed a handshake without valid credentials, so something is authenticating requests WordPress should refuse. Anyone who can reach the endpoint may be able to use it."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:400
+#: includes/troubleshoot/doctor.php:417
 msgid "Turn AI Abilities off, then look for a plugin that force-authenticates REST requests."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/troubleshoot/doctor.php:405
+#: includes/troubleshoot/doctor.php:422
 #, php-format
 msgid "WordPress answered with HTTP %d instead of a refusal."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:411
+#: includes/troubleshoot/doctor.php:428
 msgid "The site could not reach its own MCP endpoint. Loopback requests are often blocked by hosts or containers; that does not mean outside clients are blocked."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:411
+#: includes/troubleshoot/doctor.php:428
 msgid "Test from the AI client itself. If it also fails, ask the host whether the site can reach its own public URL, and whether a firewall sits in front of it."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:415
+#: includes/troubleshoot/doctor.php:432
 msgid "The web server answered 404 itself: requests to /wp-json/ never reach WordPress."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:415
+#: includes/troubleshoot/doctor.php:432
 msgid "Settings > Permalinks > Save Changes rewrites the rules. On nginx, the site block needs: try_files $uri $uri/ /index.php?$args;"
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/troubleshoot/doctor.php:421
+#: includes/troubleshoot/doctor.php:438
 #, php-format
 msgid "Something other than WordPress answered with HTTP %d."
 msgstr ""
 
 #. translators: 1: security layer name, e.g. Cloudflare; 2: HTTP status code
-#: includes/troubleshoot/doctor.php:428
+#: includes/troubleshoot/doctor.php:445
 #, php-format
 msgid "%1$s answered with HTTP %2$d before the request reached WordPress. MCP clients get the same block."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:433
+#: includes/troubleshoot/doctor.php:450
 msgid "Requests that carry credentials are the ones being blocked, so every signed-in client fails even though the endpoint looks healthy."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:449
+#: includes/troubleshoot/doctor.php:466
 msgid "Authorization header reaches PHP"
 msgstr ""
 
 #. translators: %s: PHP server variable name
-#: includes/troubleshoot/doctor.php:462
+#: includes/troubleshoot/doctor.php:479
 #, php-format
 msgid "The header arrived unchanged, in %s."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:467
+#: includes/troubleshoot/doctor.php:484
 msgid "The web server removed the Authorization header before PHP ran. Application Passwords and access tokens both travel in it, so every client gets 401 however correct its credentials are. This is the classic Apache CGI/FastCGI behaviour."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:470
+#: includes/troubleshoot/doctor.php:487
 msgid "The Authorization header arrived changed: something between the client and PHP rewrites it."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:470
+#: includes/troubleshoot/doctor.php:487
 msgid "Look for a proxy or security layer that rewrites Authorization (often an HTTP Basic password on a staging site) and exempt the MCP paths from it."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:475
+#: includes/troubleshoot/doctor.php:492
 msgid "The echo probe could not run, but this request's own credentials reached PHP, so the header is being passed through."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:478
+#: includes/troubleshoot/doctor.php:495
 msgid "The echo probe did not come back from WordPress, so whether the header survives could not be tested."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:478
+#: includes/troubleshoot/doctor.php:495
 msgid "Fix the checks above first, then run the doctor again."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:496
+#: includes/troubleshoot/doctor.php:513
 msgid "Application Passwords accepted"
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:498
+#: includes/troubleshoot/doctor.php:515
 msgid "WordPress accepts Application Passwords on this site."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:502
+#: includes/troubleshoot/doctor.php:519
 msgid "A GoBuildWP access token (Bearer) works without them."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:505
+#: includes/troubleshoot/doctor.php:522
 msgid "WordPress disables Application Passwords on a site that is not served over HTTPS, so every client using Basic auth gets 401."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:505
+#: includes/troubleshoot/doctor.php:522
 msgid "Serve the site over HTTPS. On a development site only, set define( \"WP_ENVIRONMENT_TYPE\", \"local\" ); in wp-config.php."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:512
+#: includes/troubleshoot/doctor.php:529
 msgid "Application Passwords are switched off by a plugin or by code (the wp_is_application_passwords_available filter), so every client using Basic auth gets 401."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:512
+#: includes/troubleshoot/doctor.php:529
 msgid "Find the security plugin or snippet that disables Application Passwords and allow them, or connect with a GoBuildWP access token."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:526
-#: includes/troubleshoot/doctor.php:900
+#: includes/troubleshoot/doctor.php:543
+#: includes/troubleshoot/doctor.php:917
 msgid "OAuth sign-in challenge"
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:532
+#: includes/troubleshoot/doctor.php:549
 msgid "The OAuth endpoint answers 401 with a Bearer challenge naming its metadata, so clients can find the sign-in flow."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:535
+#: includes/troubleshoot/doctor.php:552
 msgid "The OAuth endpoint answered 401 without the WWW-Authenticate challenge, so a client cannot discover where to sign in. A proxy or CDN may be removing the header."
 msgstr ""
 
 #. translators: %s: URL path prefix of the MCP routes
-#: includes/troubleshoot/doctor.php:537
+#: includes/troubleshoot/doctor.php:554
 #, php-format
 msgid "Make sure the proxy or CDN passes the WWW-Authenticate response header through unchanged for %s."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/troubleshoot/doctor.php:544
+#: includes/troubleshoot/doctor.php:561
 #, php-format
 msgid "The OAuth endpoint answered HTTP %d to an anonymous request instead of 401."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:559
+#: includes/troubleshoot/doctor.php:576
 msgid "OAuth metadata reachable"
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:561
+#: includes/troubleshoot/doctor.php:578
 msgid "The protected-resource metadata is served as JSON."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:564
+#: includes/troubleshoot/doctor.php:581
 msgid "The web server answered 404 for /.well-known/ itself, so OAuth clients cannot discover the authorization server."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:564
+#: includes/troubleshoot/doctor.php:581
 msgid "Route /.well-known/oauth-* to WordPress. nginx: location ^~ /.well-known/oauth- { try_files $uri /index.php?$args; }"
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/troubleshoot/doctor.php:569
+#: includes/troubleshoot/doctor.php:586
 #, php-format
 msgid "WordPress answered the metadata URL with HTTP %d."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:587
+#: includes/troubleshoot/doctor.php:604
 msgid "Server clock"
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:589
+#: includes/troubleshoot/doctor.php:606
 msgid "No trusted time source could be reached, so the clock was not compared."
 msgstr ""
 
 #. translators: %d: seconds
-#: includes/troubleshoot/doctor.php:596
+#: includes/troubleshoot/doctor.php:613
 #, php-format
 msgid "The server clock is %d seconds off. OAuth codes and tokens are judged against it, so sign-in fails with invalid_grant or tokens expire on arrival."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:598
-#: includes/troubleshoot/doctor.php:605
+#: includes/troubleshoot/doctor.php:615
+#: includes/troubleshoot/doctor.php:622
 msgid "Ask the host to enable time synchronisation (NTP). On a server you run: timedatectl set-ntp true"
 msgstr ""
 
 #. translators: %d: seconds
-#: includes/troubleshoot/doctor.php:603
+#: includes/troubleshoot/doctor.php:620
 #, php-format
 msgid "The server clock is %d seconds off. Short-lived OAuth codes can expire early."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:608
+#: includes/troubleshoot/doctor.php:625
 msgid "The server clock is accurate."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:621
+#: includes/troubleshoot/doctor.php:638
 msgid "OAuth URLs and invalid_grant"
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:630
+#: includes/troubleshoot/doctor.php:647
 msgid "If a client still reports invalid_grant: the authorization code was used twice or after 10 minutes (start sign-in again); the redirect_uri at the token step differs from the one at authorize (scheme, www, port or trailing slash); the PKCE verifier does not match; or the refresh token was already rotated or revoked (remove and re-add the connector)."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:633
+#: includes/troubleshoot/doctor.php:650
 msgid "The WordPress Address and Site Address use different hosts. The issuer and the sign-in page then live on different hosts, and clients that compare them reject the grant."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:633
+#: includes/troubleshoot/doctor.php:650
 msgid "Settings > General: use the same host for WordPress Address (URL) and Site Address (URL)."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:636
+#: includes/troubleshoot/doctor.php:653
 msgid "The WordPress Address and Site Address differ in http/https, so OAuth URLs mix schemes and redirect checks fail."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:636
+#: includes/troubleshoot/doctor.php:653
 msgid "Settings > General: make both addresses https://."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:639
+#: includes/troubleshoot/doctor.php:656
 msgid "The site is https:// but PHP sees this request as plain HTTP, which happens behind a proxy or load balancer that does not pass the original scheme. URLs built during sign-in can come out as http:// and no longer match."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:642
+#: includes/troubleshoot/doctor.php:659
 msgid "Home and site URLs agree and HTTPS is detected correctly."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:654
+#: includes/troubleshoot/doctor.php:671
 msgid "OAuth tables"
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:656
+#: includes/troubleshoot/doctor.php:673
 msgid "All four OAuth tables are installed."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:659
+#: includes/troubleshoot/doctor.php:676
 msgid "OAuth tables are missing, so OAuth clients cannot register or sign in."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:659
+#: includes/troubleshoot/doctor.php:676
 msgid "Click \"Repair OAuth tables\" under Repairs on this screen. It re-runs the installer and checks again; nothing is deleted. If the tables still do not appear, ask your host to grant the database user the CREATE privilege."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:674
+#: includes/troubleshoot/doctor.php:691
 msgid "Cached OAuth discovery"
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:685
+#: includes/troubleshoot/doctor.php:702
 msgid "No supported page-cache plugin is active, so nothing in WordPress caches the discovery documents. A CDN or host cache still can: if sign-in finds stale metadata, purge these URLs there."
 msgstr ""
 
 #. translators: %s: comma-separated cache plugin names
-#: includes/troubleshoot/doctor.php:693
+#: includes/troubleshoot/doctor.php:710
 #, php-format
 msgid "Page cache detected: %s. GoBuildWP purges the discovery URLs from it when the site address, permalinks or AI Abilities change, and on demand with \"Purge discovery cache\" below."
 msgstr ""
 
 #. translators: %s: comma-separated cache plugin names
-#: includes/troubleshoot/doctor.php:700
+#: includes/troubleshoot/doctor.php:717
 #, php-format
 msgid "Page cache detected that GoBuildWP cannot purge by URL: %s. A cached copy of a discovery document can keep OAuth sign-in failing after the problem behind it is fixed."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:843
+#: includes/troubleshoot/doctor.php:860
 msgid "Web server"
 msgstr ""
 
 #. translators: 1: web server family, 2: PHP SAPI name
-#: includes/troubleshoot/doctor.php:845
+#: includes/troubleshoot/doctor.php:862
 #, php-format
 msgid "Web server: %1$s. PHP runs as: %2$s."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:851
+#: includes/troubleshoot/doctor.php:868
 msgid "OpenLiteSpeed does not apply .htaccess changes by itself: rules must be added in WebAdmin and loaded with a graceful restart."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:855
+#: includes/troubleshoot/doctor.php:872
 msgid "MCP endpoint, no credentials"
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:862
+#: includes/troubleshoot/doctor.php:879
 msgid "MCP endpoint, with credentials"
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:900
+#: includes/troubleshoot/doctor.php:917
 msgid "OAuth is not available on this site (it needs HTTPS), so there is nothing to test."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:928
+#: includes/troubleshoot/doctor.php:945
 msgid "Every probe is sent by this server to itself. Rules that block by visitor IP or country, or that only challenge browsers from outside, cannot be seen from here: if every check passes and a client still fails, the block is keyed on where the client connects from."
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:940
+#: includes/troubleshoot/doctor.php:957
 msgid "Security and edge layers"
 msgstr ""
 
-#: includes/troubleshoot/doctor.php:959
+#: includes/troubleshoot/doctor.php:976
 msgid "No CDN, WAF or security plugin was detected."
 msgstr ""
 
 #. translators: %s: comma-separated names of security layers
-#: includes/troubleshoot/doctor.php:964
+#: includes/troubleshoot/doctor.php:981
 #, php-format
 msgid "Detected: %s. Keep them on. If a client is blocked while the probes above pass, the rule is keyed on the client's address; allow the MCP paths by path."
 msgstr ""
@@ -8361,4 +8674,825 @@ msgstr ""
 
 #: wppilot.php:738
 msgid "GoBuildWP bundles the MCP Adapter. You can safely deactivate the standalone MCP Adapter plugin."
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+#: includes/assets/chat/index.js:7
+#: includes/assets/chat/index.js:10
+msgid "Report a bug"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "This builds a report with your WordPress, PHP and plugin versions, the chat turns you tick and recent ability errors. Nothing is sent: you review it next, then copy or download it and share it yourself."
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Chat turns to include"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "This chat has no turns yet."
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Select all"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Select none"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "(no text)"
+msgstr ""
+
+#. translators: %s: the start of a chat message the person wrote.
+#: includes/assets/chat/index.js:1
+#, js-format
+msgid "You: %s"
+msgstr ""
+
+#. translators: %s: the start of a chat message from the AI assistant.
+#: includes/assets/chat/index.js:1
+#, js-format
+msgid "Assistant: %s"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Include recent ability and MCP request errors"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Building…"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Build report"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Secrets, tokens, passwords, emails and server paths were redacted. Read it through and edit anything else you would rather not share."
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Bug report"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Back"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Download .md"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Copied to the clipboard."
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Copying was blocked by the browser. The report is selected: press Ctrl+C (or Cmd+C)."
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Copy report"
+msgstr ""
+
+#. translators: %s: an Elementor widget or element type, such as "heading".
+#: includes/assets/chat/index.js:1
+#, js-format
+msgid "Elementor %s"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "element"
+msgstr ""
+
+#. translators: 1: a short element label, such as "paragraph" or "div.hero". 2: the start of the element's text.
+#: includes/assets/chat/index.js:1
+#, js-format
+msgid "%1$s “%2$s”"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Pick an element"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Enter an address on this site."
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Page address"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Open"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Picking: on"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Picking: off"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Click an element or drag a box around it. With the keyboard: arrow keys move between elements (Up for the parent, Down for a child, Left and Right for siblings), Enter picks, Esc closes."
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Picking is off: use the page normally to get where you want, then turn picking back on."
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Page preview for picking an element"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "That page cannot be read from here. Only pages on this site can be picked from."
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Move between elements"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Parent"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Child"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Previous"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Next"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Pick this"
+msgstr ""
+
+#. translators: %s: a short description of the picked element.
+#: includes/assets/chat/index.js:1
+#, js-format
+msgid "Picked: %s"
+msgstr ""
+
+#. translators: %s: a short label for the highlighted element, such as "div.hero".
+#: includes/assets/chat/index.js:1
+#, js-format
+msgid "Highlighted: %s"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Nothing highlighted yet."
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Selector"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "(not unique)"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Block"
+msgstr ""
+
+#: includes/assets/chat/index.js:1
+msgid "Box"
+msgstr ""
+
+#. translators: 1: width in pixels, 2: height in pixels, 3: left position, 4: top position.
+#: includes/assets/chat/index.js:2
+#, js-format
+msgid "%1$d × %2$d at %3$d, %4$d"
+msgstr ""
+
+#: includes/assets/chat/index.js:2
+msgid "Also attach a screenshot of it"
+msgstr ""
+
+#: includes/assets/chat/index.js:2
+msgid "The preview is no longer available."
+msgstr ""
+
+#: includes/assets/chat/index.js:2
+msgid "This element has no visible size to capture."
+msgstr ""
+
+#: includes/assets/chat/index.js:2
+msgid "This element is too large to capture. Pick a smaller part of it."
+msgstr ""
+
+#: includes/assets/chat/index.js:2
+msgid "The browser blocked reading the capture back."
+msgstr ""
+
+#: includes/assets/chat/index.js:2
+msgid "This browser cannot draw the capture."
+msgstr ""
+
+#: includes/assets/chat/index.js:2
+msgid "This element uses markup the capture cannot draw."
+msgstr ""
+
+#: includes/assets/chat/index.js:2
+msgid "The capture is larger than 3 MB. Pick a smaller element."
+msgstr ""
+
+#. translators: %d: number of images left out of an element screenshot.
+#: includes/assets/chat/index.js:3
+#, js-format
+msgid "%d image from another site was left out of the capture."
+msgid_plural "%d images from other sites were left out of the capture."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: why the screenshot of the element failed.
+#: includes/assets/chat/index.js:4
+#, js-format
+msgid "%s You can add the element without a screenshot."
+msgstr ""
+
+#: includes/assets/chat/index.js:4
+msgid "Add to message"
+msgstr ""
+
+#: includes/assets/chat/index.js:4
+msgid "Dashboard Chat configuration is missing."
+msgstr ""
+
+#. translators: %d: HTTP status code.
+#: includes/assets/chat/index.js:4
+#, js-format
+msgid "Request failed with status %d"
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/assets/chat/index.js:4
+#, js-format
+msgid "%s must be a JPEG, PNG, WebP, or GIF image."
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/assets/chat/index.js:4
+#, js-format
+msgid "%s is larger than 3 MB."
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/assets/chat/index.js:4
+#, js-format
+msgid "Could not read %s."
+msgstr ""
+
+#: includes/assets/chat/index.js:4
+msgid "This chat model does not support image input."
+msgstr ""
+
+#: includes/assets/chat/index.js:4
+msgid "The selected model does not support image input."
+msgstr ""
+
+#. translators: %s: a sentence saying the model does not support image input.
+#: includes/assets/chat/index.js:4
+#, js-format
+msgid "%s Attached images were removed."
+msgstr ""
+
+#. translators: %s: a sentence saying the model does not support image input.
+#: includes/assets/chat/index.js:4
+#: includes/assets/chat/index.js:6
+#: includes/assets/chat/index.js:8
+#, js-format
+msgid "%s Select an image-capable model first."
+msgstr ""
+
+#: includes/assets/chat/index.js:4
+msgid "Add an image file."
+msgstr ""
+
+#. translators: %d: maximum number of images per message.
+#: includes/assets/chat/index.js:5
+#, js-format
+msgid "Attach up to %d image per message."
+msgid_plural "Attach up to %d images per message."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of images that were attached.
+#: includes/assets/chat/index.js:6
+#, js-format
+msgid "Attached the first %d image."
+msgid_plural "Attached the first %d images."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/assets/chat/index.js:6
+#: includes/assets/chat/index.js:10
+msgid "No model selected"
+msgstr ""
+
+#: includes/assets/chat/index.js:6
+msgid "Chats"
+msgstr ""
+
+#. translators: %d: number of chat conversations.
+#: includes/assets/chat/index.js:7
+#, js-format
+msgid "%d conversation"
+msgid_plural "%d conversations"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/assets/chat/index.js:7
+msgid "New Chat"
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "No chats yet."
+msgstr ""
+
+#. translators: %s: image file name.
+#: includes/assets/chat/index.js:7
+#, js-format
+msgid "Image: %s"
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "Untitled chat"
+msgstr ""
+
+#. translators: %s: chat title.
+#: includes/assets/chat/index.js:7
+#, js-format
+msgid "Delete %s"
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "Delete chat"
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "Allow everything"
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "Allow everything?"
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "<strong>Security note:</strong> This turns on automatic approval for all of GoBuildWP Chat, not just this conversation. Every tool call then runs automatically, without asking you first, including executing PHP code and changing files on this site. You will not see a confirmation before each action."
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "Turn it on only when you trust what GoBuildWP Chat will do without reviewing each step first. You can switch it off anytime to go back to confirming every action."
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "Delete conversation?"
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "This conversation will be permanently deleted. This cannot be undone."
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "Welcome to GoBuildWP Chat"
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "Another way to use GoBuildWP: instead of connecting an external client over MCP, you work with it right here in your dashboard, on your own API keys, using the AI client built into WordPress 7."
+msgstr ""
+
+#: includes/assets/chat/index.js:7
+msgid "Each message is billed to your own API key, so it's best for quick changes. For heavier work, <a>connect GoBuildWP over MCP</a>."
+msgstr ""
+
+#. translators: %d: number of steps run without asking.
+#: includes/assets/chat/index.js:8
+#, js-format
+msgid "GoBuildWP Chat has run %d step automatically with Allow everything on. Continue?"
+msgid_plural "GoBuildWP Chat has run %d steps automatically with Allow everything on. Continue?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/assets/chat/index.js:8
+msgid "Stop"
+msgstr ""
+
+#: includes/assets/chat/index.js:8
+msgid "Continue"
+msgstr ""
+
+#: includes/assets/chat/index.js:8
+msgid "Attached images"
+msgstr ""
+
+#. translators: %s: image file name.
+#: includes/assets/chat/index.js:8
+#, js-format
+msgid "Remove %s"
+msgstr ""
+
+#: includes/assets/chat/index.js:8
+#: includes/assets/chat/index.js:10
+msgid "Picked elements"
+msgstr ""
+
+#. translators: %s: a short element label, such as "paragraph" or "div.hero".
+#: includes/assets/chat/index.js:8
+#, js-format
+msgid "Remove picked element %s"
+msgstr ""
+
+#: includes/assets/chat/index.js:8
+msgid "Message"
+msgstr ""
+
+#: includes/assets/chat/index.js:8
+msgid "Message GoBuildWP Chat..."
+msgstr ""
+
+#: includes/assets/chat/index.js:8
+msgid "Ask GoBuildWP Chat to change, inspect, or build something on your WordPress..."
+msgstr ""
+
+#: includes/assets/chat/index.js:8
+msgid "Add image"
+msgstr ""
+
+#: includes/assets/chat/index.js:8
+msgid "Image input unavailable for this model"
+msgstr ""
+
+#: includes/assets/chat/index.js:8
+#: includes/assets/chat/index.js:9
+msgid "Pick an element on the page"
+msgstr ""
+
+#. translators: %d: maximum number of picked elements per message.
+#: includes/assets/chat/index.js:9
+#, js-format
+msgid "Up to %d element per message"
+msgid_plural "Up to %d elements per message"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: maximum number of images per message.
+#: includes/assets/chat/index.js:10
+#, js-format
+msgid "The element was added, but not its screenshot: attach up to %d image per message."
+msgid_plural "The element was added, but not its screenshot: attach up to %d images per message."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/assets/chat/index.js:10
+msgid "Stop voice input"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Start voice input"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Microphone permission was denied."
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Interrupt"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Send message"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Connect an AI provider to start"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "WordPress 7 required"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "GoBuildWP Chat runs on your own AI provider. It needs one with a function-calling model. Once it is connected, reload this page."
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Set up a provider in WordPress Connectors"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Before you start"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "GoBuildWP Chat runs on your own AI provider API key. Every message and tool call is billed to that key, not a flat subscription."
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "If you use an expensive model, large jobs can get expensive fast, so GoBuildWP Chat is best for quick changes on the fly. For heavier work, <a>connect GoBuildWP over MCP</a>, where you can use your subscription instead."
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Go back"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "I understand"
+msgstr ""
+
+#. translators: %d: number of messages in a chat.
+#: includes/assets/chat/index.js:10
+#, js-format
+msgid "%d message"
+msgid_plural "%d messages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/assets/chat/index.js:10
+msgid "Recently"
+msgstr ""
+
+#. translators: %s: a time of day.
+#: includes/assets/chat/index.js:10
+#, js-format
+msgid "Today %s"
+msgstr ""
+
+#. translators: %s: a time of day.
+#: includes/assets/chat/index.js:10
+#, js-format
+msgid "Yesterday %s"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Loading models..."
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "No native tool-call models available"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Select a model..."
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Favorites"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Select model"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Close model selection"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Search models across all providers..."
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Clear model search"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "No matching models"
+msgstr ""
+
+#. translators: 1: AI provider name, 2: model name.
+#: includes/assets/chat/index.js:10
+#, js-format
+msgid "Remove favorite for %1$s %2$s"
+msgstr ""
+
+#. translators: 1: AI provider name, 2: model name.
+#: includes/assets/chat/index.js:10
+#, js-format
+msgid "Add favorite for %1$s %2$s"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "GoBuildWP Chat is working"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Edit message"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Image no longer available"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Confirm edit"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "pending approval"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "approved"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "running"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "succeeded"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "failed"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "denied"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Hide Details"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Reason"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Arguments"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Show all arguments"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Collapse arguments"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Approve Once"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Deny Once"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Allow This Tool"
+msgstr ""
+
+#: includes/assets/chat/index.js:10
+msgid "Allow Everything"
+msgstr ""
+
+#. translators: %s: why the hidden editor could not be used (technical, may be in English)
+#: includes/assets/gutenberg-finalizer.js:358
+#, js-format
+msgid "The hidden block editor iframe could not be used, so blocks were serialized with the block runtime of this page. Only blocks registered on this page are supported. Reason: %s"
+msgstr ""
+
+#: includes/assets/gutenberg-finalizer.js:359
+msgid "unknown."
+msgstr ""
+
+#. translators: %d: number of seconds the editor was given to settle
+#: includes/assets/gutenberg-finalizer.js:556
+#, js-format
+msgid "The hidden block editor was still changing the blocks after %d second, so they were serialized as it last had them. Blocks that assign their own style ids on mount may be incomplete."
+msgid_plural "The hidden block editor was still changing the blocks after %d seconds, so they were serialized as it last had them. Blocks that assign their own style ids on mount may be incomplete."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/assets/gutenberg-finalizer.js:612
+#: includes/assets/gutenberg-finalizer.js:743
+msgid "Nothing to do. The queue is ready."
+msgstr ""
+
+#: includes/assets/gutenberg-finalizer.js:616
+#: includes/assets/gutenberg-finalizer.js:617
+#: includes/assets/gutenberg-finalizer.js:670
+#: includes/assets/gutenberg-finalizer.js:671
+#: includes/assets/gutenberg-finalizer.js:713
+#: includes/assets/gutenberg-finalizer.js:714
+#: includes/assets/gutenberg-finalizer.js:720
+msgid "Something needs attention. Return to the agent."
+msgstr ""
+
+#: includes/assets/gutenberg-finalizer.js:634
+#: includes/assets/gutenberg-finalizer.js:659
+#: includes/assets/gutenberg-finalizer.js:748
+msgid "Working on queued Gutenberg changes..."
+msgstr ""
+
+#: includes/assets/gutenberg-finalizer.js:658
+#, js-format
+msgid "Working on queued Gutenberg changes (%1$d of %2$d)..."
+msgstr ""
+
+#: includes/assets/gutenberg-finalizer.js:719
+msgid "The queue stopped. Return to the agent."
+msgstr ""
+
+#: includes/assets/gutenberg-finalizer.js:751
+#: includes/assets/gutenberg-finalizer.js:752
+#: includes/assets/gutenberg-finalizer.js:761
+msgid "Queue disconnected. Reload this page."
+msgstr ""
+
+#. translators: %d: number of abilities selected for disabling
+#: includes/assets/hub.js:145
+#, js-format
+msgid "Disable the %d selected ability? You can re-enable it anytime."
+msgid_plural "Disable the %d selected abilities? You can re-enable them anytime."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/assets/skills-edit.js:74
+msgid "bold text"
+msgstr ""
+
+#: includes/assets/skills-edit.js:77
+msgid "italic text"
+msgstr ""
+
+#: includes/assets/skills-edit.js:80
+msgid "code"
+msgstr ""
+
+#: includes/assets/skills-edit.js:83
+msgid "text"
+msgstr ""
+
+#. translators: %d: the most skill files one upload accepts
+#: includes/assets/skills-list.js:21
+#, js-format
+msgid "Too many files. Upload up to %d skill at a time."
+msgid_plural "Too many files. Upload up to %d skills at a time."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of checks that found a problem
+#: includes/assets/troubleshoot.js:70
+#, js-format
+msgid "%d problem"
+msgid_plural "%d problems"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of checks that ended with a warning
+#: includes/assets/troubleshoot.js:74
+#, js-format
+msgid "%d warning"
+msgid_plural "%d warnings"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of checks that left something worth noting
+#: includes/assets/troubleshoot.js:77
+#, js-format
+msgid "%d thing to note"
+msgid_plural "%d things to note"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: page URL, 2: viewport width in pixels
+#: includes/assets/visual-runtime.js:177
+#, js-format
+msgid "Capturing %1$s at %2$dpx"
+msgstr ""
+
+#. translators: 1: page URL, 2: viewport width in pixels
+#: includes/assets/visual-runtime.js:191
+#, js-format
+msgid "Captured %1$s at %2$dpx"
+msgstr ""
+
+#. translators: %s: why the capture failed (technical, may be in English)
+#: includes/assets/visual-runtime.js:198
+#, js-format
+msgid "Failed: %s"
+msgstr ""
+
+#: includes/assets/visual-runtime.js:215
+#: includes/assets/visual-runtime.js:220
+#: includes/assets/visual-runtime.js:230
+msgid "Waiting for a capture request"
+msgstr ""
+
+#: includes/assets/visual-runtime.js:225
+msgid "Could not reach the site. Retrying."
 msgstr ""

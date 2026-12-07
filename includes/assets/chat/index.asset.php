@@ -2,7 +2,8 @@
 	'dependencies' => array(
 		'react-jsx-runtime',
 		'wp-components',
-		'wp-element'
+		'wp-element',
+		'wp-i18n'
 	),
-	'version' => '3fdfc1597a17d75e6b6b'
+	'version' => '1721400f5025f5a6152c'
 );

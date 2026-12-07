@@ -92,10 +92,6 @@ return [
         'includes/kits/*/tests/**',
         'includes/kits/*/kit.php',
         'includes/kits/_runtime/**',
-        // Prebuilt chat bundle: its strings come from src/chat at build time.
-        'includes/assets/chat/**',
-        'includes/assets/visual-runtime.js',
-        'includes/assets/gutenberg-finalizer.js',
         'includes/kits/site-header/src/probe.js',
     ],
     // Exceptions to the excludes above: person-facing files inside excluded folders.

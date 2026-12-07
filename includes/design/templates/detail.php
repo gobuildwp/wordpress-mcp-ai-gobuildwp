@@ -299,7 +299,10 @@ $page_style = $accent !== '' ? '--ds-accent:' . $accent : '';
                         </div>
                         <div class="wppilot-typespec-sample" style="<?php echo
                             esc_attr($sample_style)
-                        ; ?>">Ag · The quick brown fox</div>
+                        ; ?>"><?php
+                            /* translators: Sample text that shows a typeface; any short phrase in your language works. */
+                            esc_html_e('Ag · The quick brown fox', domain: 'wppilot');
+                        ?></div>
                     </div>
                 <?php endforeach; ?>
             </div>

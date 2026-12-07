@@ -165,6 +165,7 @@
 (function () {
     'use strict';
 
+    var __ = wp.i18n.__, sprintf = wp.i18n.sprintf;
     var l10n = window.wppilotDesignFontNote || {};
     var GENERIC = ['sans-serif', 'serif', 'monospace', 'system-ui', 'ui-sans-serif', 'ui-serif',
         'ui-monospace', 'ui-rounded', 'cursive', 'fantasy', '-apple-system', 'blinkmacsystemfont',
@@ -239,13 +240,16 @@
         var box = document.createElement('div');
         box.className = 'wppilot-preview-fontnote';
         var text = document.createElement('span');
-        text.textContent = (l10n.missing
-            || "This preview is not showing the design's real fonts (%s). The site itself displays them normally. To see them here, press:"
-        ).replace('%s', names.join(', '));
+        text.textContent = sprintf(
+            l10n.missing
+                /* translators: %s: comma separated list of font names */
+                || __("This preview is not showing the design's real fonts (%s). The site itself displays them normally. To see them here, press:", 'wppilot'),
+            names.join(', ')
+        );
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'button-link';
-        btn.textContent = l10n.load || 'Preview with Google Fonts';
+        btn.textContent = l10n.load || __('Preview with Google Fonts', 'wppilot');
         btn.addEventListener('click', function (ev) {
             ev.preventDefault();
             ev.stopPropagation();
@@ -254,7 +258,11 @@
                 var still = names.filter(function (name, i) { return !results[i]; });
                 if (still.length === 0) { box.remove(); return; }
                 btn.remove();
-                text.textContent = (l10n.notOnGoogle || 'Google Fonts does not have %s.').replace('%s', still.join(', '));
+                text.textContent = sprintf(
+                    /* translators: %s: the font name Google Fonts does not carry */
+                    l10n.notOnGoogle || __('Google Fonts does not have %s.', 'wppilot'),
+                    still.join(', ')
+                );
             });
         });
         box.appendChild(text);
@@ -283,6 +291,8 @@
 (function () {
     'use strict';
 
+    var __ = wp.i18n.__;
+
     function fallbackCopy(text) {
         var ta = document.createElement('textarea');
         ta.value = text;
@@ -307,7 +317,7 @@
                 fallbackCopy(text);
             }
             var l10n = window.wppilotDesignFontNote || {};
-            btn.textContent = l10n.copied || 'Copied';
+            btn.textContent = l10n.copied || __('Copied', 'wppilot');
             window.setTimeout(function () { btn.textContent = label; }, 1500);
         });
     }

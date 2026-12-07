@@ -9,6 +9,7 @@
  * Data: window.wppilotTroubleshoot = { nonce, runUrl, mintUrl, labels }.
  */
 (function () {
+    var _n = wp.i18n._n, sprintf = wp.i18n.sprintf;
     var config = window.wppilotTroubleshoot || {};
     var nonce = config.nonce;
     var runUrl = config.runUrl;
@@ -62,12 +63,26 @@
         }
     }
 
+    // One plural-aware phrase per chip, so "1 problem" and "3 problems" both read right.
+    function chipText(key, n) {
+        if (key === 'fail') {
+            /* translators: %d: number of checks that found a problem */
+            return sprintf(_n('%d problem', '%d problems', n, 'wppilot'), n);
+        }
+        if (key === 'warning') {
+            /* translators: %d: number of checks that ended with a warning */
+            return sprintf(_n('%d warning', '%d warnings', n, 'wppilot'), n);
+        }
+        /* translators: %d: number of checks that left something worth noting */
+        return sprintf(_n('%d thing to note', '%d things to note', n, 'wppilot'), n);
+    }
+
     function renderSummary(summary, counts) {
         summary.textContent = '';
         ['fail', 'warning', 'info'].filter(function (key) { return counts[key] > 0; }).forEach(function (key) {
             var chip = document.createElement('span');
             chip.className = 'wppilot-ts-chip is-' + key;
-            chip.textContent = counts[key] + ' ' + labels[key];
+            chip.textContent = chipText(key, counts[key]);
             summary.appendChild(chip);
         });
         summary.hidden = false;

@@ -18,13 +18,17 @@ declare(strict_types=1);
  *    time the screen renders in that language, so it cannot wait for a reviewer;
  *  - a .po names a plural form count that does not match its Plural-Forms header.
  *
- * Usage: php scripts/check-pot.php [--po-only]
+ *  - with --compiled: a .po has no .l10n.php/.mo beside it, or its .l10n.php holds
+ *    a different number of translations (compiled before the last edit).
+ *
+ * Usage: php scripts/check-pot.php [--po-only] [--compiled]
  */
 
 require __DIR__ . '/lib/i18n-scan.php';
 
 $root = dirname(__DIR__);
 $po_only = in_array('--po-only', $argv, true);
+$compiled = in_array('--compiled', $argv, true);
 $main = null;
 foreach (glob($root . '/*.php') ?: [] as $file) {
     if (preg_match('/^ \* Plugin Name:/m', (string) file_get_contents($file))) {
@@ -141,6 +145,18 @@ foreach (glob("$root/languages/*.po") ?: [] as $po_path) {
         }
         if (!$po_only && $pot !== [] && !isset($pot[$key])) {
             echo "  note: $label is no longer in the .pot\n";
+        }
+    }
+    if ($compiled) {
+        $base = substr($po_path, 0, -3);
+        if (!is_file("$base.mo") || !is_file("$base.l10n.php")) {
+            $failures[] = "$name is not compiled (no .mo or .l10n.php). Run ./scripts/i18n.sh compile.";
+        } else {
+            $php = include "$base.l10n.php";
+            $count = is_array($php) && is_array($php['messages'] ?? null) ? count($php['messages']) : -1;
+            if ($count !== $translated) {
+                $failures[] = "$name has $translated translations but " . basename("$base.l10n.php") . " has $count. Run ./scripts/i18n.sh compile.";
+            }
         }
     }
     echo sprintf("  %s: %d of %d .pot entries translated\n", $name, $translated, count($pot));

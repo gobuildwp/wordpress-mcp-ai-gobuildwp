@@ -11,6 +11,8 @@
 (function () {
     'use strict';
 
+    var __ = wp.i18n.__, _n = wp.i18n._n, sprintf = wp.i18n.sprintf;
+
     var hub = document.querySelector('.wppilot-hub');
     if (!hub || typeof window.ajaxurl !== 'string') {
         return;
@@ -136,8 +138,19 @@
             if (count === 0) {
                 return;
             }
-            var template = hub.getAttribute('data-confirm-disable') || 'Disable the %d selected abilities?';
-            if (!window.confirm(template.replace('%d', String(count)))) {
+            // Translated here rather than read from the page's data-confirm-disable,
+            // which has no plural form.
+            var question = sprintf(
+                /* translators: %d: number of abilities selected for disabling */
+                _n(
+                    'Disable the %d selected ability? You can re-enable it anytime.',
+                    'Disable the %d selected abilities? You can re-enable them anytime.',
+                    count,
+                    'wppilot'
+                ),
+                count
+            );
+            if (!window.confirm(question)) {
                 event.preventDefault();
             }
         });
@@ -207,7 +220,7 @@
             if (!pill && heading) {
                 pill = document.createElement('span');
                 pill.className = 'pill status is-disabled wppilot-hub-alloff';
-                pill.textContent = hub.getAttribute('data-alloff-label') || 'All disabled';
+                pill.textContent = hub.getAttribute('data-alloff-label') || __('All disabled', 'wppilot');
                 heading.appendChild(pill);
             }
         } else if (pill) {

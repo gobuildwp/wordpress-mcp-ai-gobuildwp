@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from '@wordpress/element';
 import { Button, CheckboxControl, Modal, Notice, Spinner } from '@wordpress/components';
+import { __, sprintf } from '@wordpress/i18n';
 
 export type BugReportTurn = {
 	id: string;
@@ -66,13 +67,13 @@ export function BugReportModal({
 	const copy = async () => {
 		try {
 			await navigator.clipboard.writeText(report);
-			setCopied('Copied to the clipboard.');
+			setCopied(__('Copied to the clipboard.', 'wppilot'));
 		} catch {
 			// Clipboard access can be refused (no HTTPS, no permission): select it instead.
 			const field = document.getElementById('wppilot-chat-bug-report-text') as HTMLTextAreaElement | null;
 			field?.focus();
 			field?.select();
-			setCopied('Copying was blocked by the browser. The report is selected: press Ctrl+C (or Cmd+C).');
+			setCopied(__('Copying was blocked by the browser. The report is selected: press Ctrl+C (or Cmd+C).', 'wppilot'));
 		}
 	};
 
@@ -89,29 +90,33 @@ export function BugReportModal({
 	};
 
 	return (
-		<Modal title="Report a bug" onRequestClose={onClose} className="wppilot-chat__bug-modal" size="large">
+		<Modal title={__('Report a bug', 'wppilot')} onRequestClose={onClose} className="wppilot-chat__bug-modal" size="large">
 			{error && <Notice status="error" onRemove={() => setError('')}>{error}</Notice>}
 			{step === 'choose' ? (
 				<div className="wppilot-chat__bug-choose">
 					<p>
-						This builds a report with your WordPress, PHP and plugin versions, the chat turns you tick and recent ability errors.
-						Nothing is sent: you review it next, then copy or download it and share it yourself.
+						{__('This builds a report with your WordPress, PHP and plugin versions, the chat turns you tick and recent ability errors. Nothing is sent: you review it next, then copy or download it and share it yourself.', 'wppilot')}
 					</p>
 					<fieldset className="wppilot-chat__bug-turns">
-						<legend>Chat turns to include</legend>
-						{chatTurns.length === 0 && <p className="wppilot-chat__bug-empty">This chat has no turns yet.</p>}
+						<legend>{__('Chat turns to include', 'wppilot')}</legend>
+						{chatTurns.length === 0 && <p className="wppilot-chat__bug-empty">{__('This chat has no turns yet.', 'wppilot')}</p>}
 						{chatTurns.length > 0 && (
 							<div className="wppilot-chat__bug-turn-actions">
-								<Button variant="link" onClick={() => setChosen(chatTurns.map((turn) => turn.id))}>Select all</Button>
-								<Button variant="link" onClick={() => setChosen([])}>Select none</Button>
+								<Button variant="link" onClick={() => setChosen(chatTurns.map((turn) => turn.id))}>{__('Select all', 'wppilot')}</Button>
+								<Button variant="link" onClick={() => setChosen([])}>{__('Select none', 'wppilot')}</Button>
 							</div>
 						)}
 						{chatTurns.map((turn) => {
 							const preview = turn.content.replace(/\s+/g, ' ').trim();
+							const excerpt = preview === ''
+								? __('(no text)', 'wppilot')
+								: `${preview.slice(0, 90)}${preview.length > 90 ? '…' : ''}`;
 							return (
 								<CheckboxControl
 									key={turn.id}
-									label={`${turn.role === 'user' ? 'You' : 'Assistant'}: ${preview === '' ? '(no text)' : preview.slice(0, 90)}${preview.length > 90 ? '…' : ''}`}
+									label={turn.role === 'user'
+										? sprintf(/* translators: %s: the start of a chat message the person wrote. */ __('You: %s', 'wppilot'), excerpt)
+										: sprintf(/* translators: %s: the start of a chat message from the AI assistant. */ __('Assistant: %s', 'wppilot'), excerpt)}
 									checked={chosen.includes(turn.id)}
 									onChange={(checked) => setChosen((current) => (
 										checked ? [...current, turn.id] : current.filter((id) => id !== turn.id)
@@ -121,23 +126,23 @@ export function BugReportModal({
 						})}
 					</fieldset>
 					<CheckboxControl
-						label="Include recent ability and MCP request errors"
+						label={__('Include recent ability and MCP request errors', 'wppilot')}
 						checked={includeErrors}
 						onChange={setIncludeErrors}
 					/>
 					<div className="wppilot-chat__confirm-actions">
-						<Button variant="tertiary" onClick={onClose}>Cancel</Button>
+						<Button variant="tertiary" onClick={onClose}>{__('Cancel', 'wppilot')}</Button>
 						<Button variant="primary" onClick={() => void build()} disabled={loading} isBusy={loading}>
-							{loading ? 'Building…' : 'Build report'}
+							{loading ? __('Building…', 'wppilot') : __('Build report', 'wppilot')}
 						</Button>
 					</div>
 				</div>
 			) : (
 				<div className="wppilot-chat__bug-review">
 					<p id="wppilot-chat-bug-report-help">
-						Secrets, tokens, passwords, emails and server paths were redacted. Read it through and edit anything else you would rather not share.
+						{__('Secrets, tokens, passwords, emails and server paths were redacted. Read it through and edit anything else you would rather not share.', 'wppilot')}
 					</p>
-					<label className="screen-reader-text" htmlFor="wppilot-chat-bug-report-text">Bug report</label>
+					<label className="screen-reader-text" htmlFor="wppilot-chat-bug-report-text">{__('Bug report', 'wppilot')}</label>
 					<textarea
 						id="wppilot-chat-bug-report-text"
 						className="wppilot-chat__bug-text"
@@ -149,9 +154,9 @@ export function BugReportModal({
 					/>
 					<p className="wppilot-chat__bug-status" role="status">{copied}</p>
 					<div className="wppilot-chat__confirm-actions">
-						<Button variant="tertiary" onClick={() => setStep('choose')}>Back</Button>
-						<Button variant="secondary" onClick={download}>Download .md</Button>
-						<Button variant="primary" onClick={() => void copy()}>Copy report</Button>
+						<Button variant="tertiary" onClick={() => setStep('choose')}>{__('Back', 'wppilot')}</Button>
+						<Button variant="secondary" onClick={download}>{__('Download .md', 'wppilot')}</Button>
+						<Button variant="primary" onClick={() => void copy()}>{__('Copy report', 'wppilot')}</Button>
 					</div>
 				</div>
 			)}

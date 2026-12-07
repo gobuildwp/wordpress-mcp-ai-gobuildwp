@@ -197,10 +197,10 @@ function classify_response(array $response): array
         return $result('modsecurity', 'ModSecurity');
     }
     if ($code === 401 && str_starts_with(strtolower($headers['www-authenticate'] ?? ''), 'basic')) {
-        return $result('http_basic_auth', 'HTTP authentication');
+        return $result('http_basic_auth', __('HTTP authentication', domain: 'wppilot'));
     }
     if (in_array($code, [400, 403, 405, 418, 429, 503], strict: true)) {
-        return $result('host_waf', 'Host firewall');
+        return $result('host_waf', __('Host firewall', domain: 'wppilot'));
     }
     if ($code === 404) {
         return $result('not_routed');
@@ -311,24 +311,41 @@ function layer_fix(string $kind, string $mcp_path, string $home_path): string
     $well_known = rtrim($home_path, '/') . '/.well-known/';
 
     return match ($kind) {
-        'cloudflare_block', 'cloudflare_challenge' => "Cloudflare dashboard > Security > WAF > Custom rules > Create rule\n"
-            . "Rule name: Allow GoBuildWP MCP\n"
+        'cloudflare_block', 'cloudflare_challenge' => __('Cloudflare dashboard > Security > WAF > Custom rules > Create rule', domain: 'wppilot') . "\n"
+            . __('Rule name: Allow GoBuildWP MCP', domain: 'wppilot') . "\n"
             . 'Expression: (starts_with(http.request.uri.path, "' . $mcp_path . '")) or (starts_with(http.request.uri.path, "' . $well_known . '"))' . "\n"
-            . "Action: Skip - All remaining custom rules, Rate limiting rules, All managed rules, Super Bot Fight Mode\n"
-            . "Place it first in the rule order.\n"
-            . 'Bot Fight Mode on the Free plan cannot be skipped by a rule; if challenges continue, turn it off under Security > Bots.',
-        'modsecurity' => "Ask your host to exclude the rule that fired for these paths rather than switching ModSecurity off.\n"
-            . "Find the rule id in the ModSecurity audit log (cPanel: Security > ModSecurity; WHM: ModSecurity Tools), then in the server configuration:\n"
+            . __('Action: Skip - All remaining custom rules, Rate limiting rules, All managed rules, Super Bot Fight Mode', domain: 'wppilot') . "\n"
+            . __('Place it first in the rule order.', domain: 'wppilot') . "\n"
+            . __('Bot Fight Mode on the Free plan cannot be skipped by a rule; if challenges continue, turn it off under Security > Bots.', domain: 'wppilot'),
+        'modsecurity' => __('Ask your host to exclude the rule that fired for these paths rather than switching ModSecurity off.', domain: 'wppilot') . "\n"
+            . __('Find the rule id in the ModSecurity audit log (cPanel: Security > ModSecurity; WHM: ModSecurity Tools), then in the server configuration:', domain: 'wppilot') . "\n"
             . '<LocationMatch "^' . $mcp_path . '">' . "\n"
             . "    SecRuleRemoveById <rule id>\n"
             . '</LocationMatch>',
-        'sucuri' => "Sucuri Firewall dashboard > Access Control > Allowlist URL Paths, add:\n"
+        'sucuri' => __('Sucuri Firewall dashboard > Access Control > Allowlist URL Paths, add:', domain: 'wppilot') . "\n"
             . $mcp_path . "\n" . $well_known,
-        'wordfence' => "WordPress admin > Wordfence > Firewall > All Firewall Options > Advanced Firewall Options > Allowlisted URLs.\n"
-            . "Allowlist the blocked request from Wordfence > Tools > Live Traffic, or add the path " . $mcp_path . ' for Body and Query parameters.',
-        'imunify360' => "Imunify360 > Firewall: ask the host to disable the triggered rule for " . $mcp_path . " (the incident list names the rule id). Do not add the MCP client's IP to a blanket allowlist.",
-        'http_basic_auth' => "The site is behind HTTP Basic authentication (a staging password), which uses the same Authorization header MCP credentials travel in. Exempt " . $mcp_path . ' and ' . $well_known . ' from the password, or connect to a copy of the site without one.',
-        default => 'Ask your host which firewall rule answered for ' . $mcp_path . ', and to allow that path by path (not by User-Agent or by turning the firewall off).',
+        'wordfence' => __('WordPress admin > Wordfence > Firewall > All Firewall Options > Advanced Firewall Options > Allowlisted URLs.', domain: 'wppilot') . "\n"
+            . sprintf(
+                /* translators: %s: path prefix of the MCP routes, e.g. /wp-json/mcp/. */
+                __('Allowlist the blocked request from Wordfence > Tools > Live Traffic, or add the path %s for Body and Query parameters.', domain: 'wppilot'),
+                $mcp_path,
+            ),
+        'imunify360' => sprintf(
+            /* translators: %s: path prefix of the MCP routes, e.g. /wp-json/mcp/. */
+            __('Imunify360 > Firewall: ask the host to disable the triggered rule for %s (the incident list names the rule id). Do not add the MCP client\'s IP to a blanket allowlist.', domain: 'wppilot'),
+            $mcp_path,
+        ),
+        'http_basic_auth' => sprintf(
+            /* translators: 1: path prefix of the MCP routes, 2: path of the site's .well-known folder. */
+            __('The site is behind HTTP Basic authentication (a staging password), which uses the same Authorization header MCP credentials travel in. Exempt %1$s and %2$s from the password, or connect to a copy of the site without one.', domain: 'wppilot'),
+            $mcp_path,
+            $well_known,
+        ),
+        default => sprintf(
+            /* translators: %s: path prefix of the MCP routes, e.g. /wp-json/mcp/. */
+            __('Ask your host which firewall rule answered for %s, and to allow that path by path (not by User-Agent or by turning the firewall off).', domain: 'wppilot'),
+            $mcp_path,
+        ),
     };
 }
 
