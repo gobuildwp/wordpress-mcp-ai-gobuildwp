@@ -31,9 +31,27 @@ add_action('init', 'wppilot_load_textdomain', 1);
 function wppilot_load_textdomain(): void
 {
     if (wppilot_i18n_is_agent_request()) {
+        // Not loading is not enough. Since 6.7 WordPress registers every active plugin's
+        // Domain Path itself and loads languages/ just in time on the first __() call, so
+        // an ability label that is also in the .pot reached agents translated (seen over
+        // MCP: wppilot/connection-doctor came back in Spanish). Taking the path away stops
+        // the just-in-time loader; the unload covers a string translated before init.
+        add_filter('lang_dir_for_domain', 'wppilot_i18n_no_lang_dir', 10, 2);
+        unload_textdomain('wppilot');
         return;
     }
     load_plugin_textdomain('wppilot', false, dirname(plugin_basename(WPPILOT_PLUGIN_FILE)) . '/languages');
+}
+
+/**
+ * On agent requests: no translation folder for the wppilot domain.
+ *
+ * @param string|false $path
+ * @return string|false
+ */
+function wppilot_i18n_no_lang_dir(mixed $path, mixed $domain): mixed
+{
+    return $domain === 'wppilot' ? false : $path;
 }
 
 /**
