@@ -180,7 +180,7 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 
 = 1.25.0 =
 * New: the wp-admin screens are translated into Spanish, German, French, Japanese, Brazilian Portuguese and Italian. Switch the site or your profile language and GoBuildWP follows it; the chat, Design Studio and skills editor scripts are translated too.
-* Changed: everything an AI agent reads stays in English whatever the site language: ability labels, descriptions and schemas are not in the translation files, and MCP, Abilities API and Cloud requests never load the translations.
+* Changed: everything an AI agent reads stays in English whatever the site language: ability labels, descriptions and schemas are not in the translation files, and MCP, Abilities API and Cloud requests never load the translations. On those requests WordPress core's own messages stay English too, while emails sent from inside them keep the site's language.
 
 = 1.24.0 =
 * New: wppilot/bot-access-configure sets which crawler groups (search, AI answer engines, AI training) robots.txt lets in, with a dry run that shows the served file and a verdict per crawler; a real call needs confirm and can be undone.
