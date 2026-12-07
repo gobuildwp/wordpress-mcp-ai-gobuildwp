@@ -28,6 +28,29 @@ declare(strict_types=1);
 
 add_action('init', 'wppilot_load_textdomain', 1);
 
+// WordPress core's own messages reach agents too: the Abilities API's input validation
+// errors ("Ability … has invalid input") came back in Spanish over the Cloud gateway.
+// Core loads its translations after plugins load, from determine_locale(), so asking for
+// English here, at plugin load, keeps them English on agent requests. get_locale() is
+// left alone, and so is any switch_to_locale() in progress: code that writes for people
+// (WooCommerce and core emails, Pro's approval email) switches locale itself, and the
+// just-in-time loader reads determine_locale() while switched, so forcing English then
+// would send a Spanish shop's order email in English.
+add_filter('determine_locale', 'wppilot_i18n_agent_locale', 1000);
+
+/**
+ * English on requests that serve agents or machines, unless a locale is switched.
+ */
+function wppilot_i18n_agent_locale(mixed $locale): mixed
+{
+    static $agent = null;
+    $agent ??= wppilot_i18n_is_agent_request();
+    if (!$agent || (function_exists('is_locale_switched') && is_locale_switched())) {
+        return $locale;
+    }
+    return 'en_US';
+}
+
 function wppilot_load_textdomain(): void
 {
     if (wppilot_i18n_is_agent_request()) {
