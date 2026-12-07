@@ -1,0 +1,494 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/assets\/chat\/index.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "fr_FR",
+                "plural-forms": "nplurals=2; plural=(n > 1);"
+            },
+            "Delete": [
+                "Supprimer"
+            ],
+            "Result": [
+                "R\u00e9sultat"
+            ],
+            "Details": [
+                "D\u00e9tails"
+            ],
+            "Cancel": [
+                "Annuler"
+            ],
+            "GoBuildWP Chat": [
+                "GoBuildWP Chat"
+            ],
+            "Message is required.": [
+                "Le message est obligatoire."
+            ],
+            "%1$s \/ %2$s": [
+                "%1$s \/ %2$s"
+            ],
+            "Report a bug": [
+                "Signaler un bug"
+            ],
+            "This builds a report with your WordPress, PHP and plugin versions, the chat turns you tick and recent ability errors. Nothing is sent: you review it next, then copy or download it and share it yourself.": [
+                "Ceci g\u00e9n\u00e8re un rapport contenant vos versions de WordPress, de PHP et des extensions, les \u00e9changes de chat que vous cochez et les erreurs r\u00e9centes de capacit\u00e9s. Rien n\u2019est envoy\u00e9 : vous le relisez ensuite, puis le copiez ou le t\u00e9l\u00e9chargez et le partagez vous-m\u00eame."
+            ],
+            "Chat turns to include": [
+                "\u00c9changes de chat \u00e0 inclure"
+            ],
+            "This chat has no turns yet.": [
+                "Ce chat ne contient encore aucun \u00e9change."
+            ],
+            "Select all": [
+                "Tout s\u00e9lectionner"
+            ],
+            "Select none": [
+                "Ne rien s\u00e9lectionner"
+            ],
+            "(no text)": [
+                "(aucun texte)"
+            ],
+            "You: %s": [
+                "Vous : %s"
+            ],
+            "Assistant: %s": [
+                "Assistant : %s"
+            ],
+            "Include recent ability and MCP request errors": [
+                "Inclure les erreurs r\u00e9centes de capacit\u00e9s et de requ\u00eates MCP"
+            ],
+            "Building\u2026": [
+                "G\u00e9n\u00e9ration\u2026"
+            ],
+            "Build report": [
+                "G\u00e9n\u00e9rer le rapport"
+            ],
+            "Secrets, tokens, passwords, emails and server paths were redacted. Read it through and edit anything else you would rather not share.": [
+                "Les secrets, jetons, mots de passe, e-mails et chemins du serveur ont \u00e9t\u00e9 masqu\u00e9s. Relisez-le et modifiez tout autre \u00e9l\u00e9ment que vous pr\u00e9f\u00e9rez ne pas partager."
+            ],
+            "Bug report": [
+                "Rapport de bug"
+            ],
+            "Back": [
+                "Retour"
+            ],
+            "Download .md": [
+                "T\u00e9l\u00e9charger le .md"
+            ],
+            "Copied to the clipboard.": [
+                "Copi\u00e9 dans le presse-papiers."
+            ],
+            "Copying was blocked by the browser. The report is selected: press Ctrl+C (or Cmd+C).": [
+                "La copie a \u00e9t\u00e9 bloqu\u00e9e par le navigateur. Le rapport est s\u00e9lectionn\u00e9 : appuyez sur Ctrl+C (ou Cmd+C)."
+            ],
+            "Copy report": [
+                "Copier le rapport"
+            ],
+            "Elementor %s": [
+                "Elementor %s"
+            ],
+            "element": [
+                "\u00e9l\u00e9ment"
+            ],
+            "%1$s \u201c%2$s\u201d": [
+                "%1$s \u00ab %2$s \u00bb"
+            ],
+            "Pick an element": [
+                "S\u00e9lectionner un \u00e9l\u00e9ment"
+            ],
+            "Enter an address on this site.": [
+                "Saisissez une adresse de ce site."
+            ],
+            "Page address": [
+                "Adresse de la page"
+            ],
+            "Open": [
+                "Ouvrir"
+            ],
+            "Picking: on": [
+                "S\u00e9lection : activ\u00e9e"
+            ],
+            "Picking: off": [
+                "S\u00e9lection : d\u00e9sactiv\u00e9e"
+            ],
+            "Click an element or drag a box around it. With the keyboard: arrow keys move between elements (Up for the parent, Down for a child, Left and Right for siblings), Enter picks, Esc closes.": [
+                "Cliquez sur un \u00e9l\u00e9ment ou tracez un cadre autour. Au clavier : les fl\u00e8ches permettent de passer d\u2019un \u00e9l\u00e9ment \u00e0 l\u2019autre (Haut pour le parent, Bas pour un enfant, Gauche et Droite pour les \u00e9l\u00e9ments voisins), Entr\u00e9e s\u00e9lectionne, \u00c9chap ferme."
+            ],
+            "Picking is off: use the page normally to get where you want, then turn picking back on.": [
+                "La s\u00e9lection est d\u00e9sactiv\u00e9e : utilisez la page normalement pour aller o\u00f9 vous voulez, puis r\u00e9activez la s\u00e9lection."
+            ],
+            "Page preview for picking an element": [
+                "Aper\u00e7u de la page pour s\u00e9lectionner un \u00e9l\u00e9ment"
+            ],
+            "That page cannot be read from here. Only pages on this site can be picked from.": [
+                "Cette page ne peut pas \u00eatre lue d\u2019ici. Seules les pages de ce site permettent la s\u00e9lection."
+            ],
+            "Move between elements": [
+                "Naviguer entre les \u00e9l\u00e9ments"
+            ],
+            "Parent": [
+                "Parent"
+            ],
+            "Child": [
+                "Enfant"
+            ],
+            "Previous": [
+                "Pr\u00e9c\u00e9dent"
+            ],
+            "Next": [
+                "Suivant"
+            ],
+            "Pick this": [
+                "S\u00e9lectionner celui-ci"
+            ],
+            "Picked: %s": [
+                "S\u00e9lectionn\u00e9 : %s"
+            ],
+            "Highlighted: %s": [
+                "En surbrillance : %s"
+            ],
+            "Nothing highlighted yet.": [
+                "Rien n\u2019est encore en surbrillance."
+            ],
+            "Selector": [
+                "S\u00e9lecteur"
+            ],
+            "(not unique)": [
+                "(non unique)"
+            ],
+            "Block": [
+                "Bloc"
+            ],
+            "Box": [
+                "Bo\u00eete"
+            ],
+            "%1$d \u00d7 %2$d at %3$d, %4$d": [
+                "%1$d \u00d7 %2$d \u00e0 %3$d, %4$d"
+            ],
+            "Also attach a screenshot of it": [
+                "Joindre aussi une capture d\u2019\u00e9cran de l\u2019\u00e9l\u00e9ment"
+            ],
+            "The preview is no longer available.": [
+                "L\u2019aper\u00e7u n\u2019est plus disponible."
+            ],
+            "This element has no visible size to capture.": [
+                "Cet \u00e9l\u00e9ment n\u2019a pas de taille visible \u00e0 capturer."
+            ],
+            "This element is too large to capture. Pick a smaller part of it.": [
+                "Cet \u00e9l\u00e9ment est trop grand pour \u00eatre captur\u00e9. S\u00e9lectionnez-en une partie plus petite."
+            ],
+            "The browser blocked reading the capture back.": [
+                "Le navigateur a bloqu\u00e9 la relecture de la capture."
+            ],
+            "This browser cannot draw the capture.": [
+                "Ce navigateur ne peut pas dessiner la capture."
+            ],
+            "This element uses markup the capture cannot draw.": [
+                "Cet \u00e9l\u00e9ment utilise un balisage que la capture ne peut pas dessiner."
+            ],
+            "The capture is larger than 3 MB. Pick a smaller element.": [
+                "La capture d\u00e9passe 3 Mo. S\u00e9lectionnez un \u00e9l\u00e9ment plus petit."
+            ],
+            "%d image from another site was left out of the capture.": [
+                "%d image provenant d\u2019un autre site a \u00e9t\u00e9 exclue de la capture.",
+                "%d images provenant d\u2019autres sites ont \u00e9t\u00e9 exclues de la capture."
+            ],
+            "%s You can add the element without a screenshot.": [
+                "%s Vous pouvez ajouter l\u2019\u00e9l\u00e9ment sans capture d\u2019\u00e9cran."
+            ],
+            "Add to message": [
+                "Ajouter au message"
+            ],
+            "Dashboard Chat configuration is missing.": [
+                "La configuration du chat du tableau de bord est manquante."
+            ],
+            "Request failed with status %d": [
+                "La requ\u00eate a \u00e9chou\u00e9 avec le statut %d"
+            ],
+            "%s must be a JPEG, PNG, WebP, or GIF image.": [
+                "%s doit \u00eatre une image JPEG, PNG, WebP ou GIF."
+            ],
+            "%s is larger than 3 MB.": [
+                "%s d\u00e9passe 3 Mo."
+            ],
+            "Could not read %s.": [
+                "Impossible de lire %s."
+            ],
+            "This chat model does not support image input.": [
+                "Ce mod\u00e8le de chat ne prend pas en charge les images en entr\u00e9e."
+            ],
+            "The selected model does not support image input.": [
+                "Le mod\u00e8le s\u00e9lectionn\u00e9 ne prend pas en charge les images en entr\u00e9e."
+            ],
+            "%s Attached images were removed.": [
+                "%s Les images jointes ont \u00e9t\u00e9 retir\u00e9es."
+            ],
+            "%s Select an image-capable model first.": [
+                "%s S\u00e9lectionnez d\u2019abord un mod\u00e8le compatible avec les images."
+            ],
+            "Add an image file.": [
+                "Ajoutez un fichier image."
+            ],
+            "Attach up to %d image per message.": [
+                "Joignez au maximum %d image par message.",
+                "Joignez au maximum %d images par message."
+            ],
+            "Attached the first %d image.": [
+                "La premi\u00e8re image (%d) a \u00e9t\u00e9 jointe.",
+                "Les %d premi\u00e8res images ont \u00e9t\u00e9 jointes."
+            ],
+            "No model selected": [
+                "Aucun mod\u00e8le s\u00e9lectionn\u00e9"
+            ],
+            "Chats": [
+                "Chats"
+            ],
+            "%d conversation": [
+                "%d conversation",
+                "%d conversations"
+            ],
+            "New Chat": [
+                "Nouveau chat"
+            ],
+            "No chats yet.": [
+                "Aucun chat pour l\u2019instant."
+            ],
+            "Image: %s": [
+                "Image : %s"
+            ],
+            "Untitled chat": [
+                "Chat sans titre"
+            ],
+            "Delete %s": [
+                "Supprimer %s"
+            ],
+            "Delete chat": [
+                "Supprimer le chat"
+            ],
+            "Allow everything": [
+                "Tout autoriser"
+            ],
+            "Allow everything?": [
+                "Tout autoriser ?"
+            ],
+            "<strong>Security note:<\/strong> This turns on automatic approval for all of GoBuildWP Chat, not just this conversation. Every tool call then runs automatically, without asking you first, including executing PHP code and changing files on this site. You will not see a confirmation before each action.": [
+                "<strong>Note de s\u00e9curit\u00e9 :<\/strong> ceci active l\u2019approbation automatique pour l\u2019ensemble de GoBuildWP Chat, pas seulement pour cette conversation. Chaque appel d\u2019outil s\u2019ex\u00e9cute alors automatiquement, sans vous demander d\u2019abord, y compris l\u2019ex\u00e9cution de code PHP et la modification de fichiers sur ce site. Vous ne verrez aucune confirmation avant chaque action."
+            ],
+            "Turn it on only when you trust what GoBuildWP Chat will do without reviewing each step first. You can switch it off anytime to go back to confirming every action.": [
+                "Ne l\u2019activez que si vous faites confiance \u00e0 ce que GoBuildWP Chat fera sans que vous v\u00e9rifiiez chaque \u00e9tape au pr\u00e9alable. Vous pouvez le d\u00e9sactiver \u00e0 tout moment pour revenir \u00e0 la confirmation de chaque action."
+            ],
+            "Delete conversation?": [
+                "Supprimer la conversation ?"
+            ],
+            "This conversation will be permanently deleted. This cannot be undone.": [
+                "Cette conversation sera d\u00e9finitivement supprim\u00e9e. Cette action est irr\u00e9versible."
+            ],
+            "Welcome to GoBuildWP Chat": [
+                "Bienvenue dans GoBuildWP Chat"
+            ],
+            "Another way to use GoBuildWP: instead of connecting an external client over MCP, you work with it right here in your dashboard, on your own API keys, using the AI client built into WordPress 7.": [
+                "Une autre fa\u00e7on d\u2019utiliser GoBuildWP : au lieu de connecter un client externe via MCP, vous travaillez avec lui directement dans votre tableau de bord, avec vos propres cl\u00e9s API, gr\u00e2ce au client IA int\u00e9gr\u00e9 \u00e0 WordPress 7."
+            ],
+            "Each message is billed to your own API key, so it's best for quick changes. For heavier work, <a>connect GoBuildWP over MCP<\/a>.": [
+                "Chaque message est factur\u00e9 sur votre propre cl\u00e9 API ; c\u2019est donc id\u00e9al pour des modifications rapides. Pour un travail plus lourd, <a>connectez GoBuildWP via MCP<\/a>."
+            ],
+            "GoBuildWP Chat has run %d step automatically with Allow everything on. Continue?": [
+                "GoBuildWP Chat a ex\u00e9cut\u00e9 %d \u00e9tape automatiquement avec \u00ab Tout autoriser \u00bb activ\u00e9. Continuer ?",
+                "GoBuildWP Chat a ex\u00e9cut\u00e9 %d \u00e9tapes automatiquement avec \u00ab Tout autoriser \u00bb activ\u00e9. Continuer ?"
+            ],
+            "Stop": [
+                "Arr\u00eater"
+            ],
+            "Continue": [
+                "Continuer"
+            ],
+            "Attached images": [
+                "Images jointes"
+            ],
+            "Remove %s": [
+                "Retirer %s"
+            ],
+            "Picked elements": [
+                "\u00c9l\u00e9ments s\u00e9lectionn\u00e9s"
+            ],
+            "Remove picked element %s": [
+                "Retirer l\u2019\u00e9l\u00e9ment s\u00e9lectionn\u00e9 %s"
+            ],
+            "Message": [
+                "Message"
+            ],
+            "Message GoBuildWP Chat...": [
+                "\u00c9crire \u00e0 GoBuildWP Chat\u2026"
+            ],
+            "Ask GoBuildWP Chat to change, inspect, or build something on your WordPress...": [
+                "Demandez \u00e0 GoBuildWP Chat de modifier, d\u2019inspecter ou de cr\u00e9er quelque chose sur votre WordPress\u2026"
+            ],
+            "Add image": [
+                "Ajouter une image"
+            ],
+            "Image input unavailable for this model": [
+                "Saisie d\u2019images indisponible pour ce mod\u00e8le"
+            ],
+            "Pick an element on the page": [
+                "S\u00e9lectionner un \u00e9l\u00e9ment sur la page"
+            ],
+            "Up to %d element per message": [
+                "Jusqu\u2019\u00e0 %d \u00e9l\u00e9ment par message",
+                "Jusqu\u2019\u00e0 %d \u00e9l\u00e9ments par message"
+            ],
+            "The element was added, but not its screenshot: attach up to %d image per message.": [
+                "L\u2019\u00e9l\u00e9ment a \u00e9t\u00e9 ajout\u00e9, mais pas sa capture d\u2019\u00e9cran : joignez au maximum %d image par message.",
+                "L\u2019\u00e9l\u00e9ment a \u00e9t\u00e9 ajout\u00e9, mais pas sa capture d\u2019\u00e9cran : joignez au maximum %d images par message."
+            ],
+            "Stop voice input": [
+                "Arr\u00eater la saisie vocale"
+            ],
+            "Start voice input": [
+                "D\u00e9marrer la saisie vocale"
+            ],
+            "Microphone permission was denied.": [
+                "L\u2019autorisation du microphone a \u00e9t\u00e9 refus\u00e9e."
+            ],
+            "Interrupt": [
+                "Interrompre"
+            ],
+            "Send message": [
+                "Envoyer le message"
+            ],
+            "Connect an AI provider to start": [
+                "Connectez un fournisseur d\u2019IA pour commencer"
+            ],
+            "WordPress 7 required": [
+                "WordPress 7 requis"
+            ],
+            "GoBuildWP Chat runs on your own AI provider. It needs one with a function-calling model. Once it is connected, reload this page.": [
+                "GoBuildWP Chat fonctionne avec votre propre fournisseur d\u2019IA. Il lui faut un mod\u00e8le compatible avec l\u2019appel de fonctions. Une fois le fournisseur connect\u00e9, rechargez cette page."
+            ],
+            "Set up a provider in WordPress Connectors": [
+                "Configurer un fournisseur dans les connecteurs WordPress"
+            ],
+            "Before you start": [
+                "Avant de commencer"
+            ],
+            "GoBuildWP Chat runs on your own AI provider API key. Every message and tool call is billed to that key, not a flat subscription.": [
+                "GoBuildWP Chat utilise la cl\u00e9 API de votre propre fournisseur d\u2019IA. Chaque message et chaque appel d\u2019outil sont factur\u00e9s sur cette cl\u00e9, et non via un abonnement forfaitaire."
+            ],
+            "If you use an expensive model, large jobs can get expensive fast, so GoBuildWP Chat is best for quick changes on the fly. For heavier work, <a>connect GoBuildWP over MCP<\/a>, where you can use your subscription instead.": [
+                "Si vous utilisez un mod\u00e8le co\u00fbteux, les t\u00e2ches importantes peuvent vite revenir cher : GoBuildWP Chat est donc id\u00e9al pour des modifications rapides \u00e0 la vol\u00e9e. Pour un travail plus lourd, <a>connectez GoBuildWP via MCP<\/a>, o\u00f9 vous pouvez utiliser votre abonnement \u00e0 la place."
+            ],
+            "Go back": [
+                "Retour"
+            ],
+            "I understand": [
+                "Je comprends"
+            ],
+            "%d message": [
+                "%d message",
+                "%d messages"
+            ],
+            "Recently": [
+                "R\u00e9cemment"
+            ],
+            "Today %s": [
+                "Aujourd\u2019hui %s"
+            ],
+            "Yesterday %s": [
+                "Hier %s"
+            ],
+            "Loading models...": [
+                "Chargement des mod\u00e8les\u2026"
+            ],
+            "No native tool-call models available": [
+                "Aucun mod\u00e8le avec appel d\u2019outils natif disponible"
+            ],
+            "Select a model...": [
+                "S\u00e9lectionner un mod\u00e8le\u2026"
+            ],
+            "Favorites": [
+                "Favoris"
+            ],
+            "Select model": [
+                "S\u00e9lectionner le mod\u00e8le"
+            ],
+            "Close model selection": [
+                "Fermer la s\u00e9lection du mod\u00e8le"
+            ],
+            "Search models across all providers...": [
+                "Rechercher des mod\u00e8les chez tous les fournisseurs\u2026"
+            ],
+            "Clear model search": [
+                "Effacer la recherche de mod\u00e8les"
+            ],
+            "No matching models": [
+                "Aucun mod\u00e8le correspondant"
+            ],
+            "Remove favorite for %1$s %2$s": [
+                "Retirer %1$s %2$s des favoris"
+            ],
+            "Add favorite for %1$s %2$s": [
+                "Ajouter %1$s %2$s aux favoris"
+            ],
+            "GoBuildWP Chat is working": [
+                "GoBuildWP Chat travaille"
+            ],
+            "Edit message": [
+                "Modifier le message"
+            ],
+            "Image no longer available": [
+                "Image plus disponible"
+            ],
+            "Confirm edit": [
+                "Confirmer la modification"
+            ],
+            "pending approval": [
+                "en attente d\u2019approbation"
+            ],
+            "approved": [
+                "approuv\u00e9"
+            ],
+            "running": [
+                "en cours"
+            ],
+            "succeeded": [
+                "r\u00e9ussi"
+            ],
+            "failed": [
+                "\u00e9chec"
+            ],
+            "denied": [
+                "refus\u00e9"
+            ],
+            "Hide Details": [
+                "Masquer les d\u00e9tails"
+            ],
+            "Reason": [
+                "Raison"
+            ],
+            "Arguments": [
+                "Arguments"
+            ],
+            "Show all arguments": [
+                "Afficher tous les arguments"
+            ],
+            "Collapse arguments": [
+                "Replier les arguments"
+            ],
+            "Approve Once": [
+                "Approuver une fois"
+            ],
+            "Deny Once": [
+                "Refuser une fois"
+            ],
+            "Allow This Tool": [
+                "Autoriser cet outil"
+            ],
+            "Allow Everything": [
+                "Tout autoriser"
+            ]
+        }
+    }
+}

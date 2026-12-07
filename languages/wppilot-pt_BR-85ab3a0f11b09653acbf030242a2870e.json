@@ -1,0 +1,27 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/assets\/skills-edit.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "pt_BR",
+                "plural-forms": "nplurals=2; plural=(n > 1);"
+            },
+            "bold text": [
+                "texto em negrito"
+            ],
+            "italic text": [
+                "texto em it\u00e1lico"
+            ],
+            "code": [
+                "c\u00f3digo"
+            ],
+            "text": [
+                "texto"
+            ]
+        }
+    }
+}

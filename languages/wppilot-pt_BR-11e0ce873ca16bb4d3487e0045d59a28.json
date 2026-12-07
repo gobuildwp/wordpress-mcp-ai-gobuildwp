@@ -1,0 +1,494 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/assets\/chat\/index.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "pt_BR",
+                "plural-forms": "nplurals=2; plural=(n > 1);"
+            },
+            "Delete": [
+                "Excluir"
+            ],
+            "Result": [
+                "Resultado"
+            ],
+            "Details": [
+                "Detalhes"
+            ],
+            "Cancel": [
+                "Cancelar"
+            ],
+            "GoBuildWP Chat": [
+                "Chat do GoBuildWP"
+            ],
+            "Message is required.": [
+                "A mensagem \u00e9 obrigat\u00f3ria."
+            ],
+            "%1$s \/ %2$s": [
+                "%1$s \/ %2$s"
+            ],
+            "Report a bug": [
+                "Relatar um bug"
+            ],
+            "This builds a report with your WordPress, PHP and plugin versions, the chat turns you tick and recent ability errors. Nothing is sent: you review it next, then copy or download it and share it yourself.": [
+                "Isto monta um relat\u00f3rio com suas vers\u00f5es do WordPress, do PHP e dos plugins, os turnos de chat que voc\u00ea marcar e os erros recentes de habilidades. Nada \u00e9 enviado: voc\u00ea revisa em seguida, depois copia ou baixa e compartilha voc\u00ea mesmo."
+            ],
+            "Chat turns to include": [
+                "Turnos de chat a incluir"
+            ],
+            "This chat has no turns yet.": [
+                "Este chat ainda n\u00e3o tem turnos."
+            ],
+            "Select all": [
+                "Selecionar tudo"
+            ],
+            "Select none": [
+                "Selecionar nenhum"
+            ],
+            "(no text)": [
+                "(sem texto)"
+            ],
+            "You: %s": [
+                "Voc\u00ea: %s"
+            ],
+            "Assistant: %s": [
+                "Assistente: %s"
+            ],
+            "Include recent ability and MCP request errors": [
+                "Incluir erros recentes de habilidades e de requisi\u00e7\u00f5es MCP"
+            ],
+            "Building\u2026": [
+                "Montando\u2026"
+            ],
+            "Build report": [
+                "Montar relat\u00f3rio"
+            ],
+            "Secrets, tokens, passwords, emails and server paths were redacted. Read it through and edit anything else you would rather not share.": [
+                "Segredos, tokens, senhas, e-mails e caminhos do servidor foram ocultados. Leia tudo e edite qualquer outra coisa que voc\u00ea prefira n\u00e3o compartilhar."
+            ],
+            "Bug report": [
+                "Relat\u00f3rio de bug"
+            ],
+            "Back": [
+                "Voltar"
+            ],
+            "Download .md": [
+                "Baixar .md"
+            ],
+            "Copied to the clipboard.": [
+                "Copiado para a \u00e1rea de transfer\u00eancia."
+            ],
+            "Copying was blocked by the browser. The report is selected: press Ctrl+C (or Cmd+C).": [
+                "A c\u00f3pia foi bloqueada pelo navegador. O relat\u00f3rio est\u00e1 selecionado: pressione Ctrl+C (ou Cmd+C)."
+            ],
+            "Copy report": [
+                "Copiar relat\u00f3rio"
+            ],
+            "Elementor %s": [
+                "Elementor %s"
+            ],
+            "element": [
+                "elemento"
+            ],
+            "%1$s \u201c%2$s\u201d": [
+                "%1$s \u201c%2$s\u201d"
+            ],
+            "Pick an element": [
+                "Escolher um elemento"
+            ],
+            "Enter an address on this site.": [
+                "Digite um endere\u00e7o deste site."
+            ],
+            "Page address": [
+                "Endere\u00e7o da p\u00e1gina"
+            ],
+            "Open": [
+                "Abrir"
+            ],
+            "Picking: on": [
+                "Sele\u00e7\u00e3o: ativada"
+            ],
+            "Picking: off": [
+                "Sele\u00e7\u00e3o: desativada"
+            ],
+            "Click an element or drag a box around it. With the keyboard: arrow keys move between elements (Up for the parent, Down for a child, Left and Right for siblings), Enter picks, Esc closes.": [
+                "Clique em um elemento ou arraste uma caixa em volta dele. Com o teclado: as setas movem entre os elementos (Para cima para o pai, Para baixo para um filho, Esquerda e Direita para irm\u00e3os), Enter escolhe, Esc fecha."
+            ],
+            "Picking is off: use the page normally to get where you want, then turn picking back on.": [
+                "A sele\u00e7\u00e3o est\u00e1 desativada: use a p\u00e1gina normalmente para chegar aonde quiser e depois ative a sele\u00e7\u00e3o de novo."
+            ],
+            "Page preview for picking an element": [
+                "Pr\u00e9-visualiza\u00e7\u00e3o da p\u00e1gina para escolher um elemento"
+            ],
+            "That page cannot be read from here. Only pages on this site can be picked from.": [
+                "Essa p\u00e1gina n\u00e3o pode ser lida daqui. S\u00f3 \u00e9 poss\u00edvel escolher elementos de p\u00e1ginas deste site."
+            ],
+            "Move between elements": [
+                "Mover entre elementos"
+            ],
+            "Parent": [
+                "Pai"
+            ],
+            "Child": [
+                "Filho"
+            ],
+            "Previous": [
+                "Anterior"
+            ],
+            "Next": [
+                "Pr\u00f3ximo"
+            ],
+            "Pick this": [
+                "Escolher este"
+            ],
+            "Picked: %s": [
+                "Escolhido: %s"
+            ],
+            "Highlighted: %s": [
+                "Destacado: %s"
+            ],
+            "Nothing highlighted yet.": [
+                "Nada destacado ainda."
+            ],
+            "Selector": [
+                "Seletor"
+            ],
+            "(not unique)": [
+                "(n\u00e3o \u00fanico)"
+            ],
+            "Block": [
+                "Bloco"
+            ],
+            "Box": [
+                "Caixa"
+            ],
+            "%1$d \u00d7 %2$d at %3$d, %4$d": [
+                "%1$d \u00d7 %2$d em %3$d, %4$d"
+            ],
+            "Also attach a screenshot of it": [
+                "Anexar tamb\u00e9m uma captura de tela dele"
+            ],
+            "The preview is no longer available.": [
+                "A pr\u00e9-visualiza\u00e7\u00e3o n\u00e3o est\u00e1 mais dispon\u00edvel."
+            ],
+            "This element has no visible size to capture.": [
+                "Este elemento n\u00e3o tem tamanho vis\u00edvel para capturar."
+            ],
+            "This element is too large to capture. Pick a smaller part of it.": [
+                "Este elemento \u00e9 grande demais para capturar. Escolha uma parte menor dele."
+            ],
+            "The browser blocked reading the capture back.": [
+                "O navegador bloqueou a leitura da captura."
+            ],
+            "This browser cannot draw the capture.": [
+                "Este navegador n\u00e3o consegue desenhar a captura."
+            ],
+            "This element uses markup the capture cannot draw.": [
+                "Este elemento usa uma marca\u00e7\u00e3o que a captura n\u00e3o consegue desenhar."
+            ],
+            "The capture is larger than 3 MB. Pick a smaller element.": [
+                "A captura tem mais de 3 MB. Escolha um elemento menor."
+            ],
+            "%d image from another site was left out of the capture.": [
+                "%d imagem de outro site foi deixada fora da captura.",
+                "%d imagens de outros sites foram deixadas fora da captura."
+            ],
+            "%s You can add the element without a screenshot.": [
+                "%s Voc\u00ea pode adicionar o elemento sem captura de tela."
+            ],
+            "Add to message": [
+                "Adicionar \u00e0 mensagem"
+            ],
+            "Dashboard Chat configuration is missing.": [
+                "A configura\u00e7\u00e3o do Chat do painel est\u00e1 ausente."
+            ],
+            "Request failed with status %d": [
+                "A requisi\u00e7\u00e3o falhou com o status %d"
+            ],
+            "%s must be a JPEG, PNG, WebP, or GIF image.": [
+                "%s precisa ser uma imagem JPEG, PNG, WebP ou GIF."
+            ],
+            "%s is larger than 3 MB.": [
+                "%s tem mais de 3 MB."
+            ],
+            "Could not read %s.": [
+                "N\u00e3o foi poss\u00edvel ler %s."
+            ],
+            "This chat model does not support image input.": [
+                "Este modelo de chat n\u00e3o aceita entrada de imagem."
+            ],
+            "The selected model does not support image input.": [
+                "O modelo selecionado n\u00e3o aceita entrada de imagem."
+            ],
+            "%s Attached images were removed.": [
+                "%s As imagens anexadas foram removidas."
+            ],
+            "%s Select an image-capable model first.": [
+                "%s Selecione primeiro um modelo que aceite imagens."
+            ],
+            "Add an image file.": [
+                "Adicione um arquivo de imagem."
+            ],
+            "Attach up to %d image per message.": [
+                "Anexe at\u00e9 %d imagem por mensagem.",
+                "Anexe at\u00e9 %d imagens por mensagem."
+            ],
+            "Attached the first %d image.": [
+                "A primeira %d imagem foi anexada.",
+                "As primeiras %d imagens foram anexadas."
+            ],
+            "No model selected": [
+                "Nenhum modelo selecionado"
+            ],
+            "Chats": [
+                "Chats"
+            ],
+            "%d conversation": [
+                "%d conversa",
+                "%d conversas"
+            ],
+            "New Chat": [
+                "Novo chat"
+            ],
+            "No chats yet.": [
+                "Ainda n\u00e3o h\u00e1 chats."
+            ],
+            "Image: %s": [
+                "Imagem: %s"
+            ],
+            "Untitled chat": [
+                "Chat sem t\u00edtulo"
+            ],
+            "Delete %s": [
+                "Excluir %s"
+            ],
+            "Delete chat": [
+                "Excluir chat"
+            ],
+            "Allow everything": [
+                "Permitir tudo"
+            ],
+            "Allow everything?": [
+                "Permitir tudo?"
+            ],
+            "<strong>Security note:<\/strong> This turns on automatic approval for all of GoBuildWP Chat, not just this conversation. Every tool call then runs automatically, without asking you first, including executing PHP code and changing files on this site. You will not see a confirmation before each action.": [
+                "<strong>Nota de seguran\u00e7a:<\/strong> Isto ativa a aprova\u00e7\u00e3o autom\u00e1tica para todo o GoBuildWP Chat, n\u00e3o apenas para esta conversa. Toda chamada de ferramenta passa a ser executada automaticamente, sem perguntar antes, inclusive executar c\u00f3digo PHP e alterar arquivos neste site. Voc\u00ea n\u00e3o ver\u00e1 uma confirma\u00e7\u00e3o antes de cada a\u00e7\u00e3o."
+            ],
+            "Turn it on only when you trust what GoBuildWP Chat will do without reviewing each step first. You can switch it off anytime to go back to confirming every action.": [
+                "Ative somente quando voc\u00ea confiar no que o GoBuildWP Chat far\u00e1 sem revisar cada etapa antes. Voc\u00ea pode desativar a qualquer momento para voltar a confirmar cada a\u00e7\u00e3o."
+            ],
+            "Delete conversation?": [
+                "Excluir conversa?"
+            ],
+            "This conversation will be permanently deleted. This cannot be undone.": [
+                "Esta conversa ser\u00e1 exclu\u00edda permanentemente. Isso n\u00e3o pode ser desfeito."
+            ],
+            "Welcome to GoBuildWP Chat": [
+                "Boas-vindas ao GoBuildWP Chat"
+            ],
+            "Another way to use GoBuildWP: instead of connecting an external client over MCP, you work with it right here in your dashboard, on your own API keys, using the AI client built into WordPress 7.": [
+                "Outra forma de usar o GoBuildWP: em vez de conectar um cliente externo via MCP, voc\u00ea trabalha com ele aqui mesmo no seu painel, com suas pr\u00f3prias chaves de API, usando o cliente de IA integrado ao WordPress 7."
+            ],
+            "Each message is billed to your own API key, so it's best for quick changes. For heavier work, <a>connect GoBuildWP over MCP<\/a>.": [
+                "Cada mensagem \u00e9 cobrada na sua pr\u00f3pria chave de API, ent\u00e3o ele \u00e9 melhor para altera\u00e7\u00f5es r\u00e1pidas. Para trabalhos mais pesados, <a>conecte o GoBuildWP via MCP<\/a>."
+            ],
+            "GoBuildWP Chat has run %d step automatically with Allow everything on. Continue?": [
+                "O GoBuildWP Chat executou %d etapa automaticamente com Permitir tudo ativado. Continuar?",
+                "O GoBuildWP Chat executou %d etapas automaticamente com Permitir tudo ativado. Continuar?"
+            ],
+            "Stop": [
+                "Parar"
+            ],
+            "Continue": [
+                "Continuar"
+            ],
+            "Attached images": [
+                "Imagens anexadas"
+            ],
+            "Remove %s": [
+                "Remover %s"
+            ],
+            "Picked elements": [
+                "Elementos escolhidos"
+            ],
+            "Remove picked element %s": [
+                "Remover o elemento escolhido %s"
+            ],
+            "Message": [
+                "Mensagem"
+            ],
+            "Message GoBuildWP Chat...": [
+                "Mensagem para o GoBuildWP Chat..."
+            ],
+            "Ask GoBuildWP Chat to change, inspect, or build something on your WordPress...": [
+                "Pe\u00e7a ao GoBuildWP Chat para alterar, inspecionar ou criar algo no seu WordPress..."
+            ],
+            "Add image": [
+                "Adicionar imagem"
+            ],
+            "Image input unavailable for this model": [
+                "Entrada de imagem indispon\u00edvel para este modelo"
+            ],
+            "Pick an element on the page": [
+                "Escolher um elemento na p\u00e1gina"
+            ],
+            "Up to %d element per message": [
+                "At\u00e9 %d elemento por mensagem",
+                "At\u00e9 %d elementos por mensagem"
+            ],
+            "The element was added, but not its screenshot: attach up to %d image per message.": [
+                "O elemento foi adicionado, mas n\u00e3o a captura de tela dele: anexe at\u00e9 %d imagem por mensagem.",
+                "O elemento foi adicionado, mas n\u00e3o a captura de tela dele: anexe at\u00e9 %d imagens por mensagem."
+            ],
+            "Stop voice input": [
+                "Parar entrada de voz"
+            ],
+            "Start voice input": [
+                "Iniciar entrada de voz"
+            ],
+            "Microphone permission was denied.": [
+                "A permiss\u00e3o do microfone foi negada."
+            ],
+            "Interrupt": [
+                "Interromper"
+            ],
+            "Send message": [
+                "Enviar mensagem"
+            ],
+            "Connect an AI provider to start": [
+                "Conecte um provedor de IA para come\u00e7ar"
+            ],
+            "WordPress 7 required": [
+                "\u00c9 necess\u00e1rio o WordPress 7"
+            ],
+            "GoBuildWP Chat runs on your own AI provider. It needs one with a function-calling model. Once it is connected, reload this page.": [
+                "O GoBuildWP Chat funciona com seu pr\u00f3prio provedor de IA. Ele precisa de um com um modelo que suporte chamada de fun\u00e7\u00f5es. Depois de conectado, recarregue esta p\u00e1gina."
+            ],
+            "Set up a provider in WordPress Connectors": [
+                "Configure um provedor nos Conectores do WordPress"
+            ],
+            "Before you start": [
+                "Antes de come\u00e7ar"
+            ],
+            "GoBuildWP Chat runs on your own AI provider API key. Every message and tool call is billed to that key, not a flat subscription.": [
+                "O GoBuildWP Chat funciona com a chave de API do seu pr\u00f3prio provedor de IA. Cada mensagem e chamada de ferramenta \u00e9 cobrada nessa chave, n\u00e3o em uma assinatura fixa."
+            ],
+            "If you use an expensive model, large jobs can get expensive fast, so GoBuildWP Chat is best for quick changes on the fly. For heavier work, <a>connect GoBuildWP over MCP<\/a>, where you can use your subscription instead.": [
+                "Se voc\u00ea usar um modelo caro, trabalhos grandes podem ficar caros rapidamente, ent\u00e3o o GoBuildWP Chat \u00e9 melhor para altera\u00e7\u00f5es r\u00e1pidas na hora. Para trabalhos mais pesados, <a>conecte o GoBuildWP via MCP<\/a>, onde voc\u00ea pode usar sua assinatura."
+            ],
+            "Go back": [
+                "Voltar"
+            ],
+            "I understand": [
+                "Entendi"
+            ],
+            "%d message": [
+                "%d mensagem",
+                "%d mensagens"
+            ],
+            "Recently": [
+                "Recentes"
+            ],
+            "Today %s": [
+                "Hoje %s"
+            ],
+            "Yesterday %s": [
+                "Ontem %s"
+            ],
+            "Loading models...": [
+                "Carregando modelos..."
+            ],
+            "No native tool-call models available": [
+                "Nenhum modelo com chamada de ferramentas nativa dispon\u00edvel"
+            ],
+            "Select a model...": [
+                "Selecione um modelo..."
+            ],
+            "Favorites": [
+                "Favoritos"
+            ],
+            "Select model": [
+                "Selecionar modelo"
+            ],
+            "Close model selection": [
+                "Fechar sele\u00e7\u00e3o de modelo"
+            ],
+            "Search models across all providers...": [
+                "Pesquisar modelos em todos os provedores..."
+            ],
+            "Clear model search": [
+                "Limpar pesquisa de modelos"
+            ],
+            "No matching models": [
+                "Nenhum modelo correspondente"
+            ],
+            "Remove favorite for %1$s %2$s": [
+                "Remover %1$s %2$s dos favoritos"
+            ],
+            "Add favorite for %1$s %2$s": [
+                "Adicionar %1$s %2$s aos favoritos"
+            ],
+            "GoBuildWP Chat is working": [
+                "O GoBuildWP Chat est\u00e1 trabalhando"
+            ],
+            "Edit message": [
+                "Editar mensagem"
+            ],
+            "Image no longer available": [
+                "Imagem n\u00e3o est\u00e1 mais dispon\u00edvel"
+            ],
+            "Confirm edit": [
+                "Confirmar edi\u00e7\u00e3o"
+            ],
+            "pending approval": [
+                "aguardando aprova\u00e7\u00e3o"
+            ],
+            "approved": [
+                "aprovado"
+            ],
+            "running": [
+                "em execu\u00e7\u00e3o"
+            ],
+            "succeeded": [
+                "conclu\u00eddo"
+            ],
+            "failed": [
+                "falhou"
+            ],
+            "denied": [
+                "negado"
+            ],
+            "Hide Details": [
+                "Ocultar detalhes"
+            ],
+            "Reason": [
+                "Motivo"
+            ],
+            "Arguments": [
+                "Argumentos"
+            ],
+            "Show all arguments": [
+                "Mostrar todos os argumentos"
+            ],
+            "Collapse arguments": [
+                "Recolher argumentos"
+            ],
+            "Approve Once": [
+                "Aprovar uma vez"
+            ],
+            "Deny Once": [
+                "Negar uma vez"
+            ],
+            "Allow This Tool": [
+                "Permitir esta ferramenta"
+            ],
+            "Allow Everything": [
+                "Permitir tudo"
+            ]
+        }
+    }
+}

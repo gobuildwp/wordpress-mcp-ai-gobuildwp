@@ -1,0 +1,30 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/assets\/visual-runtime.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "fr_FR",
+                "plural-forms": "nplurals=2; plural=(n > 1);"
+            },
+            "Capturing %1$s at %2$dpx": [
+                "Capture de %1$s \u00e0 %2$dpx"
+            ],
+            "Captured %1$s at %2$dpx": [
+                "%1$s captur\u00e9e \u00e0 %2$dpx"
+            ],
+            "Failed: %s": [
+                "\u00c9chec : %s"
+            ],
+            "Waiting for a capture request": [
+                "En attente d\u2019une demande de capture"
+            ],
+            "Could not reach the site. Retrying.": [
+                "Impossible de joindre le site. Nouvelle tentative."
+            ]
+        }
+    }
+}

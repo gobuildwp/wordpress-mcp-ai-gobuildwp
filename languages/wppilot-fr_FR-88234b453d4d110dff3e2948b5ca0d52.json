@@ -1,0 +1,46 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/assets\/gutenberg-finalizer.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "fr_FR",
+                "plural-forms": "nplurals=2; plural=(n > 1);"
+            },
+            "GoBuildWP hidden block editor": [
+                "\u00c9diteur de blocs masqu\u00e9 de GoBuildWP"
+            ],
+            "The hidden block editor iframe could not be used, so blocks were serialized with the block runtime of this page. Only blocks registered on this page are supported. Reason: %s": [
+                "L\u2019iframe masqu\u00e9e de l\u2019\u00e9diteur de blocs n\u2019a pas pu \u00eatre utilis\u00e9e ; les blocs ont donc \u00e9t\u00e9 s\u00e9rialis\u00e9s avec l\u2019environnement de blocs de cette page. Seuls les blocs enregistr\u00e9s sur cette page sont pris en charge. Raison : %s"
+            ],
+            "unknown.": [
+                "inconnue."
+            ],
+            "The hidden block editor was still changing the blocks after %d second, so they were serialized as it last had them. Blocks that assign their own style ids on mount may be incomplete.": [
+                "L\u2019\u00e9diteur de blocs masqu\u00e9 modifiait encore les blocs apr\u00e8s %d seconde ; ils ont donc \u00e9t\u00e9 s\u00e9rialis\u00e9s dans leur dernier \u00e9tat. Les blocs qui attribuent leurs propres identifiants de style au montage peuvent \u00eatre incomplets.",
+                "L\u2019\u00e9diteur de blocs masqu\u00e9 modifiait encore les blocs apr\u00e8s %d secondes ; ils ont donc \u00e9t\u00e9 s\u00e9rialis\u00e9s dans leur dernier \u00e9tat. Les blocs qui attribuent leurs propres identifiants de style au montage peuvent \u00eatre incomplets."
+            ],
+            "Nothing to do. The queue is ready.": [
+                "Rien \u00e0 faire. La file d\u2019attente est pr\u00eate."
+            ],
+            "Something needs attention. Return to the agent.": [
+                "Un point demande votre attention. Revenez \u00e0 l\u2019agent."
+            ],
+            "Working on queued Gutenberg changes...": [
+                "Traitement des modifications Gutenberg en file d\u2019attente\u2026"
+            ],
+            "Working on queued Gutenberg changes (%1$d of %2$d)...": [
+                "Traitement des modifications Gutenberg en file d\u2019attente (%1$d sur %2$d)\u2026"
+            ],
+            "The queue stopped. Return to the agent.": [
+                "La file d\u2019attente s\u2019est arr\u00eat\u00e9e. Revenez \u00e0 l\u2019agent."
+            ],
+            "Queue disconnected. Reload this page.": [
+                "File d\u2019attente d\u00e9connect\u00e9e. Rechargez cette page."
+            ]
+        }
+    }
+}

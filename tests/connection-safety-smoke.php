@@ -410,6 +410,7 @@ $GLOBALS['wpdb'] = $smoke_previous_wpdb;
 // 6. Compact tool list and strict schemas.
 // ---------------------------------------------------------------------------------------------
 require_once dirname(__DIR__) . '/includes/mcp/tool-modes.php';
+require_once dirname(__DIR__) . '/includes/mcp/tool-modes-settings.php';
 
 final class Smoke_Runnable_Ability extends WP_Ability
 {

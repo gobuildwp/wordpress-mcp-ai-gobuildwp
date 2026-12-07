@@ -48,9 +48,59 @@ function wppilot_features_page_url(array $args = []): string
     return add_query_arg(array_merge(['page' => WPPILOT_FEATURES_PAGE], $args), admin_url('admin.php'));
 }
 
-/** A readable name for a kit: kit.json carries none, so the slug is spelled out. */
+/**
+ * A readable name for a kit. kit.json carries none (kits are portable and their manifest
+ * stays English for agents), so the names of the bundled kits are listed here where they can
+ * be translated, and a kit this list does not know has its slug spelled out.
+ */
 function wppilot_features_kit_label(string $slug): string
 {
+    $names = [
+        'a11y-audit' => __('Accessibility audit', domain: 'wppilot'),
+        'admin-lock' => __('Admin lock', domain: 'wppilot'),
+        'backup-status' => __('Backup status', domain: 'wppilot'),
+        'batch-run' => __('Batch run', domain: 'wppilot'),
+        'block-notes' => __('Block notes', domain: 'wppilot'),
+        'block-theme' => __('Block theme', domain: 'wppilot'),
+        'bot-access' => __('Bot access', domain: 'wppilot'),
+        'builder-quality' => __('Builder quality', domain: 'wppilot'),
+        'cache-clear' => __('Cache clear', domain: 'wppilot'),
+        'changes-export' => __('Changes export', domain: 'wppilot'),
+        'content-audit' => __('Content audit', domain: 'wppilot'),
+        'db-cleanup' => __('Database cleanup', domain: 'wppilot'),
+        'db-read' => __('Database read', domain: 'wppilot'),
+        'db-write' => __('Database write', domain: 'wppilot'),
+        'forms-basics' => __('Forms basics', domain: 'wppilot'),
+        'image-optimize' => __('Image optimization', domain: 'wppilot'),
+        'indexnow' => __('IndexNow', domain: 'wppilot'),
+        'launch-check' => __('Launch check', domain: 'wppilot'),
+        'llms-txt' => __('llms.txt', domain: 'wppilot'),
+        'maintenance-mode' => __('Maintenance mode', domain: 'wppilot'),
+        'media-edit' => __('Media edit', domain: 'wppilot'),
+        'media-rename' => __('Media rename', domain: 'wppilot'),
+        'multisite' => __('Multisite', domain: 'wppilot'),
+        'not-found-log' => __('404 log', domain: 'wppilot'),
+        'pagespeed' => __('PageSpeed', domain: 'wppilot'),
+        'php-compat' => __('PHP compatibility', domain: 'wppilot'),
+        'redirects' => __('Redirects', domain: 'wppilot'),
+        'scheduled-audits' => __('Scheduled audits', domain: 'wppilot'),
+        'search-replace' => __('Search and replace', domain: 'wppilot'),
+        'security-2fa' => __('Security: two-factor', domain: 'wppilot'),
+        'security-integrity' => __('Security: integrity', domain: 'wppilot'),
+        'security-live' => __('Security: live checks', domain: 'wppilot'),
+        'security-protection' => __('Security: protection', domain: 'wppilot'),
+        'security-recovery' => __('Security: recovery', domain: 'wppilot'),
+        'security-status' => __('Security: status', domain: 'wppilot'),
+        'seo-basics' => __('SEO basics', domain: 'wppilot'),
+        'site-header' => __('Site header', domain: 'wppilot'),
+        'site-issues' => __('Site issues', domain: 'wppilot'),
+        'site-kit-sharing' => __('Site Kit sharing', domain: 'wppilot'),
+        'site-tools' => __('Site tools', domain: 'wppilot'),
+        'woo-basics' => __('WooCommerce basics', domain: 'wppilot'),
+    ];
+    if (isset($names[$slug])) {
+        return $names[$slug];
+    }
     $label = ucfirst(str_replace('-', ' ', $slug));
     foreach (['Seo' => 'SEO', 'Db ' => 'Database ', 'A11y' => 'Accessibility', '2fa' => 'two-factor', 'Woo ' => 'WooCommerce '] as $from => $to) {
         $label = str_replace($from, $to, $label);

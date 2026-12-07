@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Plugin Name: GoBuildWP
  * Plugin URI: https://gobuildwp.com
  * Description: WordPress MCP server with free Elementor MCP editing. Connects Claude, Codex, Cursor and other AI clients to typed WordPress abilities over MCP, with OAuth 2.1, safety profiles, change evidence and rollback.
- * Version: 1.24.0
+ * Version: 1.25.0
  * Requires at least: 6.9
  * Requires PHP: 8.0
  * Update URI: https://gobuildwp.com/wppilot/
@@ -153,11 +153,13 @@ wppilot_approval_log_register_hooks();
 require_once __DIR__ . '/includes/approvals/levels.php';
 require_once __DIR__ . '/includes/mail-hold.php';
 require_once __DIR__ . '/includes/foreign-gate.php';
+require_once __DIR__ . '/includes/foreign-gate-settings.php';
 require_once __DIR__ . '/includes/change-log.php';
 require_once __DIR__ . '/includes/change-log-table.php';
 require_once __DIR__ . '/includes/idempotency.php';
 require_once __DIR__ . '/includes/write-receipts.php';
 require_once __DIR__ . '/includes/ledger-chain.php';
+require_once __DIR__ . '/includes/ledger-chain-admin.php';
 require_once __DIR__ . '/includes/refused-calls.php';
 require_once __DIR__ . '/includes/change-sessions.php';
 require_once __DIR__ . '/includes/restore-points.php';
@@ -184,7 +186,7 @@ add_filter('rest_post_dispatch', callback: 'wppilot_harden_rest_response', prior
 // these modules answer MCP 2026-07-28, which removed the handshake and sessions
 // entirely. The dispatcher only claims a request that carries modern per-request
 // _meta, so legacy traffic reaches the adapter untouched.
-foreach (['protocol', 'errors', 'headers', 'results', 'discover', 'tool-modes', 'transport', 'confirmation'] as $wppilot_mcp_module) {
+foreach (['protocol', 'errors', 'headers', 'results', 'discover', 'tool-modes', 'tool-modes-settings', 'transport', 'confirmation'] as $wppilot_mcp_module) {
     require_once __DIR__ . '/includes/mcp/' . $wppilot_mcp_module . '.php';
 }
 unset($wppilot_mcp_module);

@@ -1,0 +1,21 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/assets\/hub.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "ja",
+                "plural-forms": "nplurals=1; plural=0;"
+            },
+            "All disabled": [
+                "\u3059\u3079\u3066\u7121\u52b9"
+            ],
+            "Disable the %d selected ability? You can re-enable it anytime.": [
+                "\u9078\u629e\u3057\u305f%d\u500b\u306e\u30a2\u30d3\u30ea\u30c6\u30a3\u3092\u7121\u52b9\u306b\u3057\u307e\u3059\u304b ? \u3044\u3064\u3067\u3082\u518d\u5ea6\u6709\u52b9\u306b\u3067\u304d\u307e\u3059\u3002"
+            ]
+        }
+    }
+}

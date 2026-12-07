@@ -91,6 +91,40 @@ if (!$po_only) {
     echo "  $strings translatable call(s) in scope, " . count($pot) . " entries in the .pot\n";
 }
 
+/**
+ * Which kinds of file reference each entry of a .po: key => ['php' => bool, 'js' => bool].
+ * An entry without references counts as PHP.
+ *
+ * @return array<string, array{php: bool, js: bool}>
+ */
+function po_reference_kinds(string $path): array
+{
+    $out = [];
+    $text = str_replace("\r\n", "\n", (string) file_get_contents($path));
+    foreach (preg_split("/\n{2,}/", $text) ?: [] as $chunk) {
+        if (!preg_match('/^msgid "(.*)"$/m', $chunk)) {
+            continue;
+        }
+        $refs = preg_match_all('/^#: (.+)$/m', $chunk, $m) ? preg_split('/\s+/', trim(implode(' ', $m[1]))) : [];
+        $php = $refs === [];
+        $js = false;
+        foreach ($refs ?: [] as $ref) {
+            if (preg_match('/\.(?:m?js|jsx|tsx?)(?::\d+)?$/', $ref)) {
+                $js = true;
+            } else {
+                $php = true;
+            }
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'po');
+        file_put_contents($tmp, $chunk . "\n\n");
+        foreach (array_keys(i18n_scan_read_po($tmp)) as $key) {
+            $out[$key] = ['php' => $php, 'js' => $js];
+        }
+        unlink($tmp);
+    }
+    return $out;
+}
+
 $placeholders = static function (string $s): array {
     preg_match_all('/%(?:(\d+)\$)?[-+0#]*\d*(?:\.\d+)?([bcdeEfFgGosuxX])/', str_replace('%%', '', $s), $mm, PREG_SET_ORDER);
     $out = [];
@@ -149,14 +183,44 @@ foreach (glob("$root/languages/*.po") ?: [] as $po_path) {
     }
     if ($compiled) {
         $base = substr($po_path, 0, -3);
+        // make-mo and make-php leave out strings only JavaScript uses: those ship in
+        // the per-script <domain>-<locale>-<md5>.json files that make-json writes.
+        $where = po_reference_kinds($po_path);
+        $php_side = 0;
+        $js_side = [];
+        foreach ($entries as $key => $e) {
+            if (array_filter($e['msgstr'], static fn($v) => $v !== '') === []) {
+                continue;
+            }
+            $kinds = $where[$key] ?? ['php' => true, 'js' => false];
+            if ($kinds['php']) {
+                $php_side++;
+            }
+            if ($kinds['js']) {
+                $js_side[$key] = true;
+            }
+        }
         if (!is_file("$base.mo") || !is_file("$base.l10n.php")) {
             $failures[] = "$name is not compiled (no .mo or .l10n.php). Run ./scripts/i18n.sh compile.";
         } else {
             $php = include "$base.l10n.php";
             $count = is_array($php) && is_array($php['messages'] ?? null) ? count($php['messages']) : -1;
-            if ($count !== $translated) {
-                $failures[] = "$name has $translated translations but " . basename("$base.l10n.php") . " has $count. Run ./scripts/i18n.sh compile.";
+            if ($count !== $php_side) {
+                $failures[] = "$name has $php_side translations used from PHP but " . basename("$base.l10n.php") . " has $count. Run ./scripts/i18n.sh compile.";
             }
+        }
+        $in_json = [];
+        foreach (glob($base . '-*.json') ?: [] as $json_path) {
+            $data = json_decode((string) file_get_contents($json_path), true);
+            foreach (array_keys($data['locale_data']['messages'] ?? []) as $k) {
+                if ($k !== '') {
+                    $in_json[str_contains((string) $k, "\x04") ? (string) $k : "\x04" . $k] = true;
+                }
+            }
+        }
+        $lost = array_diff_key($js_side, $in_json);
+        if ($lost !== []) {
+            $failures[] = "$name: " . count($lost) . ' translation(s) used from JavaScript are in no ' . basename($base) . '-*.json file. Run ./scripts/i18n.sh compile.';
         }
     }
     echo sprintf("  %s: %d of %d .pot entries translated\n", $name, $translated, count($pot));

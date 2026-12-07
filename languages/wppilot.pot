@@ -7,8 +7,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-06T21:34:54+00:00\n"
-"Project-Id-Version: GoBuildWP 1.24.0\n"
+"POT-Creation-Date: 2026-12-07T09:36:25+00:00\n"
+"Project-Id-Version: GoBuildWP 1.25.0\n"
 "Report-Msgid-Bugs-To: https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/issues\n"
 "X-Domain: wppilot\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -416,8 +416,8 @@ msgstr ""
 #: includes/admin/changes/templates/detail.php:17
 #: includes/admin/changes/templates/list.php:17
 #: includes/admin/deactivate-dialog.php:47
-#: includes/admin/features.php:65
-#: includes/admin/features.php:89
+#: includes/admin/features.php:115
+#: includes/admin/features.php:139
 #: includes/admin/held-mail.php:55
 #: includes/admin/held-mail.php:86
 #: includes/admin/request-log.php:53
@@ -2434,7 +2434,7 @@ msgid "…and may also loosen them (never above Production Safe)"
 msgstr ""
 
 #: includes/admin/connect/cloud-panel.php:281
-#: includes/admin/features.php:152
+#: includes/admin/features.php:202
 #: includes/design/templates/edit.php:60
 #: includes/skills/templates/edit.php:247
 msgid "Save"
@@ -3701,59 +3701,225 @@ msgstr ""
 #: includes/admin/features.php:28
 #: includes/admin/features.php:29
 #: includes/admin/features.php:41
-#: includes/admin/features.php:103
+#: includes/admin/features.php:153
 msgid "Features"
 msgstr ""
 
-#: includes/admin/features.php:105
+#: includes/admin/features.php:59
+msgid "Accessibility audit"
+msgstr ""
+
+#: includes/admin/features.php:60
+msgid "Admin lock"
+msgstr ""
+
+#: includes/admin/features.php:61
+msgid "Backup status"
+msgstr ""
+
+#: includes/admin/features.php:62
+msgid "Batch run"
+msgstr ""
+
+#: includes/admin/features.php:63
+msgid "Block notes"
+msgstr ""
+
+#: includes/admin/features.php:64
+msgid "Block theme"
+msgstr ""
+
+#: includes/admin/features.php:65
+msgid "Bot access"
+msgstr ""
+
+#: includes/admin/features.php:66
+msgid "Builder quality"
+msgstr ""
+
+#: includes/admin/features.php:67
+msgid "Cache clear"
+msgstr ""
+
+#: includes/admin/features.php:68
+msgid "Changes export"
+msgstr ""
+
+#: includes/admin/features.php:69
+msgid "Content audit"
+msgstr ""
+
+#: includes/admin/features.php:70
+msgid "Database cleanup"
+msgstr ""
+
+#: includes/admin/features.php:71
+msgid "Database read"
+msgstr ""
+
+#: includes/admin/features.php:72
+msgid "Database write"
+msgstr ""
+
+#: includes/admin/features.php:73
+msgid "Forms basics"
+msgstr ""
+
+#: includes/admin/features.php:74
+msgid "Image optimization"
+msgstr ""
+
+#: includes/admin/features.php:75
+msgid "IndexNow"
+msgstr ""
+
+#: includes/admin/features.php:76
+msgid "Launch check"
+msgstr ""
+
+#: includes/admin/features.php:77
+msgid "llms.txt"
+msgstr ""
+
+#: includes/admin/features.php:78
+#: includes/kits/maintenance-mode/src/mode.php:160
+msgid "Maintenance mode"
+msgstr ""
+
+#: includes/admin/features.php:79
+msgid "Media edit"
+msgstr ""
+
+#: includes/admin/features.php:80
+msgid "Media rename"
+msgstr ""
+
+#: includes/admin/features.php:81
+msgid "Multisite"
+msgstr ""
+
+#: includes/admin/features.php:82
+msgid "404 log"
+msgstr ""
+
+#: includes/admin/features.php:83
+#: includes/admin/settings.php:145
+msgid "PageSpeed"
+msgstr ""
+
+#: includes/admin/features.php:84
+msgid "PHP compatibility"
+msgstr ""
+
+#: includes/admin/features.php:85
+msgid "Redirects"
+msgstr ""
+
+#: includes/admin/features.php:86
+msgid "Scheduled audits"
+msgstr ""
+
+#: includes/admin/features.php:87
+msgid "Search and replace"
+msgstr ""
+
+#: includes/admin/features.php:88
+msgid "Security: two-factor"
+msgstr ""
+
+#: includes/admin/features.php:89
+msgid "Security: integrity"
+msgstr ""
+
+#: includes/admin/features.php:90
+msgid "Security: live checks"
+msgstr ""
+
+#: includes/admin/features.php:91
+msgid "Security: protection"
+msgstr ""
+
+#: includes/admin/features.php:92
+msgid "Security: recovery"
+msgstr ""
+
+#: includes/admin/features.php:93
+msgid "Security: status"
+msgstr ""
+
+#: includes/admin/features.php:94
+msgid "SEO basics"
+msgstr ""
+
+#: includes/admin/features.php:95
+msgid "Site header"
+msgstr ""
+
+#: includes/admin/features.php:96
+msgid "Site issues"
+msgstr ""
+
+#: includes/admin/features.php:97
+msgid "Site Kit sharing"
+msgstr ""
+
+#: includes/admin/features.php:98
+msgid "Site tools"
+msgstr ""
+
+#: includes/admin/features.php:99
+msgid "WooCommerce basics"
+msgstr ""
+
+#: includes/admin/features.php:155
 msgid "Saved. Agents see the change on their next request."
 msgstr ""
 
-#: includes/admin/features.php:107
+#: includes/admin/features.php:157
 msgid "Not saved: wp-config.php sets this list."
 msgstr ""
 
-#: includes/admin/features.php:110
+#: includes/admin/features.php:160
 msgid "Switch off the tool groups agents do not need on this site. A switched-off group gives agents no abilities. What it already set up keeps working, and its changes can still be undone. Security groups always stay on."
 msgstr ""
 
-#: includes/admin/features.php:112
+#: includes/admin/features.php:162
 msgid "WPPILOT_KITS_OFF in wp-config.php sets this list, so it cannot be changed here."
 msgstr ""
 
-#: includes/admin/features.php:120
+#: includes/admin/features.php:170
 #: includes/admin/home.php:152
 #: includes/admin/instructions.php:338
 msgid "On"
 msgstr ""
 
-#: includes/admin/features.php:121
+#: includes/admin/features.php:171
 msgid "Group"
 msgstr ""
 
-#: includes/admin/features.php:122
+#: includes/admin/features.php:172
 msgid "Plugin"
 msgstr ""
 
-#: includes/admin/features.php:123
+#: includes/admin/features.php:173
 #: includes/admin/nav.php:149
 msgid "Abilities"
 msgstr ""
 
-#: includes/admin/features.php:124
+#: includes/admin/features.php:174
 msgid "Notes"
 msgstr ""
 
-#: includes/admin/features.php:144
+#: includes/admin/features.php:194
 #: includes/prompt-library/admin.php:230
 msgid "Pro"
 msgstr ""
 
-#: includes/admin/features.php:144
+#: includes/admin/features.php:194
 msgid "Free"
 msgstr ""
 
-#: includes/admin/features.php:146
+#: includes/admin/features.php:196
 msgid "Always on: "
 msgstr ""
 
@@ -3878,6 +4044,7 @@ msgstr ""
 
 #: includes/admin/home.php:152
 #: includes/admin/instructions.php:338
+#: includes/design/gate-settings.php:48
 msgid "Off"
 msgstr ""
 
@@ -4590,10 +4757,6 @@ msgstr ""
 
 #: includes/admin/settings.php:133
 msgid "When off, the context you wrote is kept but not sent."
-msgstr ""
-
-#: includes/admin/settings.php:145
-msgid "PageSpeed"
 msgstr ""
 
 #: includes/admin/settings.php:146
@@ -5601,6 +5764,30 @@ msgstr ""
 msgid "Designs"
 msgstr ""
 
+#: includes/design/gate-settings.php:32
+msgid "Design direction on writes"
+msgstr ""
+
+#: includes/design/gate-settings.php:33
+msgid "Check agent writes against the active design before they land. Does nothing until a design is active."
+msgstr ""
+
+#: includes/design/gate-settings.php:41
+msgid "When a write uses a colour or font the design does not list"
+msgstr ""
+
+#: includes/design/gate-settings.php:42
+msgid "Warn records the drift in the change ledger and lets the write through. Enforce refuses it and tells the agent which token to use instead. Only the palette, the type stack and the design's own Don't rules are checked here; the copy and anti-slop rules stay in wppilot/check-design, where an agent asks for a judgement rather than being blocked by one."
+msgstr ""
+
+#: includes/design/gate-settings.php:49
+msgid "Warn and record"
+msgstr ""
+
+#: includes/design/gate-settings.php:50
+msgid "Refuse the write"
+msgstr ""
+
 #: includes/design/notices.php:55
 msgid "Active design changed. If your AI client is connected, restart the conversation so it reads the new design."
 msgstr ""
@@ -6184,6 +6371,30 @@ msgstr ""
 msgid "GoBuildWP Pro security."
 msgstr ""
 
+#: includes/foreign-gate-settings.php:25
+msgid "Other MCP servers"
+msgstr ""
+
+#: includes/foreign-gate-settings.php:26
+msgid "Elementor and WooCommerce have MCP servers of their own. Their writes are always recorded in the change log; this decides whether they also need GoBuildWP's approvals."
+msgstr ""
+
+#: includes/foreign-gate-settings.php:34
+msgid "Approvals for their writes"
+msgstr ""
+
+#: includes/foreign-gate-settings.php:35
+msgid "On: a write an agent makes through another plugin's MCP server follows this site's safety profile, a destructive one waits for a person to approve it on a wp-admin link, and GoBuildWP Pro's approval queue and backup gate apply. Reads are never held. Needs WordPress 7.1."
+msgstr ""
+
+#: includes/foreign-gate-settings.php:41
+msgid "Off: record their writes only"
+msgstr ""
+
+#: includes/foreign-gate-settings.php:42
+msgid "On: apply GoBuildWP's approvals"
+msgstr ""
+
 #: includes/kits/admin-lock/src/lock.php:169
 msgid "Access restricted"
 msgstr ""
@@ -6200,10 +6411,6 @@ msgstr ""
 
 #: includes/kits/maintenance-mode/src/mode.php:138
 msgid "Down for maintenance"
-msgstr ""
-
-#: includes/kits/maintenance-mode/src/mode.php:160
-msgid "Maintenance mode"
 msgstr ""
 
 #. translators: %d: minutes until maintenance mode switches itself off.
@@ -6527,6 +6734,22 @@ msgstr ""
 msgid "Set up two-factor login"
 msgstr ""
 
+#: includes/ledger-chain-admin.php:26
+msgid "Download signed audit (NDJSON)"
+msgstr ""
+
+#: includes/ledger-chain-admin.php:31
+msgid "Verify ledger chain"
+msgstr ""
+
+#: includes/ledger-chain-admin.php:34
+msgid "The signed audit holds the whole ledger, oldest first, with each row's hash. Check it away from this site with scripts/verify-ledger-export.php from the GoBuildWP repository."
+msgstr ""
+
+#: includes/ledger-chain-admin.php:36
+msgid "Keep a copy of this site's public key somewhere this site cannot change, and pass it to the verifier with --public-key:"
+msgstr ""
+
 #: includes/mail-hold.php:411
 msgid "That email expired and was discarded."
 msgstr ""
@@ -6571,6 +6794,30 @@ msgstr ""
 
 #: includes/mcp-kill-switch.php:181
 msgid "Set: all agent endpoints are refused"
+msgstr ""
+
+#: includes/mcp/tool-modes-settings.php:28
+msgid "MCP tool list"
+msgstr ""
+
+#: includes/mcp/tool-modes-settings.php:29
+msgid "How the tool list is shaped for MCP clients. Neither switch changes what a call is allowed to do."
+msgstr ""
+
+#: includes/mcp/tool-modes-settings.php:37
+msgid "Compact tool list"
+msgstr ""
+
+#: includes/mcp/tool-modes-settings.php:38
+msgid "List only discover-abilities, get-ability-info and execute-ability, instead of one tool per ability. For clients that limit how many tools a connection may have, or that spend too much context on them. Every ability stays reachable through execute-ability."
+msgstr ""
+
+#: includes/mcp/tool-modes-settings.php:47
+msgid "Strict schemas (OpenAI)"
+msgstr ""
+
+#: includes/mcp/tool-modes-settings.php:48
+msgid "Advertise input schemas that OpenAI strict mode accepts: every object closed with additionalProperties false, every property required, optional ones nullable. Nulls sent for optional fields are dropped before the ability runs. Objects with no declared properties stay open."
 msgstr ""
 
 #. translators: %s: application name
@@ -8662,17 +8909,17 @@ msgstr ""
 msgid "Another GoBuildWP Free edition is already active. Deactivate it before activating this edition; do not uninstall it to switch editions."
 msgstr ""
 
-#: wppilot.php:352
+#: wppilot.php:354
 msgid "X"
 msgstr ""
 
 #. translators: %s: the domain the abilities were originally enabled on
-#: wppilot.php:543
+#: wppilot.php:545
 #, php-format
 msgid "GoBuildWP AI Abilities were disabled because the site domain changed (enabled on %s). Re-enable them from the Connect page if this is intentional."
 msgstr ""
 
-#: wppilot.php:738
+#: wppilot.php:740
 msgid "GoBuildWP bundles the MCP Adapter. You can safely deactivate the standalone MCP Adapter plugin."
 msgstr ""
 

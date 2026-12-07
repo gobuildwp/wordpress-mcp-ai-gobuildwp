@@ -101,5 +101,6 @@ return [
         'includes/kits/maintenance-mode/src/mode.php',
         'includes/kits/scheduled-audits/src/report.php',
         'includes/kits/admin-lock/src/lock.php',
+        'includes/mcp/tool-modes-settings.php',
     ],
 ];

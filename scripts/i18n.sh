@@ -74,8 +74,8 @@ case "$cmd" in
     rm -f "$LANG_DIR"/*.mo "$LANG_DIR"/*.json "$LANG_DIR"/*.l10n.php
     wp_cli "$ROOT" i18n make-mo languages
     wp_cli "$ROOT" i18n make-php languages
-    # --no-purge keeps the JS strings in the .po, so the .mo/.php still carry them too.
-    wp_cli "$ROOT" i18n make-json languages --no-purge --pretty-print
+    # This make-json leaves the .po as it is (no purge), so the .mo/.php keep the JS strings too.
+    wp_cli "$ROOT" i18n make-json languages --pretty-print
     ls "$LANG_DIR"
     ;;
   check)

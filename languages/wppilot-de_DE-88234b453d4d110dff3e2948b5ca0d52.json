@@ -1,0 +1,46 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:45+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/assets\/gutenberg-finalizer.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "de_DE",
+                "plural-forms": "nplurals=2; plural=(n != 1);"
+            },
+            "GoBuildWP hidden block editor": [
+                "Versteckter Block-Editor von GoBuildWP"
+            ],
+            "The hidden block editor iframe could not be used, so blocks were serialized with the block runtime of this page. Only blocks registered on this page are supported. Reason: %s": [
+                "Der versteckte Block-Editor-iframe konnte nicht verwendet werden, daher wurden die Bl\u00f6cke mit der Block-Laufzeit dieser Seite serialisiert. Nur auf dieser Seite registrierte Bl\u00f6cke werden unterst\u00fctzt. Grund: %s"
+            ],
+            "unknown.": [
+                "unbekannt."
+            ],
+            "The hidden block editor was still changing the blocks after %d second, so they were serialized as it last had them. Blocks that assign their own style ids on mount may be incomplete.": [
+                "Der versteckte Block-Editor hat die Bl\u00f6cke nach %d Sekunde noch ver\u00e4ndert, daher wurden sie im zuletzt vorliegenden Zustand serialisiert. Bl\u00f6cke, die beim Einh\u00e4ngen eigene Style-IDs vergeben, k\u00f6nnen unvollst\u00e4ndig sein.",
+                "Der versteckte Block-Editor hat die Bl\u00f6cke nach %d Sekunden noch ver\u00e4ndert, daher wurden sie im zuletzt vorliegenden Zustand serialisiert. Bl\u00f6cke, die beim Einh\u00e4ngen eigene Style-IDs vergeben, k\u00f6nnen unvollst\u00e4ndig sein."
+            ],
+            "Nothing to do. The queue is ready.": [
+                "Nichts zu tun. Die Warteschlange ist bereit."
+            ],
+            "Something needs attention. Return to the agent.": [
+                "Etwas erfordert Aufmerksamkeit. Kehre zum Agenten zur\u00fcck."
+            ],
+            "Working on queued Gutenberg changes...": [
+                "Gutenberg-\u00c4nderungen in der Warteschlange werden bearbeitet \u2026"
+            ],
+            "Working on queued Gutenberg changes (%1$d of %2$d)...": [
+                "Gutenberg-\u00c4nderungen in der Warteschlange werden bearbeitet (%1$d von %2$d) \u2026"
+            ],
+            "The queue stopped. Return to the agent.": [
+                "Die Warteschlange wurde angehalten. Kehre zum Agenten zur\u00fcck."
+            ],
+            "Queue disconnected. Reload this page.": [
+                "Warteschlange getrennt. Lade diese Seite neu."
+            ]
+        }
+    }
+}

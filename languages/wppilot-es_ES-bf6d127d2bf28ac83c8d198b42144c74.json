@@ -1,0 +1,27 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/assets\/troubleshoot.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "es_ES",
+                "plural-forms": "nplurals=2; plural=(n != 1);"
+            },
+            "%d problem": [
+                "%d problema",
+                "%d problemas"
+            ],
+            "%d warning": [
+                "%d aviso",
+                "%d avisos"
+            ],
+            "%d thing to note": [
+                "%d cosa a tener en cuenta",
+                "%d cosas a tener en cuenta"
+            ]
+        }
+    }
+}

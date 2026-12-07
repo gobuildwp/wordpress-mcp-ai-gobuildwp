@@ -1,0 +1,46 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/assets\/gutenberg-finalizer.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "es_ES",
+                "plural-forms": "nplurals=2; plural=(n != 1);"
+            },
+            "GoBuildWP hidden block editor": [
+                "Editor de bloques oculto de GoBuildWP"
+            ],
+            "The hidden block editor iframe could not be used, so blocks were serialized with the block runtime of this page. Only blocks registered on this page are supported. Reason: %s": [
+                "No se ha podido usar el iframe oculto del editor de bloques, as\u00ed que los bloques se han serializado con el motor de bloques de esta p\u00e1gina. Solo se admiten los bloques registrados en esta p\u00e1gina. Motivo: %s"
+            ],
+            "unknown.": [
+                "desconocido."
+            ],
+            "The hidden block editor was still changing the blocks after %d second, so they were serialized as it last had them. Blocks that assign their own style ids on mount may be incomplete.": [
+                "El editor de bloques oculto segu\u00eda cambiando los bloques tras %d segundo, as\u00ed que se han serializado tal como los ten\u00eda en ese momento. Los bloques que asignan sus propios ID de estilo al montarse pueden estar incompletos.",
+                "El editor de bloques oculto segu\u00eda cambiando los bloques tras %d segundos, as\u00ed que se han serializado tal como los ten\u00eda en ese momento. Los bloques que asignan sus propios ID de estilo al montarse pueden estar incompletos."
+            ],
+            "Nothing to do. The queue is ready.": [
+                "Nada que hacer. La cola est\u00e1 lista."
+            ],
+            "Something needs attention. Return to the agent.": [
+                "Algo requiere tu atenci\u00f3n. Vuelve al agente."
+            ],
+            "Working on queued Gutenberg changes...": [
+                "Procesando los cambios de Gutenberg en cola..."
+            ],
+            "Working on queued Gutenberg changes (%1$d of %2$d)...": [
+                "Procesando los cambios de Gutenberg en cola (%1$d de %2$d)..."
+            ],
+            "The queue stopped. Return to the agent.": [
+                "La cola se ha detenido. Vuelve al agente."
+            ],
+            "Queue disconnected. Reload this page.": [
+                "Cola desconectada. Recarga esta p\u00e1gina."
+            ]
+        }
+    }
+}

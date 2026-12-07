@@ -27,6 +27,7 @@ require_once __DIR__ . '/store.php';
 require_once __DIR__ . '/revisions.php';
 require_once __DIR__ . '/library.php';
 require_once __DIR__ . '/gate.php';
+require_once __DIR__ . '/gate-settings.php';
 require_once __DIR__ . '/context.php';
 require_once __DIR__ . '/contrast.php';
 require_once __DIR__ . '/distinct.php';

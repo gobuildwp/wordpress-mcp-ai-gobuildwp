@@ -1,0 +1,22 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/assets\/hub.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "it_IT",
+                "plural-forms": "nplurals=2; plural=(n != 1);"
+            },
+            "All disabled": [
+                "Tutti disattivati"
+            ],
+            "Disable the %d selected ability? You can re-enable it anytime.": [
+                "Disattivare l'abilit\u00e0 selezionata (%d)? Puoi riattivarla in qualsiasi momento.",
+                "Disattivare le %d abilit\u00e0 selezionate? Puoi riattivarle in qualsiasi momento."
+            ]
+        }
+    }
+}

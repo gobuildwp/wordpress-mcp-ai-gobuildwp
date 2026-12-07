@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.24.0
+Stable tag: 1.25.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -178,6 +178,10 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 
 == Changelog ==
 
+= 1.25.0 =
+* New: the wp-admin screens are translated into Spanish, German, French, Japanese, Brazilian Portuguese and Italian. Switch the site or your profile language and GoBuildWP follows it; the chat, Design Studio and skills editor scripts are translated too.
+* Changed: everything an AI agent reads stays in English whatever the site language: ability labels, descriptions and schemas are not in the translation files, and MCP, Abilities API and Cloud requests never load the translations.
+
 = 1.24.0 =
 * New: wppilot/bot-access-configure sets which crawler groups (search, AI answer engines, AI training) robots.txt lets in, with a dry run that shows the served file and a verdict per crawler; a real call needs confirm and can be undone.
 * New: wppilot/suggest-internal-links lists the published posts that should link to a page, with the sentence and anchor to use.
@@ -346,6 +350,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.25.0 =
+The wp-admin screens are now translated into Spanish, German, French, Japanese, Brazilian Portuguese and Italian. AI agents keep reading English.
 
 = 1.24.0 =
 SEO release: crawler access rules, internal link suggestions, IndexNow, keyword clash check, redirect CSV import and export, 307/308/451 and regex redirects, and a log of refused agent calls.

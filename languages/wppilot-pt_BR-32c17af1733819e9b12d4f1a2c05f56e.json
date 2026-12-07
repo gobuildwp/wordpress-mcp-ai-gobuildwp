@@ -1,0 +1,27 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/design\/assets\/admin.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "pt_BR",
+                "plural-forms": "nplurals=2; plural=(n > 1);"
+            },
+            "This preview is not showing the design's real fonts (%s). The site itself displays them normally. To see them here, press:": [
+                "Esta pr\u00e9via n\u00e3o est\u00e1 mostrando as fontes reais do design (%s). O pr\u00f3prio site as exibe normalmente. Para v\u00ea-las aqui, clique em:"
+            ],
+            "Preview with Google Fonts": [
+                "Visualizar com Google Fonts"
+            ],
+            "Google Fonts does not have %s.": [
+                "O Google Fonts n\u00e3o tem %s."
+            ],
+            "Copied": [
+                "Copiado"
+            ]
+        }
+    }
+}

@@ -1,0 +1,46 @@
+{
+    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "generator": "WP-CLI\/3.0.1",
+    "source": "includes\/assets\/gutenberg-finalizer.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "it_IT",
+                "plural-forms": "nplurals=2; plural=(n != 1);"
+            },
+            "GoBuildWP hidden block editor": [
+                "Editor a blocchi nascosto di GoBuildWP"
+            ],
+            "The hidden block editor iframe could not be used, so blocks were serialized with the block runtime of this page. Only blocks registered on this page are supported. Reason: %s": [
+                "Non \u00e8 stato possibile usare l'iframe nascosto dell'editor a blocchi, quindi i blocchi sono stati serializzati con il runtime dei blocchi di questa pagina. Sono supportati solo i blocchi registrati in questa pagina. Motivo: %s"
+            ],
+            "unknown.": [
+                "sconosciuto."
+            ],
+            "The hidden block editor was still changing the blocks after %d second, so they were serialized as it last had them. Blocks that assign their own style ids on mount may be incomplete.": [
+                "L'editor a blocchi nascosto stava ancora modificando i blocchi dopo %d secondo, quindi sono stati serializzati com'erano nell'ultimo stato. I blocchi che assegnano i propri id di stile al montaggio potrebbero essere incompleti.",
+                "L'editor a blocchi nascosto stava ancora modificando i blocchi dopo %d secondi, quindi sono stati serializzati com'erano nell'ultimo stato. I blocchi che assegnano i propri id di stile al montaggio potrebbero essere incompleti."
+            ],
+            "Nothing to do. The queue is ready.": [
+                "Niente da fare. La coda \u00e8 pronta."
+            ],
+            "Something needs attention. Return to the agent.": [
+                "Qualcosa richiede attenzione. Torna all'agente."
+            ],
+            "Working on queued Gutenberg changes...": [
+                "Elaborazione delle modifiche Gutenberg in coda..."
+            ],
+            "Working on queued Gutenberg changes (%1$d of %2$d)...": [
+                "Elaborazione delle modifiche Gutenberg in coda (%1$d di %2$d)..."
+            ],
+            "The queue stopped. Return to the agent.": [
+                "La coda si \u00e8 fermata. Torna all'agente."
+            ],
+            "Queue disconnected. Reload this page.": [
+                "Coda disconnessa. Ricarica questa pagina."
+            ]
+        }
+    }
+}

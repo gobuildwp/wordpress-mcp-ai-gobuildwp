@@ -27,6 +27,7 @@ final class ForeignGateTest extends TestCase
             eval('final class WP_Filter_Sentinel {}');
         }
         require_once dirname(__DIR__, 2) . '/includes/foreign-gate.php';
+        require_once dirname(__DIR__, 2) . '/includes/foreign-gate-settings.php';
     }
 
     protected function setUp(): void
