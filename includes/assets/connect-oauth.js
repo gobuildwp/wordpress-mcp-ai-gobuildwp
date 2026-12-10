@@ -240,7 +240,8 @@
     function updateOauthNameWarning(value) {
         document.getElementById('wppilot-oauth-name-warning').style.display = value.length >= 25 ? 'block' : 'none';
         var trimmed = value.trim();
-        var missing = trimmed.length > 0 && trimmed.toLowerCase().indexOf('wppilot') === -1;
+        var lower = trimmed.toLowerCase();
+        var missing = trimmed.length > 0 && lower.indexOf('gobuildwp') === -1 && lower.indexOf('wppilot') === -1;
         document.getElementById('wppilot-oauth-name-suggestion').style.display = missing ? 'block' : 'none';
     }
 

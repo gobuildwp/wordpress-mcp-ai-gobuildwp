@@ -67,6 +67,30 @@ function wppilot_current_token_id(): int
  */
 function wppilot_current_token_policy(): ?array
 {
+    $policy = wppilot_request_token_policy();
+
+    /**
+     * The policy this request runs under.
+     *
+     * Pro's approval queue replays a held call inside the approver's own wp-admin request,
+     * which carries no token. Without this the replay ran with no ceiling at all, so a
+     * Drafts-only token could get a post published by having the call held and approved.
+     * The queue returns the policy it stored when the call was held.
+     *
+     * @param array<string, mixed>|null $policy
+     */
+    $filtered = apply_filters('wppilot_current_token_policy', $policy);
+
+    return is_array($filtered) || $filtered === null ? $filtered : $policy;
+}
+
+/**
+ * The policy of the token or connection that authenticated this request, before any filter.
+ *
+ * @return array<string, mixed>|null
+ */
+function wppilot_request_token_policy(): ?array
+{
     $token_id = wppilot_current_token_id();
     if ($token_id <= 0) {
         // An OAuth app or application password with a level set on the Connect screen carries

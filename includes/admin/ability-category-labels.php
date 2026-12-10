@@ -31,6 +31,8 @@ function wppilot_ability_category_labels(): array
         return $labels;
     }
 
+    /* translators: %s: a plugin name such as Yoast SEO. A "kit" is a smaller GoBuildWP add-on for that plugin. */
+    $kit = __('%s (kit)', domain: 'wppilot');
     $labels = [
         'accessibility' => ['Accessibility', __('Accessibility', domain: 'wppilot')],
         'admin-access' => ['Admin Access', __('Admin Access', domain: 'wppilot')],
@@ -56,6 +58,7 @@ function wppilot_ability_category_labels(): array
         'docx-import' => ['Word Import', __('Word Import', domain: 'wppilot')],
         'element-visibility' => ['Element Visibility', __('Element Visibility', domain: 'wppilot')],
         'filesystem' => ['Filesystem', __('Filesystem', domain: 'wppilot')],
+        'form-notifications' => ['Form notifications', __('Form notifications', domain: 'wppilot')],
         'form-test' => ['Form tests', __('Form tests', domain: 'wppilot')],
         'ghost-mode' => ['Ghost Mode', __('Ghost Mode', domain: 'wppilot')],
         'handoff' => ['Site handoff', __('Site handoff', domain: 'wppilot')],
@@ -69,15 +72,23 @@ function wppilot_ability_category_labels(): array
         'redirects' => ['Redirects', __('Redirects', domain: 'wppilot')],
         'routines' => ['Scheduled routines', __('Scheduled routines', domain: 'wppilot')],
         'safe-updates' => ['Safe updates', __('Safe updates', domain: 'wppilot')],
+        'security' => ['Security', __('Security', domain: 'wppilot')],
         'security-2fa' => ['Two-factor login', __('Two-factor login', domain: 'wppilot')],
+        'security-connectors' => ['Security Connectors', __('Security Connectors', domain: 'wppilot')],
         'security-integrity' => ['Security integrity', __('Security integrity', domain: 'wppilot')],
         'security-live' => ['Live security', __('Live security', domain: 'wppilot')],
         'security-protection' => ['Website protection', __('Website protection', domain: 'wppilot')],
         'security-recovery' => ['Security recovery', __('Security recovery', domain: 'wppilot')],
         'seo' => ['SEO (any plugin)', __('SEO (any plugin)', domain: 'wppilot')],
+        // Pro's per-post SEO kits, beside its full Yoast SEO and Rank Math SEO categories on the same
+        // site. The Abilities screen groups by this label, so the suffix keeps the two apart.
+        'seo-rankmath' => ['Rank Math (kit)', sprintf($kit, 'Rank Math')],
+        'seo-yoast' => ['Yoast SEO (kit)', sprintf($kit, 'Yoast SEO')],
+        'site-migrate' => ['Backup & Migrate', __('Backup & Migrate', domain: 'wppilot')],
         'site-parts' => ['Site Parts', __('Site Parts', domain: 'wppilot')],
         'skill' => ['Skills', __('Skills', domain: 'wppilot')],
         'split-test' => ['Split Test', __('Split Test', domain: 'wppilot')],
+        'staging' => ['Staging', __('Staging', domain: 'wppilot')],
         'static-export' => ['Static export', __('Static export', domain: 'wppilot')],
         'stock-images' => ['Stock images', __('Stock images', domain: 'wppilot')],
         'structured-data' => ['Structured Data', __('Structured Data', domain: 'wppilot')],

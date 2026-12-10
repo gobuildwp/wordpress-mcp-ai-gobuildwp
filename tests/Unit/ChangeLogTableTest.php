@@ -10,6 +10,7 @@ namespace WPPilot\Tests\Unit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use WP_Error;
 use WPPilot_Test_Sqlite_Wpdb;
 use WPPilot_Test_State;
 
@@ -35,6 +36,12 @@ final class ChangeLogTableTest extends TestCase
 
     private mixed $savedFilters = null;
 
+    /** @var array<int, mixed> */
+    private array $savedPosts = [];
+
+    /** @var array<int, mixed> */
+    private array $savedPostMeta = [];
+
     private WPPilot_Test_Sqlite_Wpdb $db;
 
     protected function setUp(): void
@@ -43,6 +50,8 @@ final class ChangeLogTableTest extends TestCase
         $this->savedCron = WPPilot_Test_State::$cron;
         $this->savedWpdb = $GLOBALS['wpdb'] ?? null;
         $this->savedFilters = $GLOBALS['wp_filter'] ?? null;
+        $this->savedPosts = WPPilot_Test_State::$posts;
+        $this->savedPostMeta = WPPilot_Test_State::$post_meta;
         foreach ([
             WPPILOT_CHANGE_LOG_OPTION,
             WPPILOT_CHANGES_SCHEMA_OPTION,
@@ -69,6 +78,8 @@ final class ChangeLogTableTest extends TestCase
         WPPilot_Test_State::$options = $this->savedOptions;
         WPPilot_Test_State::$cron = $this->savedCron;
         $GLOBALS['wpdb'] = $this->savedWpdb;
+        WPPilot_Test_State::$posts = $this->savedPosts;
+        WPPilot_Test_State::$post_meta = $this->savedPostMeta;
         if ($this->savedFilters === null) {
             unset($GLOBALS['wp_filter']);
         } else {
@@ -113,6 +124,105 @@ final class ChangeLogTableTest extends TestCase
         self::assertSame(12.0, $stored['duration_ms']);
         self::assertEquals([$row], array_map([$this, 'unsealed'], wppilot_get_change_log()));
         self::assertArrayNotHasKey(WPPILOT_CHANGE_LOG_OPTION, WPPilot_Test_State::$options);
+    }
+
+    /**
+     * A post whose meta holds a stdClass: recorded, read back from the table, and undone, the
+     * object is put back as an object.
+     */
+    public function testAStdClassInPostMetaIsRestoredByUndo(): void
+    {
+        $this->activate();
+        $layout = new stdClass();
+        $layout->columns = 2;
+        $this->seedPost(['_layout' => [serialize($layout)], '_note' => ['before']]);
+        $this->storePostChange('std-undo', ['_layout' => [serialize(['columns' => 3])], '_note' => ['after']]);
+
+        $result = wppilot_rollback_change('std-undo');
+
+        self::assertIsArray($result, $result instanceof WP_Error ? $result->get_error_message() : '');
+        self::assertTrue($result['verified']);
+        self::assertArrayNotHasKey('not_restored', $result['details']);
+        $restored = get_post_meta(4, '_layout', true);
+        self::assertInstanceOf(stdClass::class, $restored);
+        self::assertSame(2, $restored->columns);
+        self::assertSame('before', get_post_meta(4, '_note', true));
+    }
+
+    /**
+     * An object of any other class is never instantiated by reading the ledger, and undo neither
+     * fatals on it nor guesses: that one key is left as it is on the site and named, the rest of
+     * the post is restored, and the change is not marked undone.
+     */
+    public function testAnotherClassInPostMetaIsLeftAsItIsAndNamedByUndo(): void
+    {
+        $this->activate();
+        $gadget = new ChangeLogTableMetaGadget();
+        $this->seedPost(['_gadget' => [serialize($gadget)], '_note' => ['before']]);
+        $this->storePostChange('gadget-undo', ['_gadget' => ['on the site now'], '_note' => ['after']]);
+        ChangeLogTableMetaGadget::$instantiated = 0;
+
+        $stored = wppilot_get_change('gadget-undo');
+        self::assertInstanceOf(\__PHP_Incomplete_Class::class, $stored['rollback']['snapshot']['meta']['_gadget'][0]);
+
+        $result = wppilot_rollback_change('gadget-undo');
+
+        self::assertInstanceOf(WP_Error::class, $result);
+        self::assertSame('wppilot_rollback_unverified', $result->get_error_code());
+        self::assertStringContainsString('Not restored, left as they are on the site: _gadget.', $result->get_error_message());
+        self::assertSame(['_gadget'], $result->get_error_data()['not_restored']);
+        self::assertSame('on the site now', get_post_meta(4, '_gadget', true), 'the value on the site is left alone');
+        self::assertSame('before', get_post_meta(4, '_note', true), 'the rest of the post is restored');
+        self::assertSame(0, ChangeLogTableMetaGadget::$instantiated, 'the class was never instantiated');
+        self::assertNotTrue(wppilot_get_change('gadget-undo')['rolled_back'] ?? false);
+    }
+
+    /** The kits' partial before-image (kits/post-partial) takes the same care. */
+    public function testAPartialPostRestoreLeavesAnotherClassAsItIsAndNamesIt(): void
+    {
+        require_once dirname(__DIR__, 2) . '/includes/kits/_runtime/ledger/post-partial.php';
+        $this->seedPost(['_gadget' => [serialize(new ChangeLogTableMetaGadget())], '_note' => ['before']]);
+        $captured = \WPPilot\Kits\Runtime\PostPartial\capture(4, [], ['_gadget', '_note']);
+        self::assertIsArray($captured);
+        // As the ledger hands it back: only stdClass is recreated.
+        $snapshot = unserialize(serialize($captured), ['allowed_classes' => ['stdClass']]);
+        ChangeLogTableMetaGadget::$instantiated = 0;
+
+        WPPilot_Test_State::$post_meta[4] = ['_gadget' => ['on the site now'], '_note' => ['after']];
+        $result = \WPPilot\Kits\Runtime\PostPartial\restore(['snapshot' => $snapshot]);
+
+        self::assertIsArray($result);
+        self::assertSame(['_gadget'], $result['not_restored']);
+        self::assertFalse($result['verified']);
+        self::assertSame('on the site now', get_post_meta(4, '_gadget', true));
+        self::assertSame('before', get_post_meta(4, '_note', true));
+        self::assertSame(0, ChangeLogTableMetaGadget::$instantiated);
+    }
+
+    /** @param array<string, list<string>> $meta Raw meta, as the postmeta table holds it. */
+    private function seedPost(array $meta): void
+    {
+        require_once dirname(__DIR__) . '/doubles/kit-site.php';
+        $post = new \WP_Post();
+        $post->ID = 4;
+        $post->post_type = 'post';
+        $post->post_title = 'Title';
+        $post->post_content = 'Content';
+        WPPilot_Test_State::$posts[4] = $post;
+        WPPilot_Test_State::$post_meta[4] = $meta;
+    }
+
+    /**
+     * Record a change to post 4 as the plugin does: before-image first, then the write, then the row.
+     *
+     * @param array<string, list<string>> $after Raw meta the change leaves on the site.
+     */
+    private function storePostChange(string $id, array $after): void
+    {
+        $snapshot = wppilot_snapshot_post(4);
+        self::assertIsArray($snapshot);
+        WPPilot_Test_State::$post_meta[4] = $after;
+        wppilot_store_change($this->row($id, rollback: ['reversible' => true, 'type' => 'restore-post', 'snapshot' => $snapshot]));
     }
 
     /**
@@ -587,5 +697,26 @@ final class ChangeLogTableTest extends TestCase
             $row('d', '2026-09-27T09:00:00+00:00', 'wppilot/update-media', ['client' => 'claude-code'], group: 'g1', reversible: false),
             $row('e', 'not a date', 'wppilot/update-post', ['label' => 'Claude Desktop']),
         ];
+    }
+}
+
+/**
+ * A post-meta object of a class the ledger must never recreate. Counts every instantiation, by
+ * constructor or by unserialize() (__wakeup), so a test can prove reading a row made none.
+ */
+final class ChangeLogTableMetaGadget
+{
+    public static int $instantiated = 0;
+
+    public string $payload = 'kept';
+
+    public function __construct()
+    {
+        self::$instantiated++;
+    }
+
+    public function __wakeup(): void
+    {
+        self::$instantiated++;
     }
 }

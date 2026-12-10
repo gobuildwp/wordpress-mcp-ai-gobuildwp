@@ -17,22 +17,82 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @return array{providers: list<array{id: string, name: string, configured: bool, models: list<array{id: string, name: string, supports_image_input: bool}>}>, default: array{provider: string, model: string}}|WP_Error
+ * @return array{providers: list<array<string, mixed>>, default: array{provider: string, model: string}, last_model: array{provider: string, model: string}}|WP_Error
  */
 // @mago-expect lint:cyclomatic-complexity
-function wppilot_chat_list_text_models(): array|WP_Error
+function wppilot_chat_list_text_models(bool $force_refresh = false): array|WP_Error
 {
-    if (
-        !class_exists('WordPress\\AiClient\\AiClient')
-        || !class_exists('WordPress\\AiClient\\Messages\\DTO\\Message')
-        || !class_exists('WordPress\\AiClient\\Messages\\DTO\\MessagePart')
-        || !class_exists('WordPress\\AiClient\\Files\\DTO\\File')
-        || !class_exists('WordPress\\AiClient\\Messages\\Enums\\MessageRoleEnum')
-        || !class_exists('WordPress\\AiClient\\Providers\\Models\\DTO\\ModelConfig')
-        || !class_exists('WordPress\\AiClient\\Providers\\Models\\DTO\\ModelRequirements')
-        || !class_exists('WordPress\\AiClient\\Providers\\Models\\Enums\\CapabilityEnum')
-        || !wppilot_chat_native_tools_available()
-    ) {
+    $ai_client_ready =
+        class_exists('WordPress\\AiClient\\AiClient')
+        && class_exists('WordPress\\AiClient\\Messages\\DTO\\Message')
+        && class_exists('WordPress\\AiClient\\Messages\\DTO\\MessagePart')
+        && class_exists('WordPress\\AiClient\\Files\\DTO\\File')
+        && class_exists('WordPress\\AiClient\\Messages\\Enums\\MessageRoleEnum')
+        && class_exists('WordPress\\AiClient\\Providers\\Models\\DTO\\ModelConfig')
+        && class_exists('WordPress\\AiClient\\Providers\\Models\\DTO\\ModelRequirements')
+        && class_exists('WordPress\\AiClient\\Providers\\Models\\Enums\\CapabilityEnum')
+        && wppilot_chat_native_tools_available();
+
+    $providers = [];
+    $seen_ids = [];
+
+    if ($ai_client_ready) {
+        try {
+            $registry = \WordPress\AiClient\AiClient::defaultRegistry();
+            if (!method_exists($registry, 'getRegisteredProviderIds')) {
+                return new WP_Error(
+                    'wppilot_chat_missing_provider_registry',
+                    __('WordPress AI Client provider discovery is not available.', domain: 'wppilot'),
+                    ['status' => 503],
+                );
+            }
+
+            $requirements = wppilot_chat_text_model_requirements();
+            $image_requirements = wppilot_chat_image_model_requirements();
+
+            foreach ($registry->getRegisteredProviderIds() as $provider_id) {
+                if ($provider_id === '') {
+                    continue;
+                }
+
+                $configured = method_exists($registry, 'isProviderConfigured')
+                    ? $registry->isProviderConfigured($provider_id)
+                    : true;
+                $provider_name = wppilot_chat_provider_name($registry, $provider_id);
+
+                $models = [];
+                if ($configured) {
+                    $models = wppilot_chat_provider_model_rows($registry, $provider_id, $requirements, $image_requirements);
+                }
+
+                $seen_ids[$provider_id] = true;
+                $providers[] = [
+                    'id' => $provider_id,
+                    'name' => $provider_name,
+                    'configured' => $configured,
+                    'models' => $models,
+                ];
+            }
+        } catch (Throwable $e) {
+            return new WP_Error('wppilot_chat_model_discovery_failed', $e->getMessage(), ['status' => 500]);
+        }
+    }
+
+    $extra_configured = false;
+    if (function_exists('wppilot_chat_list_extra_providers')) {
+        foreach (wppilot_chat_list_extra_providers($force_refresh) as $extra) {
+            $extra_id = (string) ($extra['id'] ?? '');
+            if ($extra_id === '' || isset($seen_ids[$extra_id])) {
+                continue;
+            }
+            if (!empty($extra['configured']) && !empty($extra['models'])) {
+                $extra_configured = true;
+            }
+            $providers[] = $extra;
+        }
+    }
+
+    if (!$ai_client_ready && !$extra_configured) {
         return new WP_Error(
             'wppilot_chat_missing_ai_client',
             __('WordPress AI Client native function calling model discovery is not available.', domain: 'wppilot'),
@@ -40,60 +100,20 @@ function wppilot_chat_list_text_models(): array|WP_Error
         );
     }
 
-    try {
-        $registry = \WordPress\AiClient\AiClient::defaultRegistry();
-        if (!method_exists($registry, 'getRegisteredProviderIds')) {
-            return new WP_Error(
-                'wppilot_chat_missing_provider_registry',
-                __('WordPress AI Client provider discovery is not available.', domain: 'wppilot'),
-                ['status' => 503],
-            );
-        }
+    $user_id = function_exists('get_current_user_id') ? get_current_user_id() : 0;
+    $last_model = function_exists('wppilot_chat_get_user_last_model')
+        ? wppilot_chat_get_user_last_model($user_id)
+        : ['provider' => '', 'model' => ''];
 
-        $requirements = wppilot_chat_text_model_requirements();
-        $image_requirements = wppilot_chat_image_model_requirements();
+    $default = function_exists('wppilot_chat_resolve_default_model')
+        ? wppilot_chat_resolve_default_model($providers, $user_id)
+        : ['provider' => '', 'model' => ''];
 
-        $providers = [];
-        $default_provider = '';
-        $default_model = '';
-        foreach ($registry->getRegisteredProviderIds() as $provider_id) {
-            if ($provider_id === '') {
-                continue;
-            }
-
-            $configured = method_exists($registry, 'isProviderConfigured')
-                ? $registry->isProviderConfigured($provider_id)
-                : true;
-            $provider_name = wppilot_chat_provider_name($registry, $provider_id);
-
-            $models = [];
-            if ($configured) {
-                $models = wppilot_chat_provider_model_rows($registry, $provider_id, $requirements, $image_requirements);
-            }
-
-            if ($default_provider === '' && $models !== []) {
-                $default_provider = $provider_id;
-                $default_model = $models[0]['id'];
-            }
-
-            $providers[] = [
-                'id' => $provider_id,
-                'name' => $provider_name,
-                'configured' => $configured,
-                'models' => $models,
-            ];
-        }
-
-        return [
-            'providers' => $providers,
-            'default' => [
-                'provider' => $default_provider,
-                'model' => $default_model,
-            ],
-        ];
-    } catch (Throwable $e) {
-        return new WP_Error('wppilot_chat_model_discovery_failed', $e->getMessage(), ['status' => 500]);
-    }
+    return [
+        'providers' => $providers,
+        'default' => $default,
+        'last_model' => $last_model,
+    ];
 }
 
 function wppilot_chat_text_model_requirements(): object

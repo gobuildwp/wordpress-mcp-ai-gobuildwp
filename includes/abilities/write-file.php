@@ -192,6 +192,10 @@ function wppilot_write_file($input)
         $full_content = $existing . $content;
     }
 
+    if (!$created && is_file($resolved) && function_exists('wppilot_fs_backup_file')) {
+        wppilot_fs_backup_file($resolved, 'write');
+    }
+
     // Lint, temp-file-and-rename, then a loopback check that puts the old file back on a fatal.
     // See includes/file-write-guard.php.
     $written = wppilot_guarded_write_file($resolved, $full_content);

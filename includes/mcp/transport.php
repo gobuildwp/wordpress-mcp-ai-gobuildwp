@@ -52,6 +52,7 @@ const DISPATCH_PRIORITY = 25;
  */
 function is_mcp_route(string $route): bool
 {
+    $route = '/' . ltrim(strtolower($route), '/');
     foreach (['/mcp/wppilot', '/mcp/wppilot-oauth', '/mcp/mcp-adapter-default-server'] as $base) {
         if ($route === $base || str_starts_with($route, $base . '/')) {
             return true;
@@ -70,6 +71,7 @@ function is_mcp_route(string $route): bool
  */
 function route_is_served(string $route): bool
 {
+    $route = '/' . ltrim(strtolower($route), '/');
     if ($route === '/mcp/wppilot-oauth' || str_starts_with($route, '/mcp/wppilot-oauth/')) {
         return function_exists('wppilot_oauth_transport_allowed') && \wppilot_oauth_transport_allowed();
     }
@@ -313,6 +315,7 @@ function list_tools(): array
     $tools = [];
     // Compact mode lists the three discovery meta-tools and nothing else; see tool-modes.php.
     $compact = function_exists('WPPilot\Mcp\compact_tools_enabled') && compact_tools_enabled();
+    $preset = function_exists('wppilot_mcp_get_preset') ? \wppilot_mcp_get_preset() : 'full';
 
     /** @var mixed $ability */
     foreach (wp_get_abilities() as $ability) {
@@ -340,6 +343,14 @@ function list_tools(): array
         if (function_exists('wppilot_safety_profile_allows_ability') && !\wppilot_safety_profile_allows_ability(
             $ability,
         )) {
+            continue;
+        }
+
+        if (
+            $preset !== 'full'
+            && function_exists('wppilot_mcp_ability_object_allowed_by_preset')
+            && !\wppilot_mcp_ability_object_allowed_by_preset($ability, $preset)
+        ) {
             continue;
         }
 

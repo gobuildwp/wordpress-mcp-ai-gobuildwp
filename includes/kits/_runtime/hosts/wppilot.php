@@ -107,6 +107,10 @@ final class WPPilotHost implements Host, ProfileGate
         if ($point === 'cloud-sign') {
             return [$this, 'sign_cloud_payload'];
         }
+        if ($point === 'cloud-signing') {
+            // Stored GoBuildWP Cloud Ed25519 verification key metadata for signed transfer grants.
+            return function_exists('gobuildwp_cloud_signing_stored') ? \gobuildwp_cloud_signing_stored() : null;
+        }
         if ($point === 'cloud-verified') {
             // Whether this request is a GoBuildWP Cloud call whose signature verified (Security Guardian R3).
             return function_exists('gobuildwp_cloud_request_verified') && \gobuildwp_cloud_request_verified();

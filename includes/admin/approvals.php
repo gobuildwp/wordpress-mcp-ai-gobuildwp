@@ -37,7 +37,7 @@ function wppilot_approvals_register_nav(mixed $map): mixed
     if (!is_array($map)) {
         return $map;
     }
-    $map[WPPILOT_APPROVALS_PAGE] = ['label' => __('Approvals', domain: 'wppilot'), 'group' => 'activity'];
+    $map[WPPILOT_APPROVALS_PAGE] = ['label' => __('Approval rules', domain: 'wppilot'), 'group' => 'activity'];
 
     return $map;
 }
@@ -198,7 +198,7 @@ function wppilot_approvals_render_page(): void
     wppilot_render_admin_header();
     ?>
     <div class="wrap">
-        <h1><?php esc_html_e('Approvals', domain: 'wppilot'); ?></h1>
+        <h1><?php echo esc_html(wppilot_nav_label(WPPILOT_APPROVALS_PAGE, fallback: __('Approval rules', domain: 'wppilot'))); ?></h1>
         <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only flags from this page's own redirects.
         if (isset($_GET['saved'])) { ?>
             <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Always-ask list saved.', domain: 'wppilot'); ?></p></div>
@@ -329,7 +329,7 @@ function wppilot_approvals_render_page(): void
                             <td><?php echo esc_html($row['agent']); ?></td>
                             <td><?php echo esc_html(wppilot_approvals_user_label((int) $row['user_id'])); ?></td>
                             <td><?php echo esc_html(wppilot_approvals_user_label((int) $row['actor_id'])); ?></td>
-                            <td><?php echo esc_html($row['detail']); ?><?php if ($row['input_sha256'] !== '') { ?><br><code title="<?php echo esc_attr($row['input_sha256']); ?>"><?php echo esc_html(substr($row['input_sha256'], 0, 12)); ?></code><?php } ?></td>
+                            <td><?php echo esc_html(str_starts_with($row['event'], 'mail-') && function_exists('wppilot_held_mail_log_detail_text') ? wppilot_held_mail_log_detail_text($row['detail']) : $row['detail']); ?><?php if ($row['input_sha256'] !== '') { ?><br><code title="<?php echo esc_attr($row['input_sha256']); ?>"><?php echo esc_html(substr($row['input_sha256'], 0, 12)); ?></code><?php } ?></td>
                         </tr>
                     <?php } ?>
                     </tbody>

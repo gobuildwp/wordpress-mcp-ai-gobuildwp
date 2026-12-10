@@ -128,11 +128,11 @@ rather than appearing as a white screen.
 
 ## What is registered on a fresh install
 
-GoBuildWP ships 271 abilities, plus one MCP prompt per saved skill. Not all of
+GoBuildWP ships 283 abilities, plus one MCP prompt per saved skill. Not all of
 them register everywhere: the WooCommerce, SEO, form, backup and security
 abilities appear only while their plugin is active, and developer abilities
 only under Developer Full Access, so a fresh install on the default profile
-registers 186. They are grouped into a
+registers 187. They are grouped into a
 single **WordPress** category on the Abilities screen and can be switched off
 individually: content, taxonomies, media, comments, menus, revisions, user
 reads, allowlisted site settings, the plugin and theme lifecycle, Gutenberg

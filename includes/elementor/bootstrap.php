@@ -129,6 +129,8 @@ function load(): void
             'wppilot-build-page.php',
             'wppilot-manage-page-settings.php',
             'wppilot-clear-document-cache.php',
+            'wppilot-element-manager.php',
+            'wppilot-global-variables.php',
         ] as $file
     ) {
         if (is_readable($dir . $file)) {

@@ -2085,6 +2085,7 @@ function wppilot_rollback_change(string $id, bool $force = false): array|WP_Erro
     }
     if (($result['verified'] ?? false) !== true) {
         $mismatched = is_array($result['mismatched'] ?? null) ? array_slice($result['mismatched'], 0, 12) : [];
+        $not_restored = is_array($result['not_restored'] ?? null) ? array_slice($result['not_restored'], 0, 12) : [];
         return new WP_Error(
             'wppilot_rollback_unverified',
             __('Rollback ran but the observed state did not match the before-image.', domain: 'wppilot')
@@ -2092,6 +2093,11 @@ function wppilot_rollback_change(string $id, bool $force = false): array|WP_Erro
                     /* translators: %s: comma-separated field names */
                     __('Still different: %s.', domain: 'wppilot'),
                     implode(', ', array_map('strval', $mismatched)),
+                ) : '')
+                . ($not_restored !== [] ? ' ' . sprintf(
+                    /* translators: %s: comma-separated custom field (post meta) names */
+                    __('Not restored, left as they are on the site: %s. Their saved values hold objects GoBuildWP does not recreate.', domain: 'wppilot'),
+                    implode(', ', array_map('strval', $not_restored)),
                 ) : ''),
             $result,
         );
@@ -2235,12 +2241,23 @@ function wppilot_restore_post_snapshot(array $snapshot): array|WP_Error
         return $updated;
     }
     $excluded_meta_keys = wppilot_string_list($snapshot['excluded_meta_keys'] ?? []);
+    // A value holding an object of a class other than stdClass was read back as
+    // __PHP_Incomplete_Class (wppilot_change_unserialize()). It cannot be written back faithfully
+    // and wp_slash() fatals on it, so that key is left as it is on the site and named instead.
+    $not_restored = [];
+    // @mago-expect analysis:mixed-assignment -- Only the shape of each value is inspected.
+    foreach (wppilot_string_keyed_array($snapshot['meta'] ?? []) as $key => $values) {
+        if (wppilot_change_holds_incomplete_object($values)) {
+            $not_restored[] = (string) $key;
+        }
+    }
     // @mago-expect analysis:mixed-assignment -- Full post meta is normalized before reading its keys.
     $current_meta_value = get_post_meta($post_id);
     $current_meta = is_array($current_meta_value) ? $current_meta_value : [];
     foreach (array_keys($current_meta) as $key) {
         if (
             in_array((string) $key, $excluded_meta_keys, strict: true)
+            || in_array((string) $key, $not_restored, strict: true)
             || wppilot_post_meta_is_live_counter((string) ($post['post_type'] ?? ''), (string) $key)
         ) {
             continue;
@@ -2251,7 +2268,10 @@ function wppilot_restore_post_snapshot(array $snapshot): array|WP_Error
     foreach (wppilot_string_keyed_array($snapshot['meta'] ?? []) as $key => $values) {
         // A before-image recorded before the counters were left out still carries them; the live
         // row was kept above, so adding the stale value would leave the product with two.
-        if (wppilot_post_meta_is_live_counter((string) ($post['post_type'] ?? ''), (string) $key)) {
+        if (
+            wppilot_post_meta_is_live_counter((string) ($post['post_type'] ?? ''), (string) $key)
+            || in_array((string) $key, $not_restored, strict: true)
+        ) {
             continue;
         }
         // @mago-expect analysis:mixed-assignment -- Individual post-meta values are intentionally opaque.
@@ -2284,12 +2304,39 @@ function wppilot_restore_post_snapshot(array $snapshot): array|WP_Error
         'observed_fingerprint' => $actual,
         'verified' => $verified,
     ];
+    if ($not_restored !== []) {
+        $result['not_restored'] = $not_restored;
+    }
     if (!$verified && is_array($observed)) {
         // Which fields still differ, by name only: "did not match" alone gives a person nothing to
         // look at, and values would copy site content into the change log.
         $result['mismatched'] = wppilot_post_snapshot_mismatch($snapshot, $observed);
     }
     return $result;
+}
+
+/**
+ * Whether a before-image value holds an object read back as __PHP_Incomplete_Class, at any depth.
+ *
+ * Only inspects: get_object_vars() reads an incomplete object's properties without loading its class.
+ */
+function wppilot_change_holds_incomplete_object(mixed $value): bool
+{
+    if ($value instanceof __PHP_Incomplete_Class) {
+        return true;
+    }
+    if (is_object($value)) {
+        $value = get_object_vars($value);
+    }
+    if (is_array($value)) {
+        // @mago-expect analysis:mixed-assignment -- Nested values are opaque; only their type matters.
+        foreach ($value as $item) {
+            if (wppilot_change_holds_incomplete_object($item)) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 /**

@@ -247,6 +247,59 @@ final class HeldMailTest extends TestCase
         self::assertSame(['Reply-To: z@example.com'], wppilot_held_mail_normalise(['headers' => ['Reply-To' => 'z@example.com']])['headers']);
     }
 
+    public function testLogDetailIsStoredAsDataNotAnEnglishSentence(): void
+    {
+        $detail = wppilot_held_mail_log_detail('a@example.com', 'Reset', 'expired');
+        self::assertSame(['to' => 'a@example.com', 'subject' => 'Reset', 'reason' => 'expired'], json_decode($detail, true));
+        self::assertStringNotContainsString('Not sent', $detail);
+        self::assertStringNotContainsString('To ', $detail);
+        self::assertSame(['to' => 'a@example.com', 'subject' => 'Hi'], json_decode(wppilot_held_mail_log_detail('a@example.com', 'Hi'), true));
+    }
+
+    public function testLogDetailFitsTheColumnAndStillDecodes(): void
+    {
+        $to = implode(', ', array_fill(0, 30, 'someone@example.com'));
+        $subject = str_repeat('Ünïcödé "quoted" \\ ', 30);
+        $detail = wppilot_held_mail_log_detail($to, $subject, 'too_large');
+        self::assertLessThanOrEqual(WPPILOT_HELD_MAIL_LOG_DETAIL_MAX, mb_strlen($detail));
+        $data = json_decode($detail, true);
+        self::assertIsArray($data, 'a clipped detail must still be valid JSON');
+        self::assertSame('too_large', $data['reason']);
+        self::assertStringStartsWith('someone@example.com', $data['to']);
+    }
+
+    public function testLogDetailRendersAsASentence(): void
+    {
+        self::assertSame('To a@example.com: Reset', wppilot_held_mail_log_detail_text(wppilot_held_mail_log_detail('a@example.com', 'Reset')));
+        self::assertSame(
+            'Not sent: held for 7 days with no decision. To a@example.com: Reset',
+            wppilot_held_mail_log_detail_text(wppilot_held_mail_log_detail('a@example.com', 'Reset', 'expired')),
+        );
+        self::assertSame(
+            'The held email queue is full, so it was not sent. To a@example.com: S',
+            wppilot_held_mail_log_detail_text(wppilot_held_mail_log_detail('a@example.com', 'S', 'full')),
+        );
+        self::assertSame('To a@example.com:', wppilot_held_mail_log_detail_text(wppilot_held_mail_log_detail('a@example.com', '')));
+    }
+
+    public function testOldEnglishRowsAreRecognised(): void
+    {
+        // The shape wppilot_held_mail_log() wrote before the detail became data. Rendering goes
+        // back through __(), so each part is looked up in the admin's language.
+        self::assertSame('To a@example.com: Reset: now', wppilot_held_mail_log_detail_text('To a@example.com: Reset: now'));
+        self::assertSame(
+            'Not sent: held for 7 days with no decision. To a@example.com: Old',
+            wppilot_held_mail_log_detail_text('Not sent: held for 7 days with no decision. To a@example.com: Old'),
+        );
+        self::assertSame(
+            'Too large to hold, so it was not sent. To a@example.com: Big',
+            wppilot_held_mail_log_detail_text('Too large to hold, so it was not sent. To a@example.com: Big'),
+        );
+        self::assertSame('To a@example.com:', wppilot_held_mail_log_detail_text('To a@example.com:'));
+        self::assertSame('something else', wppilot_held_mail_log_detail_text('something else'));
+        self::assertSame('{"broken', wppilot_held_mail_log_detail_text('{"broken'));
+    }
+
     private function hold(string $subject): string
     {
         wppilot_held_mail_enter_ability();

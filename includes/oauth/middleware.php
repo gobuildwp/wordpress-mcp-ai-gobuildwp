@@ -606,11 +606,19 @@ function oauth_identity_may_use_route(string $route, string $method): bool
     if (request_identity_via() === 'token' && is_any_mcp_route($route)) {
         return true;
     }
-    // GoBuildWP Cloud's routes, under the old and the new namespace. Any token
-    // identity gets past this boundary; the routes' own permission callback then
-    // admits only the token that was paired with the Cloud. See includes/cloud/rest.php.
+    // GoBuildWP Cloud's routes, under the old and the new namespace (plus direct site-to-site
+    // transfer orchestration routes). Any token identity gets past this boundary; the routes' own
+    // permission callback then admits only the token that was paired with the Cloud or a verified
+    // transfer grant. See includes/cloud/rest.php and Pro's site-migrate transfer-rest.php.
     // @mago-expect lint:no-insecure-comparison -- credential kind, not a secret.
-    if (request_identity_via() === 'token' && (str_starts_with($route, '/wppilot/v1/cloud/') || str_starts_with($route, '/gobuildwp/v1/cloud/'))) {
+    if (
+        request_identity_via() === 'token'
+        && (
+            str_starts_with($route, '/wppilot/v1/cloud/')
+            || str_starts_with($route, '/gobuildwp/v1/cloud/')
+            || str_starts_with($route, '/wppilot/v1/site-transfer/')
+        )
+    ) {
         return true;
     }
     if ($route === '/wp-abilities/v1/abilities') {

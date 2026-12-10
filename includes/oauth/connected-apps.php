@@ -15,7 +15,7 @@ function register(): void
 {
     $hook = add_submenu_page(
         parent_slug: '',
-        page_title: 'Connected Apps',
+        page_title: __('Connected Apps', domain: 'wppilot'),
         menu_title: '',
         capability: \wppilot_manage_capability(),
         menu_slug: 'wppilot-connected-apps',

@@ -469,6 +469,13 @@ function wppilot_safety_filter_ability_permission(
         return $scope_error;
     }
 
+    if (function_exists('wppilot_mcp_check_ability_preset')) {
+        $preset_check = wppilot_mcp_check_ability_preset($ability);
+        if ($preset_check instanceof WP_Error) {
+            return $preset_check;
+        }
+    }
+
     $drafts_error = function_exists('wppilot_drafts_only_input_error') ? wppilot_drafts_only_input_error($ability_name, $input) : null;
     if ($drafts_error !== null) {
         return $drafts_error;
@@ -529,12 +536,14 @@ function wppilot_ability_requires_confirmation(WP_Ability $ability, mixed $input
  * member may be included in its `parameters` object. It is removed before the target
  * ability validates input unless that ability declares its own confirm property.
  *
- * @param array<string, mixed> $args
- * @return array<string, mixed>|WP_Error
+ * A WP_Error from an earlier listener (a Pro guardrail shares this priority) is passed on as is.
+ *
+ * @param array<string, mixed>|WP_Error|mixed $args
+ * @return array<string, mixed>|WP_Error|mixed
  */
-function wppilot_safety_pre_mcp_tool_call(array $args, string $tool_name): array|WP_Error
+function wppilot_safety_pre_mcp_tool_call(mixed $args, string $tool_name): mixed
 {
-    if ($tool_name !== 'mcp-adapter-execute-ability') {
+    if (!is_array($args) || $tool_name !== 'mcp-adapter-execute-ability') {
         return $args;
     }
 
@@ -593,6 +602,13 @@ function wppilot_safety_check_ability(WP_Ability $ability): bool|WP_Error
     $scope_error = function_exists('wppilot_agent_scope_error') ? wppilot_agent_scope_error($ability) : null;
     if ($scope_error !== null) {
         return $scope_error;
+    }
+
+    if (function_exists('wppilot_mcp_check_ability_preset')) {
+        $preset_check = wppilot_mcp_check_ability_preset($ability);
+        if ($preset_check instanceof WP_Error) {
+            return $preset_check;
+        }
     }
 
     if (wppilot_safety_profile_allows_ability($ability)) {

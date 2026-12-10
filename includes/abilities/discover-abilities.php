@@ -77,6 +77,7 @@ wp_register_ability('mcp-adapter/discover-abilities', [
     },
     'execute_callback' => static function (): array {
         $ability_list = [];
+        $preset = function_exists('wppilot_mcp_get_preset') ? wppilot_mcp_get_preset() : 'full';
         foreach (wp_get_abilities() as $ability) {
             $meta = wppilot_ability_meta($ability);
             // GoBuildWP's exposure rule on its own servers, so this list matches the modern
@@ -85,6 +86,14 @@ wp_register_ability('mcp-adapter/discover-abilities', [
                 continue;
             }
             if (wppilot_ability_mcp_type($meta) !== 'tool') {
+                continue;
+            }
+            if (
+                $preset !== 'full'
+                && $ability instanceof \WP_Ability
+                && function_exists('wppilot_mcp_ability_object_allowed_by_preset')
+                && !wppilot_mcp_ability_object_allowed_by_preset($ability, $preset)
+            ) {
                 continue;
             }
             $ability_list[] = [

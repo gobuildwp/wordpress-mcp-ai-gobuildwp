@@ -238,8 +238,44 @@ smoke_check(wppilot_drafts_only_filter_post_data(['post_status' => 'inherit'])['
 smoke_check(wppilot_drafts_only_filter_empty_content(false, ['ID' => 11, 'post_type' => 'page']) === true, 'backstop let a live post update through');
 smoke_check(wppilot_drafts_only_filter_empty_content(false, ['ID' => 10, 'post_type' => 'post']) === false, 'backstop refused a draft update');
 smoke_check(wppilot_drafts_only_filter_empty_content(false, ['ID' => 0, 'post_type' => 'post']) === false, 'backstop refused a new post');
+// Pro holds a request as a published wppilot_approval record and its queue counts only that
+// status; forced to draft, the request was "held" but never reached the owner's queue.
+smoke_check(wppilot_drafts_only_internal_post_types() === ['wppilot_approval'], 'approval records are not internal by default');
+$smoke_held = wppilot_drafts_only_filter_post_data(['post_type' => 'wppilot_approval', 'post_status' => 'publish']);
+smoke_check($smoke_held['post_status'] === 'publish', 'backstop drafted a held approval request');
+smoke_check(wppilot_drafts_only_filter_empty_content(false, ['ID' => 11, 'post_type' => 'wppilot_approval']) === false, 'backstop refused an approval record update');
+smoke_check(wppilot_drafts_only_filter_post_data(['post_type' => 'page', 'post_status' => 'publish'])['post_status'] === 'draft', 'backstop skipped a page');
+add_filter('wppilot_drafts_only_internal_post_types', static fn(): string => 'not-a-list');
+smoke_check(wppilot_drafts_only_internal_post_types() === ['wppilot_approval'], 'a bad filter value dropped the default');
+remove_all_filters('wppilot_drafts_only_internal_post_types');
+add_filter('wppilot_drafts_only_internal_post_types', static fn(): array => ['post', '', 7]);
+smoke_check(wppilot_drafts_only_internal_post_types() === ['post'], 'empty or non-string internal types kept');
+remove_all_filters('wppilot_drafts_only_internal_post_types');
 smoke_use_token(null);
 smoke_check(wppilot_drafts_only_filter_post_data(['post_status' => 'publish'])['post_status'] === 'publish', 'backstop ran without a drafts token');
+
+// Pro's approval queue replays a held call in the approver's request, which has no token, and
+// puts the caller's stored policy back through this filter. Without it an approved Drafts-only
+// call published; `post_status` was also unread, so a publishing call reached the queue at all.
+add_filter('wppilot_current_token_policy', static fn(): array => ['id' => 7, 'name' => 't', 'scope' => null, 'ceiling' => 'drafts'], 99);
+smoke_check(wppilot_drafts_only_active(), 'the replayed policy did not apply the caller\'s ceiling');
+smoke_check(wppilot_request_token_policy() === null, 'the replay filter changed the raw request policy');
+smoke_check(wppilot_drafts_only_input_error('wppilot/create-post', ['post_status' => 'publish']) instanceof WP_Error, 'post_status publish allowed under Drafts only');
+smoke_check(wppilot_drafts_only_input_error('wppilot/update-post', ['post_id' => 10, 'post_status' => 'future']) instanceof WP_Error, 'post_status future allowed on update under Drafts only');
+smoke_check(wppilot_drafts_only_input_error('wppilot/create-post', ['status' => 'draft', 'post_status' => 'publish']) instanceof WP_Error, 'a publishing post_status hid behind status draft');
+smoke_check(wppilot_drafts_only_input_error('wppilot/create-post', ['post_status' => 'pending']) === null, 'post_status pending refused under Drafts only');
+smoke_check(wppilot_drafts_only_filter_post_data(['post_status' => 'publish'])['post_status'] === 'draft', 'backstop did not apply under the replayed policy');
+$smoke_replay_error = wppilot_drafts_only_input_error('wppilot/create-post', ['status' => 'publish']);
+smoke_check($smoke_replay_error instanceof WP_Error && str_contains($smoke_replay_error->get_error_message(), 'access token'), 'a replayed token refusal was worded as a connection level');
+remove_all_filters('wppilot_current_token_policy');
+add_filter('wppilot_current_token_policy', static fn(): array => ['id' => 0, 'name' => 'App', 'scope' => null, 'ceiling' => 'drafts', 'connection' => 'password:abc:1', 'level' => 'Drafts only'], 99);
+$smoke_replay_error = wppilot_drafts_only_input_error('wppilot/create-post', ['status' => 'publish']);
+smoke_check($smoke_replay_error instanceof WP_Error && str_contains($smoke_replay_error->get_error_message(), 'Connect screen'), 'a replayed connection refusal was not worded as a connection level');
+remove_all_filters('wppilot_current_token_policy');
+smoke_check(!wppilot_drafts_only_active() && wppilot_current_token_policy() === null, 'the ceiling outlived the replay filter');
+add_filter('wppilot_current_token_policy', static fn(): string => 'junk');
+smoke_check(wppilot_current_token_policy() === null, 'a non-array filter value replaced the request policy');
+remove_all_filters('wppilot_current_token_policy');
 
 // ---------------------------------------------------------------------------------------------
 // 4b. New-app approval.

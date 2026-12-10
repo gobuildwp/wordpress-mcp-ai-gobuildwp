@@ -46,6 +46,32 @@ function wppilot_cloud_register_routes(): void
         'permission_callback' => 'wppilot_cloud_rest_permission',
     ]);
 
+    register_rest_route('wppilot/v1', '/cloud/whitelabel', [
+        [
+            'methods' => 'GET',
+            'callback' => 'wppilot_cloud_rest_get_whitelabel',
+            'permission_callback' => 'wppilot_cloud_rest_permission',
+        ],
+        [
+            'methods' => 'POST',
+            'callback' => 'wppilot_cloud_rest_post_whitelabel',
+            'permission_callback' => 'wppilot_cloud_rest_permission',
+        ],
+    ]);
+
+    register_rest_route('wppilot/v1', '/cloud/presets', [
+        [
+            'methods' => 'GET',
+            'callback' => 'wppilot_cloud_rest_get_presets',
+            'permission_callback' => 'wppilot_cloud_rest_permission',
+        ],
+        [
+            'methods' => 'POST',
+            'callback' => 'wppilot_cloud_rest_post_presets',
+            'permission_callback' => 'wppilot_cloud_rest_permission',
+        ],
+    ]);
+
     register_rest_route('gobuildwp/v1', '/cloud/inventory', [
         'methods' => 'GET',
         'callback' => 'gobuildwp_cloud_rest_inventory',
@@ -139,6 +165,8 @@ function wppilot_cloud_rest_status(): WP_REST_Response|WP_Error
         'cloud_signing' => gobuildwp_cloud_signing_status(),
         // Hours a new restore point is kept; the Cloud sends cloud/retention when its plan differs.
         'snapshot_hours' => function_exists('wppilot_restore_point_hours') ? wppilot_restore_point_hours() : 0,
+        'mcp_preset' => function_exists('wppilot_mcp_get_preset') ? wppilot_mcp_get_preset(0) : 'full',
+        'whitelabel' => function_exists('wppilot_whitelabel_settings') ? wppilot_whitelabel_settings() : null,
     ];
     // Still no key: the heartbeat queued here brings it within one more status check, not the hour.
     gobuildwp_cloud_heartbeat_for_key();
@@ -202,4 +230,104 @@ function wppilot_cloud_rest_unlink(): WP_REST_Response
     }
 
     return new WP_REST_Response(['ok' => true], 200);
+}
+
+/**
+ * GET /wppilot/v1/cloud/whitelabel: read the site's current white-label settings.
+ */
+function wppilot_cloud_rest_get_whitelabel(): WP_REST_Response|WP_Error
+{
+    if (wppilot_cloud_link() === null) {
+        return new WP_Error('wppilot_cloud_forbidden', __('This site is not connected to GoBuildWP Cloud.', domain: 'wppilot'), [
+            'status' => 403,
+        ]);
+    }
+
+    $settings = function_exists('wppilot_whitelabel_settings') ? wppilot_whitelabel_settings() : [];
+
+    return new WP_REST_Response(['whitelabel' => $settings], 200);
+}
+
+/**
+ * POST /wppilot/v1/cloud/whitelabel: apply fleet-wide white-label settings pushed from Cloud.
+ */
+function wppilot_cloud_rest_post_whitelabel(WP_REST_Request $request): WP_REST_Response|WP_Error
+{
+    if (wppilot_cloud_link() === null) {
+        return new WP_Error('wppilot_cloud_forbidden', __('This site is not connected to GoBuildWP Cloud.', domain: 'wppilot'), [
+            'status' => 403,
+        ]);
+    }
+
+    $body = $request->get_json_params();
+    if (!is_array($body)) {
+        return new WP_Error('wppilot_whitelabel_invalid', __('Send white-label settings as a JSON object.', domain: 'wppilot'), [
+            'status' => 400,
+        ]);
+    }
+
+    if (!function_exists('wppilot_whitelabel_save')) {
+        return new WP_Error('wppilot_whitelabel_unavailable', __('White-labeling is unavailable on this site.', domain: 'wppilot'), [
+            'status' => 501,
+        ]);
+    }
+
+    $saved = wppilot_whitelabel_save($body);
+
+    return new WP_REST_Response(['ok' => true, 'whitelabel' => $saved], 200);
+}
+
+/**
+ * GET /wppilot/v1/cloud/presets: list available MCP tool presets and the site's active preset.
+ */
+function wppilot_cloud_rest_get_presets(WP_REST_Request $request): WP_REST_Response|WP_Error
+{
+    if (wppilot_cloud_link() === null) {
+        return new WP_Error('wppilot_cloud_forbidden', __('This site is not connected to GoBuildWP Cloud.', domain: 'wppilot'), [
+            'status' => 403,
+        ]);
+    }
+
+    $token_id_param = $request->get_param('token_id');
+    $token_id = is_numeric($token_id_param) ? (int) $token_id_param : 0;
+
+    return new WP_REST_Response([
+        'default_preset' => function_exists('wppilot_mcp_get_preset') ? wppilot_mcp_get_preset(0) : 'full',
+        'active_preset' => function_exists('wppilot_mcp_get_preset') ? wppilot_mcp_get_preset($token_id > 0 ? $token_id : 0) : 'full',
+        'presets' => function_exists('wppilot_mcp_presets') ? wppilot_mcp_presets() : [],
+        'token_presets' => function_exists('wppilot_mcp_token_presets') ? wppilot_mcp_token_presets() : [],
+    ], 200);
+}
+
+/**
+ * POST /wppilot/v1/cloud/presets: update the site-wide or per-token MCP tool preset.
+ */
+function wppilot_cloud_rest_post_presets(WP_REST_Request $request): WP_REST_Response|WP_Error
+{
+    if (wppilot_cloud_link() === null) {
+        return new WP_Error('wppilot_cloud_forbidden', __('This site is not connected to GoBuildWP Cloud.', domain: 'wppilot'), [
+            'status' => 403,
+        ]);
+    }
+
+    $body = $request->get_json_params();
+    if (!is_array($body) || !is_string($body['preset'] ?? null)) {
+        return new WP_Error('wppilot_invalid_preset', __('Send {"preset": "<preset_id>"} as JSON.', domain: 'wppilot'), [
+            'status' => 400,
+        ]);
+    }
+
+    if (!function_exists('wppilot_mcp_save_preset')) {
+        return new WP_Error('wppilot_presets_unavailable', __('MCP presets are unavailable on this site.', domain: 'wppilot'), [
+            'status' => 501,
+        ]);
+    }
+
+    $token_id = isset($body['token_id']) && is_numeric($body['token_id']) ? (int) $body['token_id'] : null;
+    $result = wppilot_mcp_save_preset((string) $body['preset'], $token_id);
+    if ($result instanceof WP_Error) {
+        return $result;
+    }
+
+    return new WP_REST_Response(['ok' => true] + $result, 200);
 }

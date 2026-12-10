@@ -131,6 +131,32 @@ function read_filters(array $source): array
     return $filters;
 }
 
+/**
+ * The screen's filters as the change log reads them.
+ *
+ * The date fields pick a day in the site's timezone, the one this screen shows times in, while the
+ * log reads a bare date as a UTC day. So a bare date becomes the start or end of that site day,
+ * with its offset; anything else is passed through.
+ *
+ * @param array<string, mixed> $filters
+ * @return array<string, mixed>
+ */
+function log_filters(array $filters): array
+{
+    foreach (['since' => '00:00:00', 'until' => '23:59:59'] as $key => $time) {
+        $value = (string) ($filters[$key] ?? '');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
+            continue;
+        }
+        try {
+            $filters[$key] = (new \DateTimeImmutable($value . ' ' . $time, wp_timezone()))->format('Y-m-d\TH:i:sP');
+        } catch (\Exception $e) {
+            unset($filters[$key]);
+        }
+    }
+    return $filters;
+}
+
 function handle_undo(): void
 {
     require_capability_and_nonce('wppilot_changes_undo');
@@ -159,7 +185,7 @@ function handle_undo_matching(): void
     // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in require_capability_and_nonce().
     $filters = read_filters($_POST);
     $filters['status'] = 'undoable';
-    $matching = \wppilot_count_change_log($filters);
+    $matching = \wppilot_count_change_log(log_filters($filters));
     if ($matching === 0) {
         redirect_with_notice('info', __('Nothing matching those filters can be undone.', domain: 'wppilot'), $filters);
     }
@@ -171,7 +197,7 @@ function handle_undo_matching(): void
             UNDO_MATCHING_MAX,
         ), $filters);
     }
-    $rows = \wppilot_query_change_log($filters, UNDO_MATCHING_MAX);
+    $rows = \wppilot_query_change_log(log_filters($filters), UNDO_MATCHING_MAX);
     $result = \wppilot_rollback_changes(array_map(static fn(array $row): string => (string) ($row['id'] ?? ''), $rows));
     unset($filters['status']);
     redirect_with_notice(summary_notice_type($result), summary_message($result), $filters);
@@ -304,6 +330,7 @@ function handle_export(): void
  */
 function export_rows(array $filters): array
 {
+    $filters = log_filters($filters);
     $rows = [];
     $seen = [];
     for ($offset = 0; ; $offset += EXPORT_PAGE) {

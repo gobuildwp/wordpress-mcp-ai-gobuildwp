@@ -120,6 +120,7 @@ require_once __DIR__ . '/includes/capabilities.php';
 require_once __DIR__ . '/includes/environment.php';
 require_once __DIR__ . '/includes/app-password-blockers.php';
 require_once __DIR__ . '/includes/agent-context.php';
+require_once __DIR__ . '/includes/admin/whitelabel.php';
 require_once __DIR__ . '/includes/admin/nav.php';
 require_once __DIR__ . '/includes/admin/ui.php';
 require_once __DIR__ . '/includes/abilities/registry.php';
@@ -186,7 +187,7 @@ add_filter('rest_post_dispatch', callback: 'wppilot_harden_rest_response', prior
 // these modules answer MCP 2026-07-28, which removed the handshake and sessions
 // entirely. The dispatcher only claims a request that carries modern per-request
 // _meta, so legacy traffic reaches the adapter untouched.
-foreach (['protocol', 'errors', 'headers', 'results', 'discover', 'tool-modes', 'tool-modes-settings', 'transport', 'confirmation'] as $wppilot_mcp_module) {
+foreach (['protocol', 'errors', 'headers', 'results', 'discover', 'presets', 'tool-modes', 'tool-modes-settings', 'transport', 'confirmation'] as $wppilot_mcp_module) {
     require_once __DIR__ . '/includes/mcp/' . $wppilot_mcp_module . '.php';
 }
 unset($wppilot_mcp_module);
@@ -258,6 +259,9 @@ require_once __DIR__ . '/includes/admin/confirm.php';
 require_once __DIR__ . '/includes/admin/device.php';
 require_once __DIR__ . '/includes/admin/dashboard.php';
 require_once __DIR__ . '/includes/admin/home.php';
+require_once __DIR__ . '/includes/admin/themes.php';
+require_once __DIR__ . '/includes/admin/backups.php';
+require_once __DIR__ . '/includes/admin/screens.php';
 require_once __DIR__ . '/includes/admin/notifications.php';
 require_once __DIR__ . '/includes/preview/bootstrap.php';
 if (is_admin()) {
@@ -280,6 +284,7 @@ require_once __DIR__ . '/includes/lifecycle.php';
 wppilot_register_lifecycle_hooks();
 
 add_action('plugins_loaded', callback: 'wppilot_safety_maybe_install', priority: 4);
+add_filter('mcp_adapter_pre_tool_call', callback: 'wppilot_mcp_pre_tool_call_preset_gate', priority: 4, accepted_args: 2);
 add_filter('mcp_adapter_pre_tool_call', callback: 'wppilot_safety_pre_mcp_tool_call', priority: 5, accepted_args: 2);
 wppilot_read_mode_register_hooks();
 wppilot_agents_pause_register_hooks();
@@ -313,8 +318,8 @@ wppilot_register_wordpress_compatibility_notice();
 wppilot_boot_ability_rest_surface();
 wppilot_register_ability_policy_hook();
 require_once __DIR__ . '/includes/chat/chat.php';
+require_once __DIR__ . '/includes/admin/admin-bar.php';
 
-add_action('admin_post_wppilot_toggle_ai_abilities', callback: 'wppilot_handle_admin_bar_toggle');
 add_action('admin_post_wppilot_download_mcpb', callback: 'wppilot_handle_download_mcpb');
 
 
@@ -329,9 +334,7 @@ add_filter('wppilot_discover_abilities_instructions', callback: 'wppilot_inject_
 
 
 
-add_action('admin_bar_menu', callback: 'wppilot_register_admin_bar_toggle', priority: 999);
-add_action('admin_enqueue_scripts', callback: 'wppilot_enqueue_admin_bar_toggle_assets');
-add_action('wp_enqueue_scripts', callback: 'wppilot_enqueue_admin_bar_toggle_assets');
+wppilot_admin_bar_register_hooks();
 
 // Optional dev mock for the external-skills source. Gitignored. Loaded
 // only when the constant is set (e.g. in wp-config.php) so it never ships
@@ -349,6 +352,9 @@ add_filter(
     'plugin_row_meta',
     /** @param string[] $plugin_meta */
     static function (array $plugin_meta, string $plugin_file): array {
+        if (function_exists('wppilot_hide_brand_links') && wppilot_hide_brand_links()) {
+            return $plugin_meta;
+        }
         if ($plugin_file === plugin_basename(__FILE__)) {
             $plugin_meta[] =
                 '<a href="https://x.com/gobuildwp" target="_blank" rel="noopener noreferrer">'
@@ -418,6 +424,14 @@ add_action('admin_enqueue_scripts', static function (string $hook): void {
             [],
             WPPILOT_VERSION,
         );
+        // The workspace look (cream page, navy top bar, lamps): tokens and components
+        // layered over admin.css, so every screen sheet that depends on admin.css follows.
+        wp_enqueue_style(
+            'wppilot-workspace',
+            (string) WPPILOT_PLUGIN_URL . 'includes/assets/workspace.css',
+            ['wppilot-admin'],
+            WPPILOT_VERSION,
+        );
     }
 
     if ($hook === 'wppilot_page_wppilot-abilities') {
@@ -427,16 +441,7 @@ add_action('admin_enqueue_scripts', static function (string $hook): void {
             ['wppilot-admin'],
             WPPILOT_VERSION,
         );
-        // phpcs:disable WordPress.WP.EnqueuedResourceParameters.NotInFooter -- `args: true` IS the in_footer flag; the sniff cannot read PHP named arguments.
-        wp_enqueue_script(
-            'wppilot-hub-admin',
-            (string) WPPILOT_PLUGIN_URL . 'includes/assets/hub.js',
-            [],
-            WPPILOT_VERSION,
-            args: true,
-        );
-
-        // phpcs:enable WordPress.WP.EnqueuedResourceParameters.NotInFooter
+        wppilot_enqueue_admin_script('wppilot-hub-admin', 'hub.js');
     }
 
     if ($hook === 'wppilot_page_wppilot-sandbox') {
@@ -458,7 +463,7 @@ add_action(
         // Top-level menu item (shows the Connect page).
         add_menu_page(
             page_title: wppilot_nav_label('wppilot-connect'),
-            menu_title: 'GoBuildWP',
+            menu_title: function_exists('wppilot_menu_label') ? wppilot_menu_label() : 'GoBuildWP',
             capability: wppilot_manage_capability(),
             menu_slug: 'wppilot-connect',
             callback: 'wppilot_render_home_page',

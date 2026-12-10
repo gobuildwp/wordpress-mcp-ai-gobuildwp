@@ -66,7 +66,7 @@ Every connection method also offers its setup as a ready-made prompt for an AI c
 
 = See what is connected =
 
-The Overview screen names the AI clients actually talking to your site, identified by what each one reported when it connected, not by a label you typed, along with how it authenticated, when it first and last called, and how many requests it has made.
+The Dashboard screen names the AI clients actually talking to your site, identified by what each one reported when it connected, not by a label you typed, along with how it authenticated, when it first and last called, and how many requests it has made.
 
 = Also included =
 
@@ -107,7 +107,7 @@ Builds downloaded from gobuildwp.com can send anonymous usage data to gobuildwp.
 2. Open **GoBuildWP → Connect** and turn on AI abilities.
 3. Choose a safety profile. Production Safe is the default and is the right choice for a live site.
 4. Pick your authentication method and your AI client, then copy the generated configuration into it.
-5. Use the client once. **GoBuildWP → Overview** will show it connected.
+5. Use the client once. **GoBuildWP → Dashboard** will show it connected.
 
 If something does not work, **GoBuildWP → Diagnostics** runs the same checks a client does and tells you what to fix.
 
@@ -125,7 +125,7 @@ No. GoBuildWP is the server. Your AI client, Claude, Cursor, Codex or another, c
 
 = Which WordPress and PHP versions are required? =
 
-The MCP server requires WordPress 6.9 or newer and PHP 8.0 or newer, and is tested against WordPress 7.1. GoBuildWP Chat additionally requires WordPress 7.0 or newer and a configured AI provider; on WordPress 6.9 the MCP server continues to work while Chat reports that it is unavailable.
+The MCP server requires WordPress 6.9 or newer and PHP 8.0 or newer, and is tested against WordPress 7.2. GoBuildWP Chat additionally requires WordPress 7.0 or newer and a configured AI provider; on WordPress 6.9 the MCP server continues to work while Chat reports that it is unavailable.
 
 = Can I control which abilities are exposed? =
 
@@ -159,7 +159,7 @@ New content is created as a draft unless you ask for publication explicitly, and
 
 == Screenshots ==
 
-1. Overview: the AI clients connected to your site, how they authenticated, and how much they call.
+1. Dashboard: the AI clients connected to your site, how they authenticated, and how much they call.
 2. Connect, generated configuration for your AI client, for OAuth, an application password, or an access token.
 3. Settings, every site-wide switch in one place.
 4. Abilities: every ability exposed to agents, grouped by provider, each one switchable.

@@ -167,13 +167,36 @@ if (!function_exists('metadata_exists')) {
     }
 }
 
+if (!function_exists('kit_test_unslash_deep')) {
+    /**
+     * What add_metadata() does to a value first: wp_unslash(), which is map_deep(). Like core it walks
+     * into objects and writes each property back, which throws on an __PHP_Incomplete_Class.
+     */
+    function kit_test_unslash_deep(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            foreach ($value as $index => $item) {
+                $value[$index] = kit_test_unslash_deep($item);
+            }
+        } elseif (is_object($value)) {
+            foreach (get_object_vars($value) as $name => $item) {
+                $value->$name = kit_test_unslash_deep($item);
+            }
+        } elseif (is_string($value)) {
+            $value = stripslashes($value);
+        }
+
+        return $value;
+    }
+}
+
 if (!function_exists('update_post_meta')) {
     function update_post_meta(int $post_id, string $meta_key, mixed $meta_value, mixed $prev_value = ''): int|bool
     {
         if (Kit_Test_Site::$refuse_meta_writes) {
             return false;
         }
-        $value = (string) maybe_serialize(is_string($meta_value) ? wp_unslash($meta_value) : $meta_value);
+        $value = (string) maybe_serialize(kit_test_unslash_deep($meta_value));
         // As core: writing the value already stored changes nothing and reports false.
         if ((WPPilot_Test_State::$post_meta[$post_id][$meta_key] ?? null) === [$value]) {
             return false;
@@ -189,7 +212,7 @@ if (!function_exists('add_post_meta')) {
         if (Kit_Test_Site::$refuse_meta_writes) {
             return false;
         }
-        $value = (string) maybe_serialize(is_string($meta_value) ? wp_unslash($meta_value) : $meta_value);
+        $value = (string) maybe_serialize(kit_test_unslash_deep($meta_value));
         WPPilot_Test_State::$post_meta[$post_id][$meta_key][] = $value;
         return count(WPPilot_Test_State::$post_meta[$post_id][$meta_key]);
     }

@@ -35,7 +35,7 @@ function registry(): array
         'user-cpt' => [
             'id' => 'user-cpt',
             'priority' => USER_CPT_PRIORITY,
-            'label' => 'User',
+            'label' => __('User', domain: 'wppilot'),
             'loader' => __NAMESPACE__ . '\\load_user_cpt',
         ],
     ];

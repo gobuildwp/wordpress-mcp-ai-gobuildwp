@@ -55,6 +55,12 @@ function wppilot_chat_discover_tools(): array
         ];
     }
 
+    if (function_exists('wppilot_chat_builtin_tools')) {
+        foreach (wppilot_chat_builtin_tools() as $builtin_tool) {
+            $tools[] = $builtin_tool;
+        }
+    }
+
     usort($tools, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));
 
     return $tools;
@@ -293,6 +299,16 @@ function wppilot_chat_build_function_declarations(array $tools): array|WP_Error
             $spec['description'],
             $spec['schema'],
         );
+    }
+
+    if (function_exists('wppilot_chat_builtin_tool_specs')) {
+        foreach (wppilot_chat_builtin_tool_specs() as $spec) {
+            $declarations[] = new \WordPress\AiClient\Tools\DTO\FunctionDeclaration(
+                $spec['name'],
+                $spec['description'],
+                $spec['schema'],
+            );
+        }
     }
 
     return $declarations;

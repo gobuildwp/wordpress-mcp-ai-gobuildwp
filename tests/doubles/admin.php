@@ -28,10 +28,30 @@ if (!function_exists('admin_url')) {
 }
 
 if (!function_exists('add_query_arg')) {
-    /** @param array<string, string> $args */
-    function add_query_arg(array $args, string $url): string
+    /**
+     * Both of WordPress's forms: add_query_arg(array $args, $url) and add_query_arg($key, $value, $url).
+     * Like WordPress, a key the URL already carries is replaced rather than repeated.
+     */
+    function add_query_arg(mixed ...$args): string
     {
-        return $url . (str_contains($url, '?') ? '&' : '?') . http_build_query($args);
+        if (is_array($args[0])) {
+            $params = $args[0];
+            $url = (string) ($args[1] ?? '');
+        } else {
+            $params = [(string) $args[0] => $args[1] ?? ''];
+            $url = (string) ($args[2] ?? '');
+        }
+
+        $query_start = strpos($url, '?');
+        if ($query_start !== false) {
+            $existing = [];
+            parse_str(substr($url, $query_start + 1), $existing);
+            if (array_intersect_key($params, $existing) !== []) {
+                return substr($url, 0, $query_start) . '?' . http_build_query(array_merge($existing, $params));
+            }
+        }
+
+        return $url . ($query_start !== false ? '&' : '?') . http_build_query($params);
     }
 }
 

@@ -121,6 +121,7 @@ function runtime_capabilities(): array
 
     $tools = 0;
     $prompts = 0;
+    $preset = function_exists('wppilot_mcp_get_preset') ? \wppilot_mcp_get_preset() : 'full';
 
     /** @var mixed $ability */
     foreach (wp_get_abilities() as $ability) {
@@ -131,6 +132,14 @@ function runtime_capabilities(): array
 
         if (\wppilot_ability_mcp_type($meta) === 'prompt') {
             ++$prompts;
+            continue;
+        }
+        if (
+            $preset !== 'full'
+            && $ability instanceof \WP_Ability
+            && function_exists('wppilot_mcp_ability_object_allowed_by_preset')
+            && !\wppilot_mcp_ability_object_allowed_by_preset($ability, $preset)
+        ) {
             continue;
         }
         ++$tools;

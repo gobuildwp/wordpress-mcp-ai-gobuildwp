@@ -33,7 +33,7 @@ function register(array $sources): array
     $sources[SOURCE_ID] = [
         'id' => SOURCE_ID,
         'priority' => 12,
-        'label' => 'Kits',
+        'label' => __('Kits', domain: 'wppilot'),
         'loader' => __NAMESPACE__ . '\\load',
     ];
     return $sources;

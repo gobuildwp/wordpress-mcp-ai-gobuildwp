@@ -104,9 +104,13 @@ function wppilot_drafts_only_post_type_refused(string $post_type): bool
 
 function wppilot_drafts_only_error(string $message, string $ability_name): WP_Error
 {
+    // Named from the policy in force, not this request's token: an approval replay has no token
+    // but runs under the stored policy of the token or connection that made the call.
+    $policy = function_exists('wppilot_current_token_policy') ? wppilot_current_token_policy() : null;
+
     return new WP_Error(
         'wppilot_drafts_only',
-        $message . ' ' . (function_exists('wppilot_current_token_id') && wppilot_current_token_id() <= 0
+        $message . ' ' . (is_array($policy) && isset($policy['connection'])
             ? __('The connection behind this request is at the level "Drafts only"; the site owner sets that on the GoBuildWP Connect screen. Do not retry.', domain: 'wppilot')
             : __('The access token behind this request is capped at Drafts only; the site owner sets that on the token. Do not retry.', domain: 'wppilot')),
         ['status' => 403, 'ability' => $ability_name, 'ceiling' => WPPILOT_DRAFTS_ONLY_CEILING],
@@ -169,8 +173,17 @@ function wppilot_drafts_only_input_error(string $ability_name, mixed $input): ?W
     }
     $input = is_array($input) ? $input : [];
 
-    $status = isset($input['status']) && is_string($input['status']) ? $input['status'] : '';
-    if ($status !== '' && !in_array($status, wppilot_drafts_only_statuses(), strict: true)) {
+    // `post_status` is an accepted alias of `status` (see create-post.php); reading only one
+    // let the other through to the approval queue with a publishing status.
+    $status = '';
+    foreach (['status', 'post_status'] as $key) {
+        $value = isset($input[$key]) && is_string($input[$key]) ? $input[$key] : '';
+        if ($value !== '' && !in_array($value, wppilot_drafts_only_statuses(), strict: true)) {
+            $status = $value;
+            break;
+        }
+    }
+    if ($status !== '') {
         return wppilot_drafts_only_error(
             sprintf(
                 /* translators: %s: post status */
@@ -226,6 +239,27 @@ function wppilot_drafts_only_input_error(string $ability_name, mixed $input): ?W
 }
 
 /**
+ * Record types the plugin keeps for itself, which the Drafts-only backstops leave alone.
+ *
+ * Pro stores a request held for approval as a `wppilot_approval` post with status `publish`,
+ * and its queue only counts that status. Forcing it to `draft` told the agent "held for
+ * approval" while the owner's queue stayed empty, so the request could never be decided.
+ * These records are never shown to visitors, which is all Drafts-only protects.
+ *
+ * @return list<string>
+ */
+function wppilot_drafts_only_internal_post_types(): array
+{
+    /** @var mixed $types */
+    $types = apply_filters('wppilot_drafts_only_internal_post_types', ['wppilot_approval']);
+    if (!is_array($types)) {
+        return ['wppilot_approval'];
+    }
+
+    return array_values(array_filter($types, static fn(mixed $t): bool => is_string($t) && $t !== ''));
+}
+
+/**
  * Backstop: whatever wrote it, a post saved during a Drafts-only request is not published.
  *
  * @param array<string, mixed> $data
@@ -234,6 +268,10 @@ function wppilot_drafts_only_input_error(string $ability_name, mixed $input): ?W
 function wppilot_drafts_only_filter_post_data(mixed $data): mixed
 {
     if (!is_array($data) || !wppilot_drafts_only_active()) {
+        return $data;
+    }
+    $type = is_string($data['post_type'] ?? null) ? $data['post_type'] : '';
+    if ($type !== '' && in_array($type, wppilot_drafts_only_internal_post_types(), strict: true)) {
         return $data;
     }
     $status = is_string($data['post_status'] ?? null) ? $data['post_status'] : 'draft';
@@ -262,7 +300,7 @@ function wppilot_drafts_only_filter_empty_content(mixed $maybe_empty, mixed $pos
     }
     $post_id = isset($postarr['ID']) && is_numeric($postarr['ID']) ? (int) $postarr['ID'] : 0;
     $type = is_string($postarr['post_type'] ?? null) ? $postarr['post_type'] : '';
-    if ($type === 'revision') {
+    if ($type === 'revision' || in_array($type, wppilot_drafts_only_internal_post_types(), strict: true)) {
         return $maybe_empty;
     }
 

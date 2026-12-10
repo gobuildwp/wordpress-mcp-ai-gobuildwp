@@ -77,7 +77,7 @@ function register_nav(mixed $map): mixed
     if (!is_array($map)) {
         return $map;
     }
-    $map[PAGE_SLUG] = ['label' => __('Preview', domain: 'wppilot'), 'group' => 'agent'];
+    $map[PAGE_SLUG] = ['label' => __('Proposed changes', domain: 'wppilot'), 'group' => 'review'];
     return $map;
 }
 

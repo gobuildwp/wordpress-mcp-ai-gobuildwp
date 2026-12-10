@@ -156,6 +156,48 @@ function wppilot_upload_link_used_key(string $link_id): string
 }
 
 /**
+ * Atomically claim a single-use upload link before preparing or writing to disk.
+ */
+function wppilot_claim_upload_link(string $link_id, int $expires_at): bool
+{
+    $key = wppilot_upload_link_used_key($link_id);
+    if (get_transient($key) !== false) {
+        return false;
+    }
+
+    $ttl = max(60, $expires_at - time() + 60);
+    if (function_exists('wp_using_ext_object_cache') && wp_using_ext_object_cache() && function_exists('wp_cache_add')) {
+        return wp_cache_add($key, '1', 'transient', $ttl);
+    }
+
+    if (function_exists('add_option')) {
+        // Claim the DB transient row atomically so concurrent requests cannot race past get_transient().
+        add_option('_transient_timeout_' . $key, (string) (time() + $ttl), '', false);
+        if (!add_option('_transient_' . $key, '1', '', false)) {
+            return false;
+        }
+        return true;
+    }
+
+    return set_transient($key, '1', $ttl);
+}
+
+/**
+ * Release an upload-link claim after an early non-write validation failure.
+ */
+function wppilot_release_upload_link(string $link_id): void
+{
+    $key = wppilot_upload_link_used_key($link_id);
+    if (function_exists('delete_transient')) {
+        delete_transient($key);
+    }
+    if (function_exists('delete_option')) {
+        delete_option('_transient_' . $key);
+        delete_option('_transient_timeout_' . $key);
+    }
+}
+
+/**
  * Handle a signed upload request.
  *
  * @return array|WP_Error
@@ -180,13 +222,20 @@ function wppilot_handle_signed_upload(WP_REST_Request $request)
         return $access;
     }
 
+    $link_id = (string) $payload['link_id'];
+    if (!wppilot_claim_upload_link($link_id, (int) $payload['expires_at'])) {
+        return new WP_Error('upload_token_used', 'This upload link was already used. Create a new one for another upload.', ['status' => 401]);
+    }
+
     $destination = wppilot_prepare_upload_destination($payload);
     if (is_wp_error($destination)) {
+        wppilot_release_upload_link($link_id);
         return $destination;
     }
 
     $source = wppilot_open_upload_source($request);
     if (is_wp_error($source)) {
+        wppilot_release_upload_link($link_id);
         return $source;
     }
 
@@ -208,9 +257,6 @@ function wppilot_handle_signed_upload(WP_REST_Request $request)
     if (is_wp_error($result)) {
         return $result;
     }
-
-    // Spent once a file was written; a failed attempt can still be retried with the same link.
-    set_transient(wppilot_upload_link_used_key((string) $payload['link_id']), '1', max(60, (int) $payload['expires_at'] - time() + 60));
 
     clearstatcache(clear_realpath_cache: true, filename: $destination['path']);
 

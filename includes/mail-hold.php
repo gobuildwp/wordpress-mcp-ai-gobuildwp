@@ -49,6 +49,9 @@ const WPPILOT_HELD_MAIL_MAX = 200;
 /** A mail whose subject, body and headers together are larger than this is refused, not sent. */
 const WPPILOT_HELD_MAIL_MAX_BYTES = 1048576;
 
+/** The approval log's detail column holds this many characters. */
+const WPPILOT_HELD_MAIL_LOG_DETAIL_MAX = 255;
+
 /**
  * Whether the hold is switched on. On by default; only an explicit off value turns it off.
  */
@@ -303,21 +306,92 @@ function wppilot_held_mail_forget(string $id): void
 /**
  * Write one queue event to the approval log, when the log is loaded.
  *
+ * The detail is stored as data (recipients, subject, reason code), not as a sentence, so the
+ * Approvals screen can say it in the admin's language: wppilot_held_mail_log_detail_text().
+ *
  * @param array<string, mixed> $entry
+ * @param string $reason A reason code: 'expired', 'too_large' or 'full'. Empty when there is none.
  */
-function wppilot_held_mail_log(string $event, array $entry, int $actor_id = 0, string $detail = ''): void
+function wppilot_held_mail_log(string $event, array $entry, int $actor_id = 0, string $reason = ''): void
 {
     if (!function_exists('wppilot_approval_log_record')) {
         return;
     }
-    $summary = trim('To ' . (string) ($entry['to'] ?? '') . ': ' . (string) ($entry['subject'] ?? ''));
     wppilot_approval_log_record($event, [
         'ability' => (string) ($entry['ability'] ?? ''),
         'user_id' => (int) ($entry['user_id'] ?? 0),
         'actor_id' => $actor_id,
         'agent' => (string) ($entry['agent'] ?? ''),
-        'detail' => $detail !== '' ? $detail . ' ' . $summary : $summary,
+        'detail' => wppilot_held_mail_log_detail((string) ($entry['to'] ?? ''), (string) ($entry['subject'] ?? ''), $reason),
     ]);
+}
+
+/**
+ * The approval log detail for a mail event: a small JSON object.
+ *
+ * The column is 255 characters and a clipped JSON string would not decode, so the subject, then
+ * the recipients, are shortened until the whole object fits.
+ */
+function wppilot_held_mail_log_detail(string $to, string $subject, string $reason = ''): string
+{
+    $fields = ['to' => wppilot_held_mail_clip($to, max: 255), 'subject' => wppilot_held_mail_clip($subject, max: 255)];
+    if ($reason !== '') {
+        $fields['reason'] = wppilot_held_mail_clip($reason, max: 32);
+    }
+    $length = static fn(string $value): int => function_exists('mb_strlen') ? mb_strlen($value) : strlen($value);
+    $encode = static fn(array $value): string => (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    foreach (['subject', 'to'] as $key) {
+        while (($over = $length($encode($fields)) - WPPILOT_HELD_MAIL_LOG_DETAIL_MAX) > 0 && $fields[$key] !== '') {
+            $fields[$key] = wppilot_held_mail_clip($fields[$key], max(0, $length($fields[$key]) - $over));
+        }
+    }
+
+    return $encode($fields);
+}
+
+/**
+ * The approval log detail of a mail event, in the reader's language. For wp-admin only.
+ *
+ * Reads the JSON detail written by wppilot_held_mail_log(), and the English sentence rows logged
+ * before it ("[reason sentence ]To <recipients>: <subject>"). Anything else comes back unchanged.
+ */
+function wppilot_held_mail_log_detail_text(string $detail): string
+{
+    $reasons = [
+        'expired' => ['Not sent: held for 7 days with no decision.', __('Not sent: held for 7 days with no decision.', domain: 'wppilot')],
+        'too_large' => ['Too large to hold, so it was not sent.', __('Too large to hold, so it was not sent.', domain: 'wppilot')],
+        'full' => ['The held email queue is full, so it was not sent.', __('The held email queue is full, so it was not sent.', domain: 'wppilot')],
+    ];
+    $sentence = static function (string $to, string $subject, string $reason) use ($reasons): string {
+        /* translators: 1: the email's recipient addresses, 2: the email's subject line. */
+        $summary = trim(sprintf(__('To %1$s: %2$s', domain: 'wppilot'), $to, $subject));
+        if ($reason === '') {
+            return $summary;
+        }
+
+        return ($reasons[$reason][1] ?? $reason) . ' ' . $summary;
+    };
+
+    $data = str_starts_with($detail, '{') ? json_decode($detail, associative: true) : null;
+    if (is_array($data) && is_string($data['to'] ?? null) && is_string($data['subject'] ?? null)) {
+        return $sentence($data['to'], $data['subject'], is_string($data['reason'] ?? null) ? $data['reason'] : '');
+    }
+
+    // Rows written before 2026-12: an English sentence.
+    $reason = '';
+    $rest = $detail;
+    foreach ($reasons as $code => [$english]) {
+        if (str_starts_with($rest, $english . ' ')) {
+            $reason = $code;
+            $rest = substr($rest, strlen($english) + 1);
+            break;
+        }
+    }
+    if (preg_match('/^To (.*?):(?: (.*))?$/s', $rest, $m) === 1) {
+        return $sentence($m[1], $m[2] ?? '', $reason);
+    }
+
+    return $detail;
 }
 
 /**
@@ -348,7 +422,8 @@ function wppilot_held_mail_pre_wp_mail(mixed $short_circuit, mixed $atts = []): 
     $mail = wppilot_held_mail_normalise($atts);
     $entry = array_merge($origin, ['to' => implode(', ', $mail['to']), 'subject' => $mail['subject']]);
     if ($result instanceof WP_Error) {
-        wppilot_held_mail_log('mail-refused', $entry, 0, $result->get_error_message());
+        // The reason is logged as a code (too_large, full); the message stays English for the WP_Error.
+        wppilot_held_mail_log('mail-refused', $entry, reason: str_replace('wppilot_held_mail_', '', (string) $result->get_error_code()));
         return false;
     }
     wppilot_held_mail_log('mail-held', $entry);
@@ -382,7 +457,7 @@ function wppilot_held_mail_prune(?int $now = null): int
     $expired = array_filter(wppilot_held_mail_index(), static fn(array $entry): bool => $entry['expires_at'] < $now);
     foreach ($expired as $id => $entry) {
         wppilot_held_mail_forget($id);
-        wppilot_held_mail_log('mail-expired', $entry, 0, 'Not sent: held for 7 days with no decision.');
+        wppilot_held_mail_log('mail-expired', $entry, reason: 'expired');
     }
     if (wppilot_held_mail_index() === [] && function_exists('wp_clear_scheduled_hook')) {
         wp_clear_scheduled_hook(WPPILOT_HELD_MAIL_PRUNE_HOOK);

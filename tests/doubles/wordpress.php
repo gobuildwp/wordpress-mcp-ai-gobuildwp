@@ -1204,8 +1204,13 @@ if (!function_exists('wp_salt')) {
 }
 
 if (!function_exists('wp_slash')) {
+    /** As core: walks arrays, slashes strings, leaves objects and other values alone. */
     function wp_slash(mixed $value): mixed
     {
+        if (is_array($value)) {
+            return array_map('wp_slash', $value);
+        }
+
         return is_string($value) ? addslashes($value) : $value;
     }
 }

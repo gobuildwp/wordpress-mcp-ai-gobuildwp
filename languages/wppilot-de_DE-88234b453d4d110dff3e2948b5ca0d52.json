@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-12-07T09:45:45+00:00",
+    "translation-revision-date": "2026-12-10T13:02:23+00:00",
     "generator": "WP-CLI\/3.0.1",
     "source": "includes\/assets\/gutenberg-finalizer.js",
     "domain": "messages",
@@ -13,11 +13,35 @@
             "GoBuildWP hidden block editor": [
                 "Versteckter Block-Editor von GoBuildWP"
             ],
+            "The queued Gutenberg item did not include an editor URL.": [
+                "Das eingereihte Gutenberg-Element enthielt keine Editor-URL."
+            ],
+            "The editor iframe URL is not same-origin.": [
+                "Die URL des Editor-iframes hat nicht denselben Ursprung."
+            ],
+            "The hidden editor iframe did not finish loading.": [
+                "Der ausgeblendete Editor-iframe wurde nicht fertig geladen."
+            ],
+            "The hidden editor iframe loaded in a different origin, so its block editor runtime cannot be read. This usually means the editor URL redirected to another host or scheme, or the iframe was blocked by an X-Frame-Options \/ Content-Security-Policy header, a proxy, or a browser extension.": [
+                "Der ausgeblendete Editor-iframe wurde in einem anderen Ursprung geladen, sodass seine Block-Editor-Laufzeit nicht gelesen werden kann. Das bedeutet meist, dass die Editor-URL auf einen anderen Host oder ein anderes Schema umgeleitet wurde oder der iframe durch einen X-Frame-Options-\/Content-Security-Policy-Header, einen Proxy oder eine Browser-Erweiterung blockiert wurde."
+            ],
+            "The WordPress block editor JavaScript runtime is not available in the hidden iframe.": [
+                "Die JavaScript-Laufzeit des WordPress-Block-Editors ist im ausgeblendeten iframe nicht verf\u00fcgbar."
+            ],
+            "The editor iframe did not register required block types: %s.": [
+                "Der Editor-iframe hat erforderliche Blocktypen nicht registriert: %s."
+            ],
             "The hidden block editor iframe could not be used, so blocks were serialized with the block runtime of this page. Only blocks registered on this page are supported. Reason: %s": [
                 "Der versteckte Block-Editor-iframe konnte nicht verwendet werden, daher wurden die Bl\u00f6cke mit der Block-Laufzeit dieser Seite serialisiert. Nur auf dieser Seite registrierte Bl\u00f6cke werden unterst\u00fctzt. Grund: %s"
             ],
             "unknown.": [
                 "unbekannt."
+            ],
+            "The block at path %1$s is %2$s, not %3$s.": [
+                "Der Block am Pfad %1$s ist %2$s, nicht %3$s."
+            ],
+            "No block at path %s in the saved content.": [
+                "Kein Block am Pfad %s im gespeicherten Inhalt."
             ],
             "The hidden block editor was still changing the blocks after %d second, so they were serialized as it last had them. Blocks that assign their own style ids on mount may be incomplete.": [
                 "Der versteckte Block-Editor hat die Bl\u00f6cke nach %d Sekunde noch ver\u00e4ndert, daher wurden sie im zuletzt vorliegenden Zustand serialisiert. Bl\u00f6cke, die beim Einh\u00e4ngen eigene Style-IDs vergeben, k\u00f6nnen unvollst\u00e4ndig sein.",

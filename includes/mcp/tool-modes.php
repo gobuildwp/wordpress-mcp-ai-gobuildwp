@@ -264,6 +264,12 @@ function unwrap_execute_ability(array $arguments): array|WP_Error
     if (!\wppilot_ability_is_exposed($meta) || \wppilot_ability_mcp_type($meta) !== 'tool') {
         return new WP_Error('wppilot_unknown_ability', sprintf('Unknown ability: %s', $name), ['status' => 404]);
     }
+    if (function_exists('wppilot_mcp_check_ability_preset')) {
+        $preset_check = \wppilot_mcp_check_ability_preset($ability);
+        if ($preset_check instanceof WP_Error) {
+            return $preset_check;
+        }
+    }
     $parameters = is_array($arguments['parameters'] ?? null) ? $arguments['parameters'] : [];
 
     return [$ability, $parameters];

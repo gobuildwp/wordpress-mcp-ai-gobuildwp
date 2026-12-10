@@ -33,7 +33,7 @@ function register(): void
 {
     $hook = add_submenu_page(
         parent_slug: '',
-        page_title: 'Authorize Application',
+        page_title: __('Authorize Application', domain: 'wppilot'),
         menu_title: '',
         capability: \wppilot_manage_capability(),
         menu_slug: PAGE_SLUG,

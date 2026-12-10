@@ -115,7 +115,14 @@ function restore(array $payload): array|WP_Error
     }
 
     $meta = is_array($snapshot['meta'] ?? null) ? $snapshot['meta'] : [];
+    $not_restored = [];
     foreach ($meta as $key => $values) {
+        // An object of a class the ledger would not recreate was read back as
+        // __PHP_Incomplete_Class; wp_slash() fatals on it. Leave the key as it is and name it.
+        if (holds_incomplete_object($values)) {
+            $not_restored[] = (string) $key;
+            continue;
+        }
         delete_post_meta($post_id, (string) $key);
         foreach (is_array($values) ? $values : [] as $value) {
             // add_post_meta() unslashes too; builder JSON loses every backslash without this.
@@ -131,12 +138,37 @@ function restore(array $payload): array|WP_Error
     $expected = (string) ($snapshot['fingerprint'] ?? '');
     $actual = is_array($observed) ? (string) $observed['fingerprint'] : '';
 
-    return [
+    $result = [
         'post_id' => $post_id,
         'expected_fingerprint' => $expected,
         'observed_fingerprint' => $actual,
         'verified' => $expected !== '' && hash_equals($expected, $actual),
     ];
+    if ($not_restored !== []) {
+        $result['not_restored'] = $not_restored;
+    }
+
+    return $result;
+}
+
+/** Whether a value holds an __PHP_Incomplete_Class object at any depth, without loading its class. */
+function holds_incomplete_object(mixed $value): bool
+{
+    if ($value instanceof \__PHP_Incomplete_Class) {
+        return true;
+    }
+    if (is_object($value)) {
+        $value = get_object_vars($value);
+    }
+    if (is_array($value)) {
+        foreach ($value as $item) {
+            if (holds_incomplete_object($item)) {
+                return true;
+            }
+        }
+    }
+
+    return false;
 }
 
 function register(Ledger $ledger): void

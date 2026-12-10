@@ -1,0 +1,47 @@
+{
+    "slug": "server-ops",
+    "version": "1.0.0",
+    "namespace": "WPPilot\\Kits\\ServerOps",
+    "tier": "free",
+    "runtime": "^1.5",
+    "requires": {
+        "php": "8.0",
+        "wp": "6.9"
+    },
+    "categories": {
+        "server-ops": {
+            "label": "Server Ops",
+            "description": "Incident-response diagnostics and hardening: search readable web access logs, inspect or terminate non-critical processes owned by the site's POSIX UID (Linux-only, opt-in), and toggle site hardening with ledger undo."
+        }
+    },
+    "abilities": [
+        {
+            "name": "wppilot/search-access-log",
+            "readonly": true,
+            "destructive": false,
+            "ledger": "self"
+        },
+        {
+            "name": "wppilot/list-processes",
+            "readonly": true,
+            "destructive": false,
+            "ledger": "self"
+        },
+        {
+            "name": "wppilot/kill-process",
+            "readonly": false,
+            "destructive": true,
+            "ledger": "irreversible:Terminating a running OS process sends SIGTERM or SIGKILL and cannot be undone."
+        },
+        {
+            "name": "wppilot/harden-site",
+            "readonly": false,
+            "destructive": false,
+            "ledger": "restore:kits/server-ops-harden"
+        }
+    ],
+    "skills": [],
+    "tests": [
+        "tests/Unit/Kits/ServerOps"
+    ]
+}

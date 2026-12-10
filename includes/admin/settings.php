@@ -75,6 +75,17 @@ function wppilot_settings_sections(): array
                     'options' => wppilot_settings_profile_options(),
                 ],
                 [
+                    'type' => 'select',
+                    'name' => 'wppilot_mcp_default_preset',
+                    'label' => __('MCP tool preset', domain: 'wppilot'),
+                    'help' => __(
+                        'Scope which MCP tools agents can discover and execute. "Full" exposes every enabled ability (default).',
+                        domain: 'wppilot',
+                    ),
+                    'value' => function_exists('wppilot_mcp_get_preset') ? wppilot_mcp_get_preset(0) : 'full',
+                    'options' => wppilot_settings_preset_options(),
+                ],
+                [
                     'type' => 'toggle',
                     'name' => 'wppilot_read_mode',
                     'label' => __('Read Mode', domain: 'wppilot'),
@@ -136,6 +147,7 @@ function wppilot_settings_sections(): array
             ],
             'save' => 'wppilot_settings_save_context',
         ],
+        wppilot_settings_whitelabel_section(),
     ];
 
     // The pagespeed kit's optional key. Only shown while the kit is loaded, since it owns the option.
@@ -210,6 +222,141 @@ function wppilot_settings_profile_options(): array
 }
 
 /**
+ * MCP tool preset choices, labelled for display.
+ *
+ * @return array<string, string>
+ */
+function wppilot_settings_preset_options(): array
+{
+    if (!function_exists('wppilot_mcp_presets')) {
+        return ['full' => __('Full (All Enabled Abilities)', domain: 'wppilot')];
+    }
+
+    $options = [];
+    foreach (wppilot_mcp_presets() as $id => $preset) {
+        $options[(string) $id] = (string) ($preset['label'] ?? $id);
+    }
+
+    return $options;
+}
+
+/**
+ * White-Labeling section definition for the Settings screen.
+ *
+ * @return array<string, mixed>
+ */
+function wppilot_settings_whitelabel_section(): array
+{
+    $wl = function_exists('wppilot_whitelabel_settings')
+        ? wppilot_whitelabel_settings()
+        : [
+            'enabled' => false,
+            'brand_name' => '',
+            'menu_label' => '',
+            'logo_url' => '',
+            'support_url' => '',
+            'hide_plugin_row' => false,
+            'hide_gobuildwp_links' => false,
+        ];
+
+    return [
+        'id' => 'whitelabel',
+        'title' => __('White-Labeling', domain: 'wppilot'),
+        'description' => __(
+            'Rebrand the admin menu, header logo, plugin list rows, and support links for agency clients. Also pushable fleet-wide from GoBuildWP Cloud.',
+            domain: 'wppilot',
+        ),
+        'fields' => [
+            [
+                'type' => 'toggle',
+                'name' => 'wppilot_whitelabel_enabled',
+                'label' => __('Enable white-labeling', domain: 'wppilot'),
+                'help' => __(
+                    'Turn on to apply custom branding across wp-admin and the Plugins screen.',
+                    domain: 'wppilot',
+                ),
+                'value' => (bool) $wl['enabled'],
+            ],
+            [
+                'type' => 'text',
+                'name' => 'wppilot_whitelabel_brand_name',
+                'label' => __('Brand name', domain: 'wppilot'),
+                'help' => __('Replaces "GoBuildWP" in plugin rows, headers, and notifications (max 60 characters).', domain: 'wppilot'),
+                'placeholder' => 'GoBuildWP',
+                'value' => (string) $wl['brand_name'],
+            ],
+            [
+                'type' => 'text',
+                'name' => 'wppilot_whitelabel_menu_label',
+                'label' => __('Admin menu label', domain: 'wppilot'),
+                'help' => __('Replaces the sidebar menu label while keeping all page URLs unchanged (max 40 characters).', domain: 'wppilot'),
+                'placeholder' => 'GoBuildWP',
+                'value' => (string) $wl['menu_label'],
+            ],
+            [
+                'type' => 'text',
+                'name' => 'wppilot_whitelabel_logo_url',
+                'label' => __('Logo URL', domain: 'wppilot'),
+                'help' => __('HTTPS (or local dev) URL to your brand logo image shown in the admin masthead.', domain: 'wppilot'),
+                'placeholder' => 'https://example.com/logo.svg',
+                'value' => (string) $wl['logo_url'],
+            ],
+            [
+                'type' => 'text',
+                'name' => 'wppilot_whitelabel_support_url',
+                'label' => __('Support URL', domain: 'wppilot'),
+                'help' => __('HTTPS (or local dev) URL for the masthead Support link and plugin row link.', domain: 'wppilot'),
+                'placeholder' => 'https://example.com/support',
+                'value' => (string) $wl['support_url'],
+            ],
+            [
+                'type' => 'toggle',
+                'name' => 'wppilot_whitelabel_hide_plugin_row',
+                'label' => __('Hide plugin rows on Plugins screen', domain: 'wppilot'),
+                'help' => __(
+                    'Hides the Free and Pro rows on Plugins → Installed Plugins. Append ?wppilot_show_all=1 to reveal them at any time.',
+                    domain: 'wppilot',
+                ),
+                'value' => (bool) $wl['hide_plugin_row'],
+            ],
+            [
+                'type' => 'toggle',
+                'name' => 'wppilot_whitelabel_hide_gobuildwp_links',
+                'label' => __('Hide GoBuildWP links & upsells', domain: 'wppilot'),
+                'help' => __(
+                    'Hides GoBuildWP documentation links, Cloud banners, and Pro upgrade notices.',
+                    domain: 'wppilot',
+                ),
+                'value' => (bool) $wl['hide_gobuildwp_links'],
+            ],
+        ],
+        'save' => 'wppilot_settings_save_whitelabel',
+    ];
+}
+
+/**
+ * Persist White-Labeling settings (gated by manage_options and the Settings form nonce).
+ *
+ * @param array<string, mixed> $post
+ */
+function wppilot_settings_save_whitelabel(array $post): void
+{
+    if (!current_user_can('manage_options') || !function_exists('wppilot_whitelabel_save')) {
+        return;
+    }
+
+    wppilot_whitelabel_save([
+        'enabled' => ($post['wppilot_whitelabel_enabled'] ?? null) !== null,
+        'brand_name' => is_string($post['wppilot_whitelabel_brand_name'] ?? null) ? $post['wppilot_whitelabel_brand_name'] : '',
+        'menu_label' => is_string($post['wppilot_whitelabel_menu_label'] ?? null) ? $post['wppilot_whitelabel_menu_label'] : '',
+        'logo_url' => is_string($post['wppilot_whitelabel_logo_url'] ?? null) ? $post['wppilot_whitelabel_logo_url'] : '',
+        'support_url' => is_string($post['wppilot_whitelabel_support_url'] ?? null) ? $post['wppilot_whitelabel_support_url'] : '',
+        'hide_plugin_row' => ($post['wppilot_whitelabel_hide_plugin_row'] ?? null) !== null,
+        'hide_gobuildwp_links' => ($post['wppilot_whitelabel_hide_gobuildwp_links'] ?? null) !== null,
+    ]);
+}
+
+/**
  * @param array<string, mixed> $post
  */
 function wppilot_settings_save_agent_access(array $post): void
@@ -219,6 +366,13 @@ function wppilot_settings_save_agent_access(array $post): void
         : '';
     if ($profile !== '') {
         wppilot_update_safety_profile($profile);
+    }
+
+    $preset = is_string($post['wppilot_mcp_default_preset'] ?? null)
+        ? sanitize_key((string) $post['wppilot_mcp_default_preset'])
+        : '';
+    if ($preset !== '' && function_exists('wppilot_mcp_save_preset')) {
+        wppilot_mcp_save_preset($preset, null);
     }
 
     // An unchecked checkbox is absent from the POST; a pinned Read Mode stays on.

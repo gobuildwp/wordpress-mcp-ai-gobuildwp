@@ -69,7 +69,7 @@ const PREFIX = 'kitprobe';
  */
 const CORE_NAMES = [
     'transient' => ['doing_cron' => true, 'update_plugins' => true, 'update_themes' => true],
-    'hook' => ['wp_login' => true, 'wp_login_failed' => true, 'xmlrpc_enabled' => true],
+    'hook' => ['wp_login' => true, 'wp_login_failed' => true, 'xmlrpc_enabled' => true, 'robots_txt' => true],
 ];
 const NS = 'KitProbe\\Kits';
 
@@ -409,6 +409,7 @@ function load_both(string $free, string $pro, string $export, string $installed 
         'trailingslashit' => static fn(string $value): string => rtrim($value, '/' . chr(92)) . '/',
         'site_url' => static fn(string $path = ''): string => home_url($path),
         'is_ssl' => static fn(): bool => true,
+        'wp_get_environment_type' => static fn(): string => 'production',
         'get_the_title' => static fn(mixed $post = 0): string => '',
         'get_permalink' => static fn(mixed $post = 0): string|false => false,
         // No network here: a page fetch fails the way an unreachable site does.

@@ -9,6 +9,87 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
+const WPPILOT_AUTO_ENABLE_NEW_TOOLS_OPTION = 'wppilot_auto_enable_new_tools';
+
+/**
+ * Whether newly added tools should be auto-enabled after plugin updates (opt-in, default OFF).
+ */
+function wppilot_auto_enable_new_tools_enabled(): bool
+{
+    /** @var mixed $stored */
+    $stored = get_option(WPPILOT_AUTO_ENABLE_NEW_TOOLS_OPTION, default_value: '0');
+
+    return in_array($stored, ['1', 1, true], strict: true);
+}
+
+function wppilot_set_auto_enable_new_tools(bool $enabled): void
+{
+    update_option(WPPILOT_AUTO_ENABLE_NEW_TOOLS_OPTION, $enabled ? '1' : '0', autoload: false);
+}
+
+/**
+ * High-risk / sensitive abilities that are never auto-enabled even when the opt-in switch is on.
+ *
+ * @return list<string>
+ */
+function wppilot_auto_enable_sensitive_abilities(): array
+{
+    $defaults = [
+        'wppilot/run-wp-cli',
+        'wppilot/write-file',
+        'wppilot/execute-php',
+        'wppilot/delete-file',
+        'wppilot/create-admin-access-link',
+    ];
+
+    /** @var mixed $filtered */
+    $filtered = apply_filters('wppilot_auto_enable_sensitive_abilities', $defaults);
+    if (!is_array($filtered)) {
+        return $defaults;
+    }
+
+    $out = [];
+    foreach ($filtered as $item) {
+        if (is_string($item) && $item !== '') {
+            $out[] = $item;
+        }
+    }
+
+    return array_values(array_unique($out));
+}
+
+function wppilot_auto_enable_is_sensitive(string $ability_name): bool
+{
+    $normalized = strtolower(trim($ability_name));
+    if ($normalized === '') {
+        return true;
+    }
+
+    if (in_array($normalized, wppilot_auto_enable_sensitive_abilities(), strict: true)) {
+        return true;
+    }
+
+    foreach (['run-wp-cli', 'write-file', 'execute-php', 'delete-file', 'create-admin-access-link'] as $needle) {
+        if (str_contains($normalized, $needle)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Security gate for auto-enabling a newly discovered tool after an update.
+ */
+function wppilot_auto_enable_should_allow_new_tool(string $ability_name): bool
+{
+    if (!wppilot_auto_enable_new_tools_enabled()) {
+        return false;
+    }
+
+    return !wppilot_auto_enable_is_sensitive($ability_name);
+}
+
 /**
  * Collect every registered ability, grouped by ability prefix.
  *
@@ -242,6 +323,10 @@ function wppilot_handle_ability_hub_actions(): void
         wppilot_handle_wp_cli_policy_action();
         return;
     }
+    if ($action === 'auto_enable_new_tools') {
+        wppilot_handle_auto_enable_new_tools_action();
+        return;
+    }
 
     $ability_name = is_string($_POST['ability_name'] ?? null)
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- wppilot_sanitize_requested_ability_name() applies wp_unslash() and sanitize_text_field(); the name is then checked by wppilot_is_valid_ability_name().
@@ -437,27 +522,55 @@ function wppilot_handle_sandbox_actions()
         return;
     }
 
-    $file = basename($file_param);
+    $action = wp_unslash($action);
+    $file = basename(wp_unslash($file_param));
+    if ($file === '' || $file === '.' || $file === '..' || array_key_exists($file, wppilot_sandbox_guard_files())) {
+        return;
+    }
     if (!check_admin_referer('wppilot_manage_file_' . $file)) {
         return;
     }
 
     $path = wppilot_get_sandbox_dir(true) . $file;
-    if (!file_exists($path)) {
+    if (!is_file($path) || is_link($path)) {
         return;
     }
 
-    $result = match ($action) {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink,WordPress.WP.AlternativeFunctions.rename_rename,WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fread,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.file_system_operations_mkdir,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.WP.AlternativeFunctions.file_system_operations_readfile,WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- WP_Filesystem is not usable here: it takes credentials from an interactive admin form, which a REST/MCP request has no way to show. This inspects the sandbox directory GoBuildWP owns, to report what is in it.
-        'delete' => unlink($path),
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink,WordPress.WP.AlternativeFunctions.rename_rename,WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fread,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.file_system_operations_mkdir,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.WP.AlternativeFunctions.file_system_operations_readfile,WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- WP_Filesystem is not usable here: it takes credentials from an interactive admin form, which a REST/MCP request has no way to show. This inspects the sandbox directory GoBuildWP owns, to report what is in it.
-        'disable' => str_ends_with($file, '.php') && rename($path, $path . '.disabled'),
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink,WordPress.WP.AlternativeFunctions.rename_rename,WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fread,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.file_system_operations_mkdir,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.WP.AlternativeFunctions.file_system_operations_readfile,WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- WP_Filesystem is not usable here: it takes credentials from an interactive admin form, which a REST/MCP request has no way to show. This inspects the sandbox directory GoBuildWP owns, to report what is in it.
-        'enable' => str_ends_with($file, '.disabled') && rename($path, substr($path, offset: 0, length: -9)),
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink,WordPress.WP.AlternativeFunctions.rename_rename,WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fread,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.file_system_operations_mkdir,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.WP.AlternativeFunctions.file_system_operations_readfile,WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- WP_Filesystem is not usable here: it takes credentials from an interactive admin form, which a REST/MCP request has no way to show. This inspects the sandbox directory GoBuildWP owns, to report what is in it.
-        'exit_safe_mode' => $file === '.crashed' && unlink($path),
-        default => false,
-    };
+    if ($action === 'enable') {
+        if (!str_ends_with($file, '.disabled')) {
+            return;
+        }
+        $enabled_path = substr($path, offset: 0, length: -9);
+        if (file_exists($enabled_path)) {
+            return;
+        }
+        if (wppilot_file_guard_is_php_source($enabled_path)) {
+            $source = file_get_contents($path);
+            if ($source === false) {
+                return;
+            }
+            $lint = wppilot_file_guard_lint($enabled_path, $source);
+            if (is_wp_error($lint)) {
+                wp_safe_redirect(admin_url('admin.php?page=wppilot-sandbox&wppilot_error=syntax_error'));
+                exit();
+            }
+        }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Restoring a disabled sandbox file in the directory GoBuildWP owns.
+        $result = rename($path, $enabled_path);
+        if ($result) {
+            wppilot_file_guard_invalidate_opcache($enabled_path);
+        }
+    } else {
+        $result = match ($action) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink,WordPress.WP.AlternativeFunctions.rename_rename,WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fread,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.file_system_operations_mkdir,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.WP.AlternativeFunctions.file_system_operations_readfile,WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- WP_Filesystem is not usable here: it takes credentials from an interactive admin form, which a REST/MCP request has no way to show. This inspects the sandbox directory GoBuildWP owns, to report what is in it.
+            'delete' => unlink($path),
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink,WordPress.WP.AlternativeFunctions.rename_rename,WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fread,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.file_system_operations_mkdir,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.WP.AlternativeFunctions.file_system_operations_readfile,WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- WP_Filesystem is not usable here: it takes credentials from an interactive admin form, which a REST/MCP request has no way to show. This inspects the sandbox directory GoBuildWP owns, to report what is in it.
+            'disable' => str_ends_with($file, '.php') && rename($path, $path . '.disabled'),
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink,WordPress.WP.AlternativeFunctions.rename_rename,WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fread,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.file_system_operations_mkdir,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.WP.AlternativeFunctions.file_system_operations_readfile,WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- WP_Filesystem is not usable here: it takes credentials from an interactive admin form, which a REST/MCP request has no way to show. This inspects the sandbox directory GoBuildWP owns, to report what is in it.
+            'exit_safe_mode' => $file === '.crashed' && unlink($path),
+            default => false,
+        };
+    }
 
     if ($result) {
         wp_safe_redirect(admin_url('admin.php?page=wppilot-sandbox&wppilot_result=' . $action));
@@ -481,6 +594,10 @@ function wppilot_render_sandbox_page(): void
         ),
         default => null,
     };
+    $error_message = match ($_GET['wppilot_error'] ?? null) {
+        'syntax_error' => __('File could not be enabled because its PHP code has a syntax error.', domain: 'wppilot'),
+        default => null,
+    };
     $sandbox_dir = wppilot_get_sandbox_dir(true);
     $is_crashed = file_exists($sandbox_dir . '.crashed');
 
@@ -492,6 +609,9 @@ function wppilot_render_sandbox_page(): void
 
         <?php if ($result_message !== null): ?>
             <div class="notice notice-success is-dismissible"><p><?php echo esc_html($result_message); ?></p></div>
+        <?php endif; ?>
+        <?php if ($error_message !== null): ?>
+            <div class="notice notice-error is-dismissible"><p><?php echo esc_html($error_message); ?></p></div>
         <?php endif; ?>
 
         <?php if ($is_crashed): ?>
@@ -559,6 +679,9 @@ function wppilot_get_sandbox_files(string $sandbox_dir): array
 {
     $scanned_files = is_dir($sandbox_dir) ? scandir($sandbox_dir) : false;
     $files = $scanned_files !== false ? array_diff($scanned_files, ['.', '..', '.loading', '.crashed']) : [];
+    // The web-server guards GoBuildWP writes here are not agent files: deleting .htaccess or
+    // web.config would make agent PHP reachable over HTTP.
+    $files = array_diff($files, array_keys(wppilot_sandbox_guard_files()));
 
     return array_values(array_filter($files, static fn(string $file): bool => !is_dir($sandbox_dir . $file)));
 }
@@ -767,7 +890,55 @@ function wppilot_render_settings_page()
         <?php if (function_exists('wppilot_render_rest_bridge_panel')): ?>
             <?php wppilot_render_rest_bridge_panel(); ?>
         <?php endif; ?>
+        <?php wppilot_render_auto_enable_new_tools_panel(); ?>
     </div>
+    <?php
+}
+
+function wppilot_handle_auto_enable_new_tools_action(): void
+{
+    if (!wppilot_current_user_can_manage()) {
+        return;
+    }
+
+    check_admin_referer('wppilot_ability_hub_action');
+
+    $enabled = isset($_POST['wppilot_auto_enable_new_tools']) && $_POST['wppilot_auto_enable_new_tools'] === '1';
+    wppilot_set_auto_enable_new_tools($enabled);
+
+    wp_safe_redirect(admin_url('admin.php?page=wppilot-abilities&wppilot_result=auto_enable_saved'));
+    exit();
+}
+
+function wppilot_render_auto_enable_new_tools_panel(): void
+{
+    $enabled = wppilot_auto_enable_new_tools_enabled();
+    ?>
+    <section class="wppilot-hub-section wppilot-hub-auto-enable" style="margin-top:20px; padding:16px 20px; background:#fff; border:1px solid #d0d5dd; border-radius:10px;">
+        <h2 style="margin:0 0 6px; font-size:16px;"><?php esc_html_e('Updates & New Tools', domain: 'wppilot'); ?></h2>
+        <p class="description" style="margin:0 0 12px;">
+            <?php esc_html_e(
+                'Control whether non-sensitive new tools added after updates are enabled automatically. High-risk tools (run-wp-cli, write-file, execute-php) remain protected by an explicit security guard and are never auto-enabled.',
+                domain: 'wppilot',
+            ); ?>
+        </p>
+        <form method="post">
+            <?php wp_nonce_field('wppilot_ability_hub_action'); ?>
+            <input type="hidden" name="wppilot_ability_hub_action" value="auto_enable_new_tools" />
+            <label style="display:flex; align-items:center; gap:8px; font-weight:500; margin-bottom:12px;">
+                <input
+                    type="checkbox"
+                    name="wppilot_auto_enable_new_tools"
+                    value="1"
+                    <?php checked($enabled); ?>
+                />
+                <span><?php esc_html_e('Auto-enable new tools after updates', domain: 'wppilot'); ?></span>
+            </label>
+            <button type="submit" class="button button-secondary">
+                <?php esc_html_e('Save preference', domain: 'wppilot'); ?>
+            </button>
+        </form>
+    </section>
     <?php
 }
 
@@ -788,6 +959,7 @@ function wppilot_render_ability_hub_result_notice(?string $result): void
         'hold_allowed' => ['success', __('The held abilities are allowed. Agents can see and call them now.', domain: 'wppilot')],
         'hold_kept_off' => ['success', __('The held abilities stay switched off. Switch any of them on below when you need it.', domain: 'wppilot')],
         'hold_none' => ['error', __('Nothing was waiting from that plugin.', domain: 'wppilot')],
+        'auto_enable_saved' => ['success', __('Auto-enable new tools preference saved.', domain: 'wppilot')],
         default => null,
     };
 

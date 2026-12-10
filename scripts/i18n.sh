@@ -54,7 +54,7 @@ case "$cmd" in
           file_put_contents($argv[2] . "/" . $rel, $src);
       }
     ' "$ROOT" "$STAGE"
-    cp "$MAIN" "$STAGE/" 2>/dev/null || true
+    [ -f "$STAGE/$MAIN" ] || cp "$MAIN" "$STAGE/" 2>/dev/null || true
     wp_cli "$STAGE" i18n make-pot . "languages/$DOMAIN.pot" \
       --slug="$DOMAIN" --domain="$DOMAIN" --package-name="$NAME" \
       --headers="{\"Report-Msgid-Bugs-To\":\"https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/issues\",\"Project-Id-Version\":\"$NAME $VERSION\"}" \

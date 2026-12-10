@@ -74,6 +74,13 @@ function wppilot_gate_ability_controls(WP_Ability $ability, mixed $input, string
         return $paused;
     }
 
+    if (function_exists('wppilot_mcp_check_ability_preset')) {
+        $preset_allowed = wppilot_mcp_check_ability_preset($ability);
+        if ($preset_allowed instanceof WP_Error) {
+            return $preset_allowed;
+        }
+    }
+
     $allowed = wppilot_safety_check_ability($ability);
     if ($allowed instanceof WP_Error) {
         return $allowed;

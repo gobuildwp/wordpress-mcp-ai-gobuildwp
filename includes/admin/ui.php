@@ -98,29 +98,33 @@ function wppilot_get_datetime_format($fallback = 'Y-m-d H:i:s')
 }
 
 /**
- * Render the GoBuildWP header: the brand bar and the section navigation under it.
+ * Render the GoBuildWP header: the top bar and the current area's screens under it.
  *
- * Styling lives in includes/assets/admin.css, which every GoBuildWP screen loads.
+ * Styling lives in includes/assets/admin.css and includes/assets/workspace.css,
+ * which every GoBuildWP screen loads.
  *
- * The right-hand readout is whether agents can currently act on this site. It
- * is the single most consequential fact about GoBuildWP's state, so it is on every
- * screen, and it links to the switch that changes it.
+ * The first row carries the brand, the site it is looking after and three
+ * readings: whether agents can currently act (the single most consequential
+ * fact about GoBuildWP's state, linked to the switch that changes it), the
+ * Cloud connection, and notifications. The second row is the seven areas, with
+ * the current one filled in navy, and the third the screens inside that area.
  *
  * @param string $legend Kept for callers that still pass a section name; the
- *                       section row under the bar now names the screen.
+ *                       screen row under the bar now names the screen.
  */
 function wppilot_render_admin_header(string $legend = ''): void
 {
     unset($legend);
-    $armed = wppilot_is_enabled() && wppilot_get_mcp_dependency_error() === null;
-    $blocked = wppilot_is_enabled() && wppilot_get_mcp_dependency_error() !== null;
+    $dependency_error = wppilot_get_mcp_dependency_error();
+    $armed = wppilot_is_enabled() && $dependency_error === null;
+    $blocked = wppilot_is_enabled() && $dependency_error !== null;
 
-    // Off is idle, not "good": a green lamp next to "abilities off" would read
-    // as a healthy running system, which is the opposite of what it means.
-    $state_class = match (true) {
-        $armed => 'wppilot-masthead__status--armed',
-        $blocked => 'wppilot-masthead__status--attention',
-        default => 'wppilot-masthead__status--idle',
+    // Off is idle, not "good": a lit lamp next to "agents off" would read as a
+    // healthy running system, which is the opposite of what it means.
+    $state_lamp = match (true) {
+        $armed => 'on',
+        $blocked => 'bad',
+        default => 'off',
     };
     $state_text = match (true) {
         $armed => __('Agents can act', domain: 'wppilot'),
@@ -128,61 +132,356 @@ function wppilot_render_admin_header(string $legend = ''): void
         default => __('Agents off', domain: 'wppilot'),
     };
     $pro_active = function_exists('wppilot_pro_is_active') && wppilot_pro_is_active();
+    $whitelabel_active = function_exists('wppilot_whitelabel_is_active') && wppilot_whitelabel_is_active();
+    $brand_name = function_exists('wppilot_brand_name') ? wppilot_brand_name() : 'GoBuildWP';
+    $brand_logo = function_exists('wppilot_brand_logo_url') ? wppilot_brand_logo_url() : '';
+    $support_url = function_exists('wppilot_support_url') ? wppilot_support_url() : '';
+    $hide_brand_links = function_exists('wppilot_hide_brand_links') && wppilot_hide_brand_links();
+    $cloud_status = wppilot_masthead_cloud_status();
+    $cloud_lamp = match ($cloud_status['state']) {
+        'connected' => 'on',
+        'attention' => 'warn',
+        default => 'off',
+    };
+    $notifications = wppilot_masthead_notifications();
+    $site_name = get_bloginfo('name') !== '' ? get_bloginfo('name') : (string) wp_parse_url(home_url(), PHP_URL_HOST);
     // The optional Cloud pointer belongs where connections are chosen, not on every
     // screen: WordPress.org asks plugins to keep promotional notices limited in scope.
     $current_page = isset($_GET['page']) && is_string($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only: the admin page slug only decides whether the Cloud banner is shown.
-    $show_cloud_banner = in_array($current_page, ['wppilot-connect', 'wppilot-setup'], true);
+    $show_cloud_banner = !$hide_brand_links && $current_page === 'wppilot-setup'; // Connect's own screen; wppilot-connect is Home.
+    $current_area = wppilot_admin_current_section();
     ?>
-    <div class="wppilot-masthead">
-        <?php if ($show_cloud_banner) : ?>
-        <div class="wppilot-cloud-banner">
-            <span><strong><?php esc_html_e('GoBuildWP Cloud', domain: 'wppilot'); ?></strong> — <?php esc_html_e('Optional: connect your sites through one workspace.', domain: 'wppilot'); ?></span>
-            <a href="<?php echo esc_url(admin_url('admin.php?page=wppilot-setup&wppilot_method=cloud')); ?>"><?php esc_html_e('View Cloud connection', domain: 'wppilot'); ?> →</a>
-        </div>
-        <?php endif; ?>
-        <div class="wppilot-masthead__inner">
-        <div class="wppilot-masthead__mark">
-            <a class="wppilot-masthead__brand" href="<?php echo esc_url(admin_url('admin.php?page=wppilot-connect')); ?>">
-                <img
-                    src="<?php echo esc_url((string) WPPILOT_PLUGIN_URL . 'assets/wppilot_logo-ink.svg'); ?>"
-                    alt="<?php esc_attr_e('GoBuildWP dashboard', domain: 'wppilot'); ?>"
-                    width="93"
-                    height="30"
+    <div class="gbw-topbar" data-area="<?php echo esc_attr($current_area); ?>">
+        <div class="gbw-topbar__row">
+            <a class="wppilot-masthead__brand gbw-topbar__brand" href="<?php echo esc_url(admin_url('admin.php?page=wppilot-connect')); ?>">
+                <?php if ($brand_logo !== '') : ?>
+                    <img class="gbw-topbar__logo" src="<?php echo esc_url($brand_logo); ?>" alt="" height="36">
+                <?php elseif (!$whitelabel_active) : ?>
+                    <img class="gbw-topbar__mark" src="<?php echo esc_url((string) WPPILOT_PLUGIN_URL . 'assets/wppilot-mark.svg'); ?>" alt="" width="36" height="36">
+                <?php endif; ?>
+                <span class="gbw-topbar__names">
+                    <span class="gbw-topbar__product"><?php echo esc_html($brand_name); ?></span>
+                    <span class="gbw-topbar__site" title="<?php echo esc_attr(home_url()); ?>"><?php echo esc_html($site_name); ?></span>
+                </span>
+            </a>
+            <div class="gbw-topbar__tools">
+                <a class="gbw-chip" href="<?php echo esc_url(admin_url('admin.php?page=wppilot-settings')); ?>" title="<?php esc_attr_e('Turn agent access on or off in Settings', domain: 'wppilot'); ?>">
+                    <?php wppilot_ui_lamp($state_lamp); ?>
+                    <span><?php echo esc_html($state_text); ?></span>
+                </a>
+                <a class="gbw-chip" href="<?php echo esc_url($cloud_status['url']); ?>" title="<?php echo esc_attr(sprintf(/* translators: %s: brand name */ __('Manage %s Cloud connection', domain: 'wppilot'), $brand_name)); ?>">
+                    <?php wppilot_ui_lamp($cloud_lamp); ?>
+                    <span><?php echo esc_html($cloud_status['label']); ?></span>
+                </a>
+                <button
+                    type="button"
+                    id="wppilot-notifications-bell"
+                    class="wppilot-masthead__bell gbw-iconbtn"
+                    aria-expanded="false"
+                    aria-controls="wppilot-notifications-drawer"
+                    aria-label="<?php echo esc_attr(sprintf(
+                        /* translators: 1: brand name, 2: number of things that need a person */
+                        _n('%1$s notifications, %2$d needs you', '%1$s notifications, %2$d need you', $notifications['unread'], domain: 'wppilot'),
+                        $brand_name,
+                        $notifications['unread'],
+                    )); ?>"
                 >
-            </a>
-            <span class="wppilot-masthead__legend" title="<?php echo esc_attr(home_url()); ?>"><?php
-                echo esc_html(get_bloginfo('name') !== '' ? get_bloginfo('name') : (string) wp_parse_url(home_url(), PHP_URL_HOST));
-            ?></span>
-            <span class="wppilot-masthead__version"><?php echo esc_html('v' . (string) WPPILOT_VERSION); ?></span>
+                    <span class="dashicons dashicons-bell" aria-hidden="true"></span>
+                    <?php if ($notifications['unread'] > 0): ?>
+                        <span class="wppilot-masthead__bell-badge"><?php echo esc_html((string) $notifications['unread']); ?></span>
+                    <?php endif; ?>
+                </button>
+                <?php if ($support_url !== ''): ?>
+                    <a class="gbw-topbar__link" href="<?php echo esc_url($support_url); ?>" target="_blank" rel="noopener noreferrer"><?php
+                        esc_html_e('Support', domain: 'wppilot');
+                    ?></a>
+                <?php elseif (!$hide_brand_links): ?>
+                    <a class="gbw-topbar__link" href="https://gobuildwp.com/docs/" target="_blank" rel="noopener noreferrer"><?php
+                        esc_html_e('Docs', domain: 'wppilot');
+                    ?></a>
+                <?php endif; ?>
+                <?php if (!$pro_active && !$hide_brand_links && defined('WPPILOT_PRO_URL')): ?>
+                    <a class="gbw-topbar__link gbw-topbar__link--pro" href="<?php
+                        echo esc_url((string) constant('WPPILOT_PRO_URL') . '?utm_source=plugin&utm_medium=header');
+                    ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Get Pro', domain: 'wppilot'); ?></a>
+                <?php endif; ?>
+                <span class="gbw-topbar__version"><?php echo esc_html('v' . (string) WPPILOT_VERSION); ?></span>
+            </div>
         </div>
-        <div class="wppilot-masthead__actions">
-            <a
-                class="wppilot-masthead__status <?php echo esc_attr($state_class); ?>"
-                href="<?php echo esc_url(admin_url('admin.php?page=wppilot-settings')); ?>"
-                title="<?php esc_attr_e('Turn agent access on or off in Settings', domain: 'wppilot'); ?>"
-            >
-                <span class="wppilot-masthead__lamp" aria-hidden="true"></span>
-                <span><?php echo esc_html($state_text); ?></span>
-            </a>
-            <a class="wppilot-masthead__link" href="https://gobuildwp.com/docs/" target="_blank" rel="noopener noreferrer"><?php
-                esc_html_e('Docs', domain: 'wppilot');
-            ?></a>
-            <?php if (!$pro_active && defined('WPPILOT_PRO_URL')): ?>
-                <a class="wppilot-masthead__link wppilot-masthead__link--upgrade" href="<?php
-                    echo esc_url((string) constant('WPPILOT_PRO_URL') . '?utm_source=plugin&utm_medium=header');
-                ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Get Pro', domain: 'wppilot'); ?></a>
-            <?php endif; ?>
-        </div>
-        </div>
+        <?php wppilot_render_admin_tabs(); ?>
     </div>
     <?php
-
-    wppilot_render_admin_tabs();
+    wppilot_render_notifications_drawer($notifications);
+    ?>
+    <div class="gbw-belowbar">
+        <?php if ($show_cloud_banner) : ?>
+            <div class="gbw-notice">
+                <?php wppilot_ui_lamp('off'); ?>
+                <p class="gbw-notice__text"><strong><?php esc_html_e('GoBuildWP Cloud', domain: 'wppilot'); ?></strong> <?php esc_html_e('is optional: connect your sites through one workspace.', domain: 'wppilot'); ?></p>
+                <a class="gbw-btn gbw-btn--sm" href="<?php echo esc_url(admin_url('admin.php?page=wppilot-setup&wppilot_method=cloud')); ?>"><?php esc_html_e('View Cloud connection', domain: 'wppilot'); ?></a>
+            </div>
+        <?php endif; ?>
+        <?php
+        if (function_exists('wppilot_render_foreign_notices')) {
+            wppilot_render_foreign_notices();
+        }
+        if (function_exists('wppilot_render_page_head')) {
+            wppilot_render_page_head();
+        }
+        ?>
+    </div>
+    <?php
 }
 
 /**
- * Product navigation for the GoBuildWP screens: one row of sections, and under the
- * page title a short row of the screens inside the current section.
+ * A square status lamp. It never carries meaning alone: every caller prints a text label beside it.
+ *
+ * @param 'on'|'warn'|'bad'|'off' $state
+ */
+function wppilot_ui_lamp(string $state): void
+{
+    $state = in_array($state, ['on', 'warn', 'bad', 'off'], true) ? $state : 'off';
+    echo '<span class="gbw-lamp gbw-lamp--' . esc_attr($state) . '" aria-hidden="true"></span>';
+}
+
+/**
+ * The 24px line glyph for an area, as inline SVG. Unknown areas get none.
+ */
+function wppilot_ui_area_glyph(string $area): string
+{
+    $paths = [
+        'home' => '<path d="M4 10.5 12 4l8 6.5"/><path d="M6 9v10h12V9"/><path d="M10 19v-5h4v5"/>',
+        'connect' => '<path d="M9 3v4M15 3v4"/><path d="M6.5 7h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 16v5"/>',
+        'review' => '<path d="M8 4h8M8 4a2 2 0 0 0-2 2v0H5v15h14V6h-1a2 2 0 0 0-2-2"/><path d="m9 13 2 2 4-4.5"/>',
+        'agent' => '<rect x="5" y="8" width="14" height="11" rx="3.5"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1"/><path d="M9.5 13v1M14.5 13v1"/><path d="M3 12.5v2M21 12.5v2"/>',
+        'build' => '<path d="M4 20h16"/><rect x="5" y="12" width="6" height="8" rx="1"/><rect x="13" y="8" width="6" height="12" rx="1"/><path d="m6.5 8 2.5-4 2.5 4z"/>',
+        'backups' => '<path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5z"/><path d="M12 9v6"/><path d="m9.5 12.5 2.5 2.5 2.5-2.5"/>',
+        'care' => '<path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6z"/><path d="M12 15.5s-3-1.8-3-4a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2.2-3 4-3 4z"/>',
+        'settings' => '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    ];
+    if (!isset($paths[$area])) {
+        return '';
+    }
+
+    return '<svg class="gbw-glyph" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[$area] . '</svg>';
+}
+
+/**
+ * Local-only Cloud connection status for the masthead pill.
+ *
+ * @return array{state: string, label: string, url: string}
+ */
+function wppilot_masthead_cloud_status(): array
+{
+    $url = admin_url('admin.php?page=wppilot-setup&wppilot_method=cloud');
+    $link = function_exists('wppilot_cloud_link') ? wppilot_cloud_link() : get_option('wppilot_cloud_link', null);
+
+    if (!is_array($link) || empty($link['site_id'])) {
+        return [
+            'state' => 'disconnected',
+            'label' => __('Cloud not connected', domain: 'wppilot'),
+            'url' => $url,
+        ];
+    }
+
+    $needs_attention =
+        (function_exists('wppilot_is_enabled') && !wppilot_is_enabled())
+        || (function_exists('wppilot_get_mcp_dependency_error') && wppilot_get_mcp_dependency_error() !== null)
+        || (function_exists('wppilot_mcp_disabled') && wppilot_mcp_disabled())
+        || (function_exists('wppilot_agents_paused') && wppilot_agents_paused())
+        || (
+            function_exists('wppilot_cloud_token_row_gone')
+            && isset($link['token_id'])
+            && wppilot_cloud_token_row_gone((int) $link['token_id'])
+        )
+        || get_option('wppilot_cloud_keys', null) === null;
+
+    if (!$needs_attention && function_exists('wppilot_cloud_approvals_status')) {
+        $approvals = wppilot_cloud_approvals_status();
+        if (($approvals['pending'] ?? 0) > 0) {
+            $needs_attention = true;
+        }
+    }
+
+    if ($needs_attention) {
+        return [
+            'state' => 'attention',
+            'label' => __('Cloud needs attention', domain: 'wppilot'),
+            'url' => $url,
+        ];
+    }
+
+    return [
+        'state' => 'connected',
+        'label' => __('Cloud connected', domain: 'wppilot'),
+        'url' => $url,
+    ];
+}
+
+/**
+ * What the bell shows: first everything that needs a person, read from the same list
+ * Home counts ("N things need you"), so the badge and Home always agree; then the newest
+ * changes, with their time, which are history and are not counted.
+ * Makes zero external HTTP requests.
+ *
+ * @return array{unread: int, items: list<array{id: string, lamp: string, title: string, detail: string, url: string, time: int, counted: bool, fresh: bool}>}
+ */
+function wppilot_masthead_notifications(): array
+{
+    $items = [];
+    $attention = function_exists('wppilot_home_attention_items') && function_exists('wppilot_screens_clients')
+        ? wppilot_home_attention_items(wppilot_screens_clients())
+        : [];
+    foreach ($attention as $index => $item) {
+        $items[] = [
+            'id' => 'attention-' . $index,
+            'lamp' => $item['lamp'],
+            'title' => $item['title'],
+            'detail' => $item['detail'],
+            'url' => $item['url'],
+            'time' => 0,
+            'counted' => true,
+            'fresh' => true,
+        ];
+    }
+
+    if (function_exists('wppilot_notifications_recent_changes') && function_exists('wppilot_notifications_seen_at')) {
+        $seen_at = wppilot_notifications_seen_at(get_current_user_id());
+        foreach (array_slice(wppilot_notifications_recent_changes(), 0, 5) as $change) {
+            $label = function_exists('wppilot_notifications_ability_label')
+                ? wppilot_notifications_ability_label($change['ability'])
+                : $change['ability'];
+            $items[] = [
+                'id' => 'change-' . $change['id'],
+                'lamp' => $change['at'] > $seen_at ? 'on' : 'off',
+                'title' => $label,
+                'detail' => (string) $change['who'],
+                'url' => add_query_arg(['page' => 'wppilot-changes', 'change' => rawurlencode($change['id'])], admin_url('admin.php')),
+                'time' => (int) $change['at'],
+                'counted' => false,
+                'fresh' => $change['at'] > $seen_at,
+            ];
+        }
+    }
+
+    return [
+        'unread' => count($attention),
+        'items' => $items,
+    ];
+}
+
+/**
+ * Render the Notifications sheet the bell opens: ruled rows, each with a lamp, its time
+ * and a link to the screen that resolves it, or one sentence when there is nothing.
+ *
+ * @param array{unread: int, items: list<array{id: string, lamp: string, title: string, detail: string, url: string, time: int, counted: bool, fresh: bool}>} $notifications
+ */
+function wppilot_render_notifications_drawer(array $notifications): void
+{
+    static $assets_printed = false;
+    $brand_name = function_exists('wppilot_brand_name') ? wppilot_brand_name() : 'GoBuildWP';
+    $needs = array_values(array_filter($notifications['items'], static fn(array $i): bool => $i['counted']));
+    $history = array_values(array_filter($notifications['items'], static fn(array $i): bool => !$i['counted']));
+    $row = static function (array $item): void {
+        ?>
+        <li class="gbw-bellrow<?php echo $item['fresh'] ? ' is-fresh' : ''; ?>">
+            <a href="<?php echo esc_url($item['url']); ?>">
+                <?php wppilot_ui_lamp($item['lamp']); ?>
+                <span class="gbw-bellrow__text">
+                    <span class="gbw-bellrow__title"><?php echo esc_html($item['title']); ?></span>
+                    <?php if ($item['detail'] !== '') { ?>
+                        <span class="gbw-bellrow__detail"><?php echo esc_html($item['detail']); ?></span>
+                    <?php } ?>
+                </span>
+                <?php if ($item['time'] > 0) { ?>
+                    <time class="gbw-bellrow__time" datetime="<?php echo esc_attr(gmdate('c', $item['time'])); ?>"><?php
+                        echo esc_html(sprintf(
+                            /* translators: %s: human time difference, such as "5 mins" */
+                            __('%s ago', domain: 'wppilot'),
+                            human_time_diff($item['time']),
+                        ));
+                    ?></time>
+                <?php } else { ?>
+                    <span class="gbw-bellrow__time"><?php esc_html_e('Now', domain: 'wppilot'); ?></span>
+                <?php } ?>
+            </a>
+        </li>
+        <?php
+    };
+    ?>
+    <aside
+        id="wppilot-notifications-drawer"
+        class="wppilot-notifications-drawer gbw-bell"
+        role="dialog"
+        aria-label="<?php echo esc_attr(sprintf(/* translators: %s: brand name */ __('%s Notifications', domain: 'wppilot'), $brand_name)); ?>"
+        hidden
+    >
+        <div class="gbw-bell__head">
+            <strong><?php esc_html_e('Notifications', domain: 'wppilot'); ?></strong>
+            <button
+                type="button"
+                class="wppilot-notifications-drawer__close gbw-iconbtn"
+                aria-label="<?php esc_attr_e('Close notifications', domain: 'wppilot'); ?>"
+            ><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
+        </div>
+        <div class="gbw-bell__body">
+            <p class="gbw-bell__group"><?php echo esc_html($needs === []
+                ? __('Nothing needs you right now.', domain: 'wppilot')
+                : sprintf(
+                    /* translators: %d: number of things waiting */
+                    _n('%d thing needs you.', '%d things need you.', count($needs), domain: 'wppilot'),
+                    count($needs),
+                )); ?></p>
+            <?php if ($needs !== []) { ?>
+                <ul class="gbw-bell__rows"><?php foreach ($needs as $item) { $row($item); } ?></ul>
+            <?php } ?>
+            <?php if ($history !== []) { ?>
+                <p class="gbw-bell__group"><?php esc_html_e('Latest changes', domain: 'wppilot'); ?></p>
+                <ul class="gbw-bell__rows"><?php foreach ($history as $item) { $row($item); } ?></ul>
+            <?php } ?>
+        </div>
+        <div class="gbw-bell__foot">
+            <a href="<?php echo esc_url(admin_url('admin.php?page=wppilot-changes')); ?>"><?php esc_html_e('View all changes', domain: 'wppilot'); ?></a>
+            <?php if (function_exists('wppilot_notifications_seen_url') && $history !== []): ?>
+                <a href="<?php echo esc_url(wppilot_notifications_seen_url()); ?>"><?php esc_html_e('Mark changes seen', domain: 'wppilot'); ?></a>
+            <?php endif; ?>
+        </div>
+    </aside>
+    <?php if (!$assets_printed):
+        $assets_printed = true;
+        $js = <<<'JS'
+(function () {
+    var bell = document.getElementById('wppilot-notifications-bell');
+    var drawer = document.getElementById('wppilot-notifications-drawer');
+    if (!bell || !drawer) { return; }
+    var closeBtn = drawer.querySelector('.wppilot-notifications-drawer__close');
+    function setOpen(open) {
+        bell.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+            drawer.removeAttribute('hidden');
+            var first = drawer.querySelector('a, button');
+            if (first) { first.focus(); }
+        } else {
+            drawer.setAttribute('hidden', 'hidden');
+        }
+    }
+    bell.addEventListener('click', function () { setOpen(drawer.hasAttribute('hidden')); });
+    if (closeBtn) { closeBtn.addEventListener('click', function () { setOpen(false); bell.focus(); }); }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !drawer.hasAttribute('hidden')) { setOpen(false); bell.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+        if (!drawer.hasAttribute('hidden') && !drawer.contains(e.target) && !bell.contains(e.target)) { setOpen(false); }
+    });
+})();
+JS;
+        wp_print_inline_script_tag($js, ['id' => 'wppilot-masthead-extras-js']);
+    endif;
+}
+
+/**
+ * The seven areas as a track, with the current one filled in navy, and under it
+ * the screens inside the current area.
  *
  * Built from the registered submenu rather than a hardcoded list, so it cannot
  * drift when a screen is added, removed, or capability-gated — Pro's Memory tab
@@ -196,63 +495,73 @@ function wppilot_render_admin_tabs(): void
     }
 
     $current = wppilot_admin_current_section();
+    $brand_name = function_exists('wppilot_brand_name') ? wppilot_brand_name() : 'GoBuildWP';
     ?>
-    <nav class="wppilot-tabs" aria-label="<?php esc_attr_e('GoBuildWP sections', domain: 'wppilot'); ?>">
-        <div class="wppilot-tabs__row">
+    <nav class="gbw-areas" aria-label="<?php echo esc_attr(sprintf(/* translators: %s: brand name */ __('%s areas', domain: 'wppilot'), $brand_name)); ?>">
+        <ul class="gbw-areas__track">
         <?php foreach ($sections as $key => $section) {
             $is_current = $key === $current;
             $badge = wppilot_admin_section_badge($key);
             ?>
-            <a
-                class="wppilot-tabs__section<?php echo $is_current ? ' is-current' : ''; ?>"
-                href="<?php echo esc_url(admin_url('admin.php?page=' . $section['tabs'][0]['slug'])); ?>"
-                <?php echo $is_current ? 'aria-current="true"' : ''; ?>
-            ><?php echo esc_html($section['heading']); ?><?php if ($badge > 0): ?><span class="wppilot-tabs__badge" title="<?php
+            <li data-area="<?php echo esc_attr($key); ?>"><a
+                class="gbw-area<?php echo $is_current ? ' is-current' : ''; ?>"
+                href="<?php echo esc_url(admin_url('admin.php?page=' . (function_exists('wppilot_area_entry_slug') ? wppilot_area_entry_slug($key, $section) : $section['tabs'][0]['slug']))); ?>"
+                <?php echo $is_current ? 'aria-current="page"' : ''; ?>
+            ><span class="gbw-area__tile"><?php
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG markup from a literal table in wppilot_ui_area_glyph().
+                echo wppilot_ui_area_glyph($key);
+            ?></span><span class="gbw-area__label"><?php echo esc_html($section['heading']); ?></span><?php if ($badge > 0): ?><span class="gbw-count" title="<?php
                 esc_attr_e('Waiting for a decision', domain: 'wppilot');
-            ?>"><?php echo esc_html((string) $badge); ?></span><?php endif; ?></a>
+            ?>"><?php echo esc_html((string) $badge); ?></span><?php endif; ?></a></li>
         <?php
         } ?>
-        </div>
+        </ul>
     </nav>
     <?php
 
-    wppilot_render_admin_subtabs($sections[$current]['tabs'] ?? []);
+    wppilot_render_admin_subtabs($sections[$current]['tabs'] ?? [], $current);
 }
 
 /**
- * The screens inside one section, as a segmented control under the page title.
- *
- * Every screen prints its own <h1>, and threading a call into sixteen templates
- * would scatter the navigation across the codebase, so the control is printed
- * here and a few lines of script lift it to just under the title. Without
- * script it stays above the title, which still works.
+ * The screens inside the current area, as the third row of the top bar.
  *
  * @param list<array{slug: string, label: string}> $tabs
  */
-function wppilot_render_admin_subtabs(array $tabs): void
+function wppilot_render_admin_subtabs(array $tabs, string $area = ''): void
 {
     if (count($tabs) < 2) {
         return;
     }
 
     $current = isset($_GET['page']) && is_string($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only: the admin page slug only marks which tab is current.
+    $question = wppilot_nav_area_questions()[$area] ?? '';
+    // The area's hub leads the row, so the way back to the overview is always in view.
+    $hub = function_exists('wppilot_hub_slugs') ? (wppilot_hub_slugs()[$area] ?? '') : '';
+    if ($hub !== '') {
+        array_unshift($tabs, ['slug' => $hub, 'label' => __('Overview', domain: 'wppilot')]);
+    }
     ?>
-    <div class="wrap wppilot-subtabs-wrap">
-    <nav class="wppilot-subtabs" aria-label="<?php esc_attr_e('Screens in this section', domain: 'wppilot'); ?>">
+    <nav class="gbw-screens" data-area="<?php echo esc_attr($area); ?>" aria-label="<?php esc_attr_e('Screens in this area', domain: 'wppilot'); ?>">
+        <?php if ($question !== '') { ?>
+            <span class="gbw-screens__question"><?php echo esc_html($question); ?></span>
+        <?php } ?>
+        <ul class="gbw-screens__list">
         <?php foreach ($tabs as $tab) {
             $is_current = $tab['slug'] === $current;
             ?>
-            <a
-                class="wppilot-subtabs__tab<?php echo $is_current ? ' is-current' : ''; ?>"
+            <li><a
+                class="gbw-screen<?php echo $is_current ? ' is-current' : ''; ?>"
                 href="<?php echo esc_url(admin_url('admin.php?page=' . $tab['slug'])); ?>"
                 <?php echo $is_current ? 'aria-current="page"' : ''; ?>
-            ><?php echo esc_html($tab['label']); ?></a>
+            ><?php if ($tab['slug'] === $hub) { ?><span class="gbw-screen__glyph" aria-hidden="true"><?php
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG markup from a literal table in wppilot_ui_area_glyph().
+                echo wppilot_ui_area_glyph($area);
+            ?></span><?php } ?><?php echo esc_html($tab['label']); ?></a></li>
         <?php
         } ?>
+        </ul>
     </nav>
-    </div>
     <?php
-    wppilot_enqueue_admin_script('wppilot-admin-subtabs', 'admin-subtabs.js');
 }
 
 /**
@@ -273,7 +582,7 @@ function wppilot_admin_current_section(): string
  */
 function wppilot_admin_section_badge(string $section): int
 {
-    if ($section !== 'activity') {
+    if ($section !== 'review') {
         return 0;
     }
 
@@ -365,7 +674,7 @@ function wppilot_admin_tabs(): array
         // the Get Pro link is one. Rendering it here produced a tab labelled with
         // the raw URL, pointing at admin.php?page=https://... — so anything that
         // is not a real page slug belongs in the sidebar only.
-        if (str_contains($slug, '://')) {
+        if (str_contains($slug, '://') || str_starts_with($slug, 'wppilot-hub-')) {
             continue;
         }
 
@@ -374,7 +683,9 @@ function wppilot_admin_tabs(): array
             continue;
         }
 
-        $label = wppilot_admin_tab_label((string) ($item[0] ?? $slug), $slug);
+        // The sidebar renames each area's first screen after its area; the top bar wants the screen's own name.
+        $original = function_exists('wppilot_sidebar_original_title') ? wppilot_sidebar_original_title($slug) : null;
+        $label = wppilot_nav_relabels()[$slug] ?? wppilot_admin_tab_label($original ?? (string) ($item[0] ?? $slug), $slug);
         if ($label === $slug) {
             // The title was entirely markup, so there is no text to put on a tab.
             continue;

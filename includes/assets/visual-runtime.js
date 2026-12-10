@@ -43,7 +43,7 @@
 	function loadFrame( url, width ) {
 		return new Promise( function ( resolve, reject ) {
 			var timer = setTimeout( function () {
-				reject( new Error( 'The page did not finish loading within 20 seconds.' ) );
+				reject( new Error( __( 'The page did not finish loading within 20 seconds.', 'wppilot' ) ) );
 			}, 20000 );
 
 			frame.style.width = width + 'px';
@@ -57,7 +57,7 @@
 			};
 			frame.onerror = function () {
 				clearTimeout( timer );
-				reject( new Error( 'The page could not be loaded in the capture frame.' ) );
+				reject( new Error( __( 'The page could not be loaded in the capture frame.', 'wppilot' ) ) );
 			};
 			frame.src = url;
 		} );
@@ -155,11 +155,11 @@
 					try {
 						resolve( canvas.toDataURL( 'image/png' ) );
 					} catch ( error ) {
-						reject( new Error( 'The canvas was tainted, so the capture could not be read back.' ) );
+						reject( new Error( __( 'The canvas was tainted, so the capture could not be read back.', 'wppilot' ) ) );
 					}
 				};
 				image.onerror = function () {
-					reject( new Error( 'The page could not be rasterised. It may use markup the capture cannot serialise.' ) );
+					reject( new Error( __( 'The page could not be rasterised. It may use markup the capture cannot serialise.', 'wppilot' ) ) );
 				};
 				image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent( svg );
 			} );

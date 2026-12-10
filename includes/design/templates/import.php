@@ -62,7 +62,7 @@ $action_url = admin_url('admin-post.php');
                 name="design_content"
                 rows="14"
                 class="large-text code"
-                placeholder="---&#10;name: My Design&#10;---&#10;## Overview&#10;…"
+                placeholder="<?php echo esc_attr__("---\nname: My Design\n---\n## Overview\n…", domain: 'wppilot'); ?>"
             ></textarea>
         </p>
         <p>

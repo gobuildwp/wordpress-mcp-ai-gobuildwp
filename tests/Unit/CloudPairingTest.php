@@ -704,6 +704,10 @@ final class CloudPairingTest extends TestCase
             'inventory_hash' => gobuildwp_cloud_inventory_hash(),
             'cloud_signing' => 'none',
             'snapshot_hours' => 1,
+            // The suite loads neither includes/mcp/presets.php nor includes/admin/whitelabel.php, so
+            // these are the fallbacks a site without those modules reports: the full preset, no white label.
+            'mcp_preset' => 'full',
+            'whitelabel' => null,
         ], $response->data);
         self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $response->data['inventory_hash']);
     }

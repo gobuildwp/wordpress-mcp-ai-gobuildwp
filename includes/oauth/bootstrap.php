@@ -22,6 +22,8 @@ require_once __DIR__ . '/discovery-cache.php';
 DiscoveryCache\register();
 require_once __DIR__ . '/app-approval.php';
 AppApproval\register();
+require_once __DIR__ . '/discovery-files.php';
+DiscoveryFiles\register();
 
 // Also outside boot(): the key-bootstrap command exists to repair an installation whose web PHP
 // cannot create the OAuth keys at all, so it must not depend on the gates below. WP-CLI defines
@@ -152,6 +154,8 @@ function boot(): void
 
     require_once __DIR__ . '/middleware.php';
     Middleware\register();
+    require_once __DIR__ . '/rest-exemption.php';
+    RestExemption\register();
 
     require_once __DIR__ . '/endpoints/revoke.php';
     add_action('rest_api_init', __NAMESPACE__ . '\\Endpoints\\Revoke\\register');

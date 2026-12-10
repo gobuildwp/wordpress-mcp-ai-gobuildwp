@@ -59,6 +59,37 @@ function render_page(): void
         return;
     }
     require __DIR__ . '/templates/list.php';
+    render_claude_desktop_bundle_action();
+}
+
+function claude_desktop_download_url(): string
+{
+    return wp_nonce_url(
+        add_query_arg(['action' => 'wppilot_skill_download_claude_desktop'], admin_url('admin-post.php')),
+        action: 'wppilot_skill_download_claude_desktop',
+    );
+}
+
+function render_claude_desktop_bundle_action(): void
+{
+    $url = claude_desktop_download_url();
+    $label = __('Download for Claude Desktop (.zip)', domain: 'wppilot');
+    ?>
+    <script>
+        (function () {
+            var wrap = document.querySelector('.wppilot-skills');
+            if (!wrap) { return; }
+            var hr = wrap.querySelector('hr.wp-header-end');
+            if (!hr || wrap.querySelector('[data-wppilot-claude-bundle]')) { return; }
+            var link = document.createElement('a');
+            link.href = <?php echo \wppilot_script_json($url); ?>;
+            link.className = 'page-title-action';
+            link.setAttribute('data-wppilot-claude-bundle', '1');
+            link.textContent = <?php echo \wppilot_script_json($label); ?>;
+            hr.parentNode.insertBefore(link, hr);
+        })();
+    </script>
+    <?php
 }
 
 function register_post_handlers(): void
@@ -74,6 +105,7 @@ function register_post_handlers(): void
         'wppilot_skill_upload',
         'wppilot_skill_download',
         'wppilot_skill_download_all',
+        'wppilot_skill_download_claude_desktop',
     ];
     foreach ($actions as $action) {
         $handler = 'handle_' . substr($action, strlen('wppilot_skill_'));
@@ -541,6 +573,147 @@ function handle_download_all(): void
     }
 
     $filename = sprintf('wppilot-skills-%s.zip', wp_date('Y-m-d'));
+    nocache_headers();
+    header('Content-Type: application/zip');
+    header(sprintf('Content-Disposition: attachment; filename="%s"', $filename));
+    header('Content-Length: ' . strlen($raw));
+    echo $raw; // phpcs:ignore WordPress.Security.EscapeOutput
+    exit();
+}
+
+/**
+ * Build a nested ZIP archive for Claude Desktop (`gobuildwp-skills-claude-desktop.zip`)
+ * where each skill directory `<slug>/SKILL.md` is packed into `<slug>.zip` inside the outer ZIP.
+ * All ZipArchive entry paths strictly use forward slashes.
+ *
+ * @param list<array<string, mixed>> $skills
+ * @return string|\WP_Error Raw ZIP binary or WP_Error.
+ */
+function build_claude_desktop_bundle_zip(array $skills): string|\WP_Error
+{
+    if (!class_exists(\ZipArchive::class)) {
+        return new \WP_Error(
+            'zip_missing',
+            __('Cannot build a ZIP. The PHP "zip" extension is not installed on this server.', domain: 'wppilot'),
+        );
+    }
+
+    $unique_skills = [];
+    foreach ($skills as $skill) {
+        if (!is_array($skill)) {
+            continue;
+        }
+        $raw_slug = is_string($skill['slug'] ?? null) ? $skill['slug'] : '';
+        $slug = Parser\normalize_slug($raw_slug);
+        if ($slug === '' || str_contains($slug, '/') || str_contains($slug, '\\') || str_contains($slug, '..')) {
+            continue;
+        }
+        if (isset($unique_skills[$slug])) {
+            continue;
+        }
+        $unique_skills[$slug] = [
+            'slug' => $slug,
+            'description' => is_string($skill['description'] ?? null) ? $skill['description'] : '',
+            'enable_prompt' => (bool) ($skill['enable_prompt'] ?? false),
+            'enable_agentic' => array_key_exists('enable_agentic', $skill) ? (bool) $skill['enable_agentic'] : true,
+            'content' => is_string($skill['content'] ?? null) ? $skill['content'] : '',
+        ];
+    }
+
+    if ($unique_skills === []) {
+        return new \WP_Error('no_skills', __('No skills to download.', domain: 'wppilot'));
+    }
+
+    $create_temp = static function (string $prefix): string {
+        if (function_exists('wp_tempnam')) {
+            $path = wp_tempnam($prefix . '.zip');
+            if (is_string($path) && $path !== '') {
+                return $path;
+            }
+        }
+        $tmp = tempnam(sys_get_temp_dir(), $prefix);
+
+        return is_string($tmp) ? $tmp : '';
+    };
+    $delete_temp = static function (string $path): void {
+        if ($path === '') {
+            return;
+        }
+        if (function_exists('wp_delete_file')) {
+            wp_delete_file($path);
+        } elseif (is_file($path)) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Fallback only when WP helper is absent in unit tests.
+            @unlink($path);
+        }
+    };
+
+    $outer_tmp = $create_temp('gobuildwp-skills-claude-desktop-');
+    if ($outer_tmp === '') {
+        return new \WP_Error('zip_tmp_failed', __('Could not create temporary ZIP file.', domain: 'wppilot'));
+    }
+
+    $outer_zip = new \ZipArchive();
+    if ($outer_zip->open($outer_tmp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+        $delete_temp($outer_tmp);
+        return new \WP_Error('zip_open_failed', __('Could not open the ZIP file for writing.', domain: 'wppilot'));
+    }
+
+    foreach ($unique_skills as $slug => $skill) {
+        $inner_tmp = $create_temp('gobuildwp-skill-' . $slug . '-');
+        if ($inner_tmp === '') {
+            $outer_zip->close();
+            $delete_temp($outer_tmp);
+            return new \WP_Error('zip_tmp_failed', __('Could not create temporary skill ZIP file.', domain: 'wppilot'));
+        }
+
+        $inner_zip = new \ZipArchive();
+        if ($inner_zip->open($inner_tmp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            $delete_temp($inner_tmp);
+            $outer_zip->close();
+            $delete_temp($outer_tmp);
+            return new \WP_Error('zip_open_failed', __('Could not open the skill ZIP file for writing.', domain: 'wppilot'));
+        }
+
+        $md = Parser\render_skill_md($skill);
+        $entry_path = str_replace('\\', '/', $slug . '/SKILL.md');
+        $inner_zip->addFromString($entry_path, $md);
+        $inner_zip->close();
+
+        $inner_raw = file_get_contents($inner_tmp);
+        $delete_temp($inner_tmp);
+        if (!is_string($inner_raw)) {
+            $outer_zip->close();
+            $delete_temp($outer_tmp);
+            return new \WP_Error('zip_read_failed', __('Could not read the generated skill ZIP.', domain: 'wppilot'));
+        }
+
+        $outer_entry = str_replace('\\', '/', $slug . '.zip');
+        $outer_zip->addFromString($outer_entry, $inner_raw);
+    }
+
+    $outer_zip->close();
+
+    $raw = file_get_contents($outer_tmp);
+    $delete_temp($outer_tmp);
+    if (!is_string($raw)) {
+        return new \WP_Error('zip_read_failed', __('Could not read the generated ZIP.', domain: 'wppilot'));
+    }
+
+    return $raw;
+}
+
+function handle_download_claude_desktop(): void
+{
+    require_capability_and_nonce('wppilot_skill_download_claude_desktop');
+
+    $skills = Sources\all();
+    $raw = build_claude_desktop_bundle_zip($skills);
+    if (is_wp_error($raw)) {
+        redirect_with_notice('error', $raw->get_error_message());
+        return;
+    }
+
+    $filename = 'gobuildwp-skills-claude-desktop.zip';
     nocache_headers();
     header('Content-Type: application/zip');
     header(sprintf('Content-Disposition: attachment; filename="%s"', $filename));

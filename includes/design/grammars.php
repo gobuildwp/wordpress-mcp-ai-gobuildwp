@@ -63,7 +63,7 @@ function all(): array
 {
     return [
         'stacked-band' => [
-            'label' => 'Stacked band',
+            'label' => __('Stacked band', domain: 'wppilot'),
             'intent' => 'A full-width band with centred content. The baseline every other grammar departs from, kept because a page of nothing but departures is as monotonous as a page of none.',
             'variance' => 0.0,
             'styles' => [
@@ -76,7 +76,7 @@ function all(): array
         ],
 
         'editorial-split' => [
-            'label' => 'Editorial split',
+            'label' => __('Editorial split', domain: 'wppilot'),
             'intent' => 'An asymmetric two-column grid, seven parts to five. The uneven ratio is the whole point: equal halves read as a template, an off-balance split reads as a decision.',
             'variance' => 0.35,
             'styles' => [
@@ -93,7 +93,7 @@ function all(): array
         ],
 
         'offset-pair' => [
-            'label' => 'Offset pair',
+            'label' => __('Offset pair', domain: 'wppilot'),
             'intent' => 'Two columns where the second sits lower than the first. The vertical offset does what a straight row cannot: it gives the eye an order to read in.',
             'variance' => 0.45,
             'styles' => [
@@ -125,7 +125,7 @@ function all(): array
         ],
 
         'bleed-left' => [
-            'label' => 'Bleed left',
+            'label' => __('Bleed left', domain: 'wppilot'),
             'intent' => 'Content held in the grid while one element escapes past the left edge of the page. Asymmetric bleed is the cheapest way to stop a layout feeling boxed, and it only works on one side at a time.',
             'variance' => 0.6,
             'styles' => [
@@ -143,7 +143,7 @@ function all(): array
         ],
 
         'overlap-card' => [
-            'label' => 'Overlap card',
+            'label' => __('Overlap card', domain: 'wppilot'),
             'intent' => 'A panel that sits across the boundary between two sections. The single most recognisable sign that a human composed a page, and the one thing a stack of bands can never do.',
             'variance' => 0.7,
             'styles' => [
@@ -174,7 +174,7 @@ function all(): array
         ],
 
         'poster-stack' => [
-            'label' => 'Poster stack',
+            'label' => __('Poster stack', domain: 'wppilot'),
             'intent' => 'Layered elements placed absolutely against a common ground — an oversized numeral behind a heading, a rotated label down an edge. The most expressive grammar and the one that needs the most care.',
             'variance' => 0.9,
             'styles' => [
@@ -201,7 +201,7 @@ function all(): array
         ],
 
         'index-detail' => [
-            'label' => 'Index and detail',
+            'label' => __('Index and detail', domain: 'wppilot'),
             'intent' => 'A column that stays put while the one beside it scrolls. Changes the reading rhythm of a long page without changing anything about how it looks.',
             'variance' => 0.5,
             'styles' => [

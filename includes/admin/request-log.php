@@ -37,7 +37,7 @@ function wppilot_request_log_register_nav(mixed $map): mixed
     if (!is_array($map)) {
         return $map;
     }
-    $map[WPPILOT_REQUEST_LOG_PAGE] = ['label' => __('MCP requests', domain: 'wppilot'), 'group' => 'activity'];
+    $map[WPPILOT_REQUEST_LOG_PAGE] = ['label' => __('Request log', domain: 'wppilot'), 'group' => 'review'];
 
     return $map;
 }
@@ -100,7 +100,7 @@ function wppilot_request_log_render_page(): void
     wppilot_render_admin_header();
     ?>
     <div class="wrap">
-        <h1><?php esc_html_e('MCP requests', domain: 'wppilot'); ?></h1>
+        <h1><?php echo esc_html(wppilot_nav_label(WPPILOT_REQUEST_LOG_PAGE, fallback: __('MCP requests', domain: 'wppilot'))); ?></h1>
         <section class="wppilot-panel">
             <p class="description"><?php echo esc_html(sprintf(
                 /* translators: 1: number of rows, 2: number of days */

@@ -174,6 +174,10 @@ function wppilot_edit_file($input)
         ? str_replace($old_string, $new_string, $content)
         : wppilot_edit_replace_first($content, $old_string, $new_string);
 
+    if (function_exists('wppilot_fs_backup_file')) {
+        wppilot_fs_backup_file($resolved, 'edit');
+    }
+
     // Lint, temp-file-and-rename, then a loopback check that puts the old file back on a fatal.
     // See includes/file-write-guard.php.
     $written = wppilot_guarded_write_file($resolved, $new_content);

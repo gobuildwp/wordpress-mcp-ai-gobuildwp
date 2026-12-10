@@ -20,6 +20,9 @@ declare(strict_types=1);
  * taken for filtering, and the row itself is kept serialized the way the option kept it — PHP
  * serialization, not JSON, because before-images hold post meta as WordPress unserialized it, and
  * JSON would hand an object back as an array and so restore something the post never held.
+ * Reading a row back recreates only stdClass objects, which run no code on load. An object of any
+ * other class comes back as __PHP_Incomplete_Class and is never instantiated, so an undo leaves
+ * that one value as it is on the site and names it (wppilot_restore_post_snapshot()).
  * The large payloads (input, result, rollback with its snapshot, design findings, bulk item and
  * rollback result) sit in their own columns, which is what lets the prune drop an old snapshot
  * without rewriting the rest of the row.
@@ -526,7 +529,8 @@ function wppilot_change_unserialize(mixed $raw): array
         return [true, false];
     }
     // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- The ledger's own rows, written by wppilot_change_row_columns(); the same trust as the option they replace, which WordPress unserialized the same way. A damaged row is reported by the false return rather than a notice.
-    $value = @unserialize($raw);
+    // stdClass only: it has no methods, so loading it runs nothing. See the header for other classes.
+    $value = @unserialize($raw, ['allowed_classes' => ['stdClass']]);
 
     return $value === false ? [false, null] : [true, $value];
 }

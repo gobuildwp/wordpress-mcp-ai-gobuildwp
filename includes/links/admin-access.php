@@ -87,6 +87,11 @@ function wppilot_handle_admin_access_exchange(WP_REST_Request $request)
         return new WP_Error('wppilot_disabled', 'GoBuildWP abilities are disabled.', ['status' => 403]);
     }
 
+    $access_error = wppilot_admin_access_access_error();
+    if ($access_error !== null) {
+        return $access_error;
+    }
+
     $token = wppilot_get_admin_access_token_from_request($request);
     if ($token === '') {
         return new WP_Error('missing_admin_access_token', 'Missing admin access token.', ['status' => 401]);
@@ -159,6 +164,11 @@ function wppilot_handle_admin_access_login(WP_REST_Request $request)
         return new WP_Error('wppilot_disabled', 'GoBuildWP abilities are disabled.', ['status' => 403]);
     }
 
+    $access_error = wppilot_admin_access_access_error();
+    if ($access_error !== null) {
+        return $access_error;
+    }
+
     $params = $request->get_url_params();
     $nonce = '';
     if (array_key_exists('nonce', $params) && is_string($params['nonce'])) {
@@ -206,6 +216,50 @@ function wppilot_get_admin_access_nonce_from_request(WP_REST_Request $request): 
 }
 
 /**
+ * Re-check runtime kill switches and safety policy for admin access exchanges and logins.
+ */
+function wppilot_admin_access_access_error(): ?WP_Error
+{
+    if (function_exists('wppilot_mcp_disabled') && wppilot_mcp_disabled()) {
+        return wppilot_mcp_disabled_error();
+    }
+    if (function_exists('wppilot_agents_paused') && wppilot_agents_paused()) {
+        return wppilot_agents_paused_error('wppilot/create-admin-access-link');
+    }
+    if (function_exists('wppilot_read_mode_enabled') && wppilot_read_mode_enabled()) {
+        return wppilot_read_mode_write_error();
+    }
+
+    $ability = function_exists('wp_get_ability') ? wp_get_ability('wppilot/create-admin-access-link') : null;
+    if ($ability instanceof WP_Ability && function_exists('wppilot_safety_check_ability')) {
+        $allowed = wppilot_safety_check_ability($ability);
+        if ($allowed instanceof WP_Error) {
+            return $allowed;
+        }
+    } else {
+        if (function_exists('wppilot_get_ability_rules')) {
+            $rules = wppilot_get_ability_rules();
+            if (($rules['wppilot/create-admin-access-link']['disabled'] ?? false) === true) {
+                return new WP_Error(
+                    'wppilot_ability_disabled',
+                    'The ability "wppilot/create-admin-access-link" is switched off in the GoBuildWP Abilities screen.',
+                    ['status' => 403],
+                );
+            }
+        }
+        if (function_exists('wppilot_effective_safety_profile') && wppilot_effective_safety_profile() !== 'developer') {
+            return new WP_Error(
+                'wppilot_safety_profile_blocked',
+                'Ability "wppilot/create-admin-access-link" is blocked by the active GoBuildWP safety profile.',
+                ['status' => 403],
+            );
+        }
+    }
+
+    return null;
+}
+
+/**
  * Validate a stored admin access payload.
  *
  * @param array<array-key, mixed> $payload
@@ -213,6 +267,10 @@ function wppilot_get_admin_access_nonce_from_request(WP_REST_Request $request): 
  */
 function wppilot_validate_admin_access_payload(array $payload): array|WP_Error
 {
+    $access_error = wppilot_admin_access_access_error();
+    if ($access_error !== null) {
+        return $access_error;
+    }
     $expires_at = (int) ($payload['expires_at'] ?? 0);
     if ($expires_at < time()) {
         return new WP_Error('invalid_admin_access_token', 'Invalid or expired admin access token.', ['status' => 401]);

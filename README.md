@@ -119,7 +119,7 @@ WordPress MCP servers differ most in what happens *after* an agent writes: who c
 
 ## What the free plugin can do
 
-271 registered abilities, plus one MCP prompt per skill you save. The WooCommerce, SEO, form, backup, security and Site Kit abilities register only while their plugin is active, and developer abilities only under Developer Full Access, so a fresh install with none of those plugins registers 186 on the default profile. Each ability can be switched off individually on the Abilities screen.
+283 registered abilities, plus one MCP prompt per skill you save. The WooCommerce, SEO, form, backup, security and Site Kit abilities register only while their plugin is active, and developer abilities only under Developer Full Access, so a fresh install with none of those plugins registers 187 on the default profile. Each ability can be switched off individually on the Abilities screen.
 
 <details>
 <summary><strong>Full table of free abilities by domain</strong></summary>
@@ -137,7 +137,7 @@ WordPress MCP servers differ most in what happens *after* an agent writes: who c
 | **Site** | `3` | Site information, an explicit settings allowlist, and a REST bridge that calls the site's own REST API as the connected user, one namespace at a time once an administrator turns its Read or Write switch on. |
 | **Plugins and themes** | `13` | Search the WordPress.org plugin directory and read one extension in detail. Activate, deactivate, update and switch themes with explicit confirmation. Create a child theme of an installed theme, with undo. Install and delete are Developer Full Access only: they write executable code to the server. |
 | **Gutenberg** | `13` | Block-editor content, single-block edits by path, Markdown import, staged pending changes and browser finalization for native blocks. |
-| **Elementor** | `18` | Read a document, inspect the widgets and style properties this install offers, build a whole page from one description, and edit the element tree: add, edit, move, duplicate, reorder and delete. Page settings included. [Detail below.](#elementor-mcp-free-elementor-editing) |
+| **Elementor** | `24` | Read a document, inspect the widgets and style properties this install offers, build a whole page from one description, edit the element tree, respect Element Manager disabled widgets, and manage Elementor 4 global variables. Page settings included. [Detail below.](#elementor-mcp-free-elementor-editing) |
 | **Design system** | `19` | Typed design tokens, saved designs and activation, plus the checks that grade a built page against them: contrast, composition, layout grammars and a rendered-page verification pass. |
 | **Preview** | `9` | Compute what a write would change without performing it, then apply the reviewed result. Plus a view link, so an agent with a browser can look at the page it built, including a draft, a capture store that compares two screenshots of a page and reports which regions moved, and the HTML a logged-out visitor is served for a page, with scripts and styles stripped on request. |
 | **Skills** | `4` + prompts | Reusable skills and site-wide instructions. Each saved skill also registers one MCP prompt, so this grows with the skills you write. |
@@ -165,7 +165,8 @@ WordPress MCP servers differ most in what happens *after* an agent writes: who c
 | **Cache** | `1` | Clear every cache in one call: Elementor's generated CSS, each page-cache plugin found (LiteSpeed Cache, WP Rocket, WP Super Cache, W3 Total Cache and others), asset optimisers and the object cache. On LiteSpeed Cache only the page cache is cleared, never its purge-all, which also resets OPcache. |
 | **Page speed** | `2` | Google PageSpeed Insights for any page of the site (Lighthouse scores, lab metrics, Core Web Vitals field data and the biggest opportunities) with no Google key needed. With Site Kit by Google active, turn on its read-only dashboard sharing for Administrators, undoably. |
 | **Scheduled audits** | `5` | Routines that run the accessibility, content and alt-text audits on a schedule, store each report, compare it with the last and email what changed. |
-| **Developer** | `13` | PHP execution, WP-CLI, filesystem and temporary admin access. Blocked outside Developer Full Access, and excluded entirely from the WordPress.org build. |
+| **Server operations** | `4` | Site hardening (XML-RPC toggle, WordPress version/generator hiding, user enumeration blocking) and Developer-gated access log search and non-critical process management. |
+| **Developer** | `15` | PHP execution, WP-CLI, filesystem and pre-edit backup management, and temporary admin access. Blocked outside Developer Full Access, and excluded entirely from the WordPress.org build. |
 
 </details>
 
@@ -367,7 +368,7 @@ One endpoint covers every builder below, and each builder registers only when it
 
 | Builder | Abilities | Edition | Guide |
 | --- | --- | --- | --- |
-| **Elementor** | **18 free** + 52 Pro | Free and Pro | [MCP for Elementor](https://gobuildwp.com/mcp-for-elementor) |
+| **Elementor** | **24 free** + 54 Pro | Free and Pro | [MCP for Elementor](https://gobuildwp.com/mcp-for-elementor) |
 | Etch | 60 | Pro | [MCP for Etch](https://gobuildwp.com/mcp-for-etch) |
 | Bricks | 49 | Pro | [MCP for Bricks](https://gobuildwp.com/mcp-for-bricks) |
 | Divi | 47 | Pro | [MCP for Divi](https://gobuildwp.com/mcp-for-divi) |
@@ -555,7 +556,7 @@ Yes. Free reads the catalogue, store settings, orders and customers and edits on
 That is what the safety model is for. Start on Read Only and verify one call before allowing writes. Production Safe blocks raw PHP, WP-CLI, filesystem, database and extension installation; destructive calls need confirmation, optionally from a person; WordPress capabilities still apply; and supported changes can be undone.
 
 **Do I need Pro or Cloud?**
-No. The free plugin is a complete WordPress MCP server with 271 abilities and needs no licence, activation key or account. Pro and Cloud are optional.
+No. The free plugin is a complete WordPress MCP server with 283 abilities and needs no licence, activation key or account. Pro and Cloud are optional.
 
 **How does it relate to the WordPress Abilities API and the MCP Adapter?**
 It is built on both. Abilities are registered through the Abilities API, and the MCP Adapter is bundled to serve the legacy protocol revision. GoBuildWP adds authentication, safety profiles, confirmation gates, rate limiting, the change ledger with undo, and the abilities themselves.

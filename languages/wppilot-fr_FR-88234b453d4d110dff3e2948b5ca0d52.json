@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "translation-revision-date": "2026-12-10T13:02:24+00:00",
     "generator": "WP-CLI\/3.0.1",
     "source": "includes\/assets\/gutenberg-finalizer.js",
     "domain": "messages",
@@ -13,11 +13,35 @@
             "GoBuildWP hidden block editor": [
                 "\u00c9diteur de blocs masqu\u00e9 de GoBuildWP"
             ],
+            "The queued Gutenberg item did not include an editor URL.": [
+                "L\u2019\u00e9l\u00e9ment Gutenberg en file d\u2019attente ne contenait pas d\u2019URL d\u2019\u00e9diteur."
+            ],
+            "The editor iframe URL is not same-origin.": [
+                "L\u2019URL de l\u2019iframe de l\u2019\u00e9diteur n\u2019a pas la m\u00eame origine."
+            ],
+            "The hidden editor iframe did not finish loading.": [
+                "L\u2019iframe masqu\u00e9e de l\u2019\u00e9diteur n\u2019a pas fini de se charger."
+            ],
+            "The hidden editor iframe loaded in a different origin, so its block editor runtime cannot be read. This usually means the editor URL redirected to another host or scheme, or the iframe was blocked by an X-Frame-Options \/ Content-Security-Policy header, a proxy, or a browser extension.": [
+                "L\u2019iframe masqu\u00e9e de l\u2019\u00e9diteur s\u2019est charg\u00e9e sur une autre origine, son environnement d\u2019ex\u00e9cution de l\u2019\u00e9diteur de blocs est donc illisible. Cela signifie g\u00e9n\u00e9ralement que l\u2019URL de l\u2019\u00e9diteur a redirig\u00e9 vers un autre h\u00f4te ou sch\u00e9ma, ou que l\u2019iframe a \u00e9t\u00e9 bloqu\u00e9e par un en-t\u00eate X-Frame-Options \/ Content-Security-Policy, un proxy ou une extension de navigateur."
+            ],
+            "The WordPress block editor JavaScript runtime is not available in the hidden iframe.": [
+                "L\u2019environnement d\u2019ex\u00e9cution JavaScript de l\u2019\u00e9diteur de blocs WordPress n\u2019est pas disponible dans l\u2019iframe masqu\u00e9e."
+            ],
+            "The editor iframe did not register required block types: %s.": [
+                "L\u2019iframe de l\u2019\u00e9diteur n\u2019a pas enregistr\u00e9 les types de blocs requis : %s."
+            ],
             "The hidden block editor iframe could not be used, so blocks were serialized with the block runtime of this page. Only blocks registered on this page are supported. Reason: %s": [
                 "L\u2019iframe masqu\u00e9e de l\u2019\u00e9diteur de blocs n\u2019a pas pu \u00eatre utilis\u00e9e ; les blocs ont donc \u00e9t\u00e9 s\u00e9rialis\u00e9s avec l\u2019environnement de blocs de cette page. Seuls les blocs enregistr\u00e9s sur cette page sont pris en charge. Raison : %s"
             ],
             "unknown.": [
                 "inconnue."
+            ],
+            "The block at path %1$s is %2$s, not %3$s.": [
+                "Le bloc au chemin %1$s est %2$s, et non %3$s."
+            ],
+            "No block at path %s in the saved content.": [
+                "Aucun bloc au chemin %s dans le contenu enregistr\u00e9."
             ],
             "The hidden block editor was still changing the blocks after %d second, so they were serialized as it last had them. Blocks that assign their own style ids on mount may be incomplete.": [
                 "L\u2019\u00e9diteur de blocs masqu\u00e9 modifiait encore les blocs apr\u00e8s %d seconde ; ils ont donc \u00e9t\u00e9 s\u00e9rialis\u00e9s dans leur dernier \u00e9tat. Les blocs qui attribuent leurs propres identifiants de style au montage peuvent \u00eatre incomplets.",

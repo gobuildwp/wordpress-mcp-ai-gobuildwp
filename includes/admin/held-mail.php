@@ -61,11 +61,30 @@ function wppilot_held_mail_posted_id(string $nonce_action): string
     return preg_match('/^[a-f0-9]{20}$/', $id) === 1 ? $id : '';
 }
 
+/**
+ * Fixed error messages for held-mail redirect codes so arbitrary query text cannot be reflected.
+ */
+function wppilot_held_mail_error_message(string $code): ?string
+{
+    return match ($code) {
+        'wppilot_held_mail_missing' => __('That email is no longer held.', domain: 'wppilot'),
+        'wppilot_held_mail_expired' => __('That email expired and was discarded.', domain: 'wppilot'),
+        'wppilot_held_mail_attachment_missing' => __('An attachment is no longer on the server, so the email was not sent.', domain: 'wppilot'),
+        'wppilot_held_mail_send_failed' => __('WordPress could not send it. It is still held.', domain: 'wppilot'),
+        default => null,
+    };
+}
+
 function wppilot_held_mail_handle_release(): void
 {
     $id = wppilot_held_mail_posted_id('wppilot_held_mail_release');
-    $result = $id === '' ? new WP_Error('wppilot_held_mail_missing', __('That email is no longer held.', domain: 'wppilot')) : wppilot_held_mail_release($id, get_current_user_id());
-    $args = $result === true ? ['sent' => '1'] : ['error' => rawurlencode($result->get_error_message())];
+    $result = $id === '' ? new WP_Error('wppilot_held_mail_missing', '') : wppilot_held_mail_release($id, get_current_user_id());
+    if ($result === true) {
+        $args = ['sent' => '1'];
+    } else {
+        $code = sanitize_key((string) $result->get_error_code());
+        $args = ['error' => wppilot_held_mail_error_message($code) !== null ? $code : 'wppilot_held_mail_send_failed'];
+    }
 
     wp_safe_redirect(wppilot_held_mail_page_url($args));
     exit();
@@ -76,7 +95,7 @@ function wppilot_held_mail_handle_discard(): void
     $id = wppilot_held_mail_posted_id('wppilot_held_mail_discard');
     $done = $id !== '' && wppilot_held_mail_discard($id, get_current_user_id());
 
-    wp_safe_redirect(wppilot_held_mail_page_url($done ? ['discarded' => '1'] : ['error' => rawurlencode(__('That email is no longer held.', domain: 'wppilot'))]));
+    wp_safe_redirect(wppilot_held_mail_page_url($done ? ['discarded' => '1'] : ['error' => 'wppilot_held_mail_missing']));
     exit();
 }
 
@@ -101,9 +120,12 @@ function wppilot_held_mail_render_page(): void
             <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Email sent.', domain: 'wppilot'); ?></p></div>
         <?php } elseif (isset($_GET['discarded'])) { ?>
             <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Email discarded. It was not sent.', domain: 'wppilot'); ?></p></div>
-        <?php } elseif (is_string($_GET['error'] ?? null)) { ?>
-            <div class="notice notice-error is-dismissible"><p><?php echo esc_html(sanitize_text_field(rawurldecode(wp_unslash($_GET['error'])))); ?></p></div>
-        <?php }
+        <?php } elseif (is_string($_GET['error'] ?? null)) {
+            $error_message = wppilot_held_mail_error_message(sanitize_key(wp_unslash($_GET['error'])));
+            if ($error_message !== null) { ?>
+                <div class="notice notice-error is-dismissible"><p><?php echo esc_html($error_message); ?></p></div>
+            <?php }
+        }
         // phpcs:enable ?>
 
         <?php if (!wppilot_hold_agent_mail_enabled()) { ?>

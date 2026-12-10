@@ -2,14 +2,14 @@
 #
 # Build the distributable GoBuildWP ZIP.
 #
-# One archive, one name: `wppilot.zip`, attached to every GitHub release.
+# One archive, one name: `gobuildwp.zip`, attached to every GitHub release.
 #
 # The file name deliberately carries no version. GitHub only resolves
 # /releases/latest/download/<asset> for an asset whose name never changes, and
 # that URL — behind gobuildwp.com/download/latest — is what the website, the
 # purchase emails and GoBuildWP Pro's dependency notice all point at. A pinned
 # download is still available per release, because every release keeps its own
-# copy at /releases/download/<tag>/wppilot.zip, which is what the update
+# copy at /releases/download/<tag>/gobuildwp.zip, which is what the update
 # endpoint hands to WordPress.
 #
 # There is no WordPress.org variant. GoBuildWP is not listed in the directory and
@@ -149,8 +149,8 @@ fi
 
 verify_tree "$BUILD/wppilot" "release build"
 check_languages "$BUILD/wppilot" wppilot
-make_zip "$ROOT/build/wppilot.zip" "$BUILD" wppilot
-echo "  build/wppilot.zip"
+make_zip "$ROOT/build/gobuildwp.zip" "$BUILD" wppilot
+echo "  build/gobuildwp.zip"
 
 rm -rf "$BUILD/wppilot"
 echo "Done. Attach this file to the GitHub release for $VERSION."

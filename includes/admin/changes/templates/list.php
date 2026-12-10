@@ -20,15 +20,17 @@ if (!current_user_can_manage()) {
 /** @var array<string, string|int> $filters */
 // Counted and paged by the ledger itself: the table can hold ten thousand rows with their
 // before-images, and only one page of them is ever shown.
-$total = \wppilot_count_change_log($filters);
+// The dates are site days; the log reads them through log_filters().
+$log_filters = log_filters($filters);
+$total = \wppilot_count_change_log($log_filters);
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Pagination of a read-only list.
 $paged = max(1, isset($_GET['paged']) && is_scalar($_GET['paged']) ? absint($_GET['paged']) : 1);
 $pages = max(1, (int) ceil($total / PER_PAGE));
 $paged = min($paged, $pages);
-$visible = \wppilot_query_change_log($filters, PER_PAGE, ($paged - 1) * PER_PAGE);
+$visible = \wppilot_query_change_log($log_filters, PER_PAGE, ($paged - 1) * PER_PAGE);
 $status_filter = (string) ($filters['status'] ?? '');
 $undoable = match ($status_filter) {
-    '' => \wppilot_count_change_log(array_merge($filters, ['status' => 'undoable'])),
+    '' => \wppilot_count_change_log(array_merge($log_filters, ['status' => 'undoable'])),
     'undoable' => $total,
     default => 0,
 };

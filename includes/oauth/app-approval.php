@@ -177,7 +177,12 @@ function known_clients(): array
     foreach ([
         $wpdb->prepare('SELECT client_id FROM %i', $p . 'clients'),
         $wpdb->prepare('SELECT DISTINCT client_id FROM %i WHERE revoked = 0', $p . 'access_tokens'),
-        $wpdb->prepare('SELECT DISTINCT client_id FROM %i WHERE revoked = 0', $p . 'refresh_tokens'),
+        // refresh_tokens has no client_id column; it names its access token, which carries the client.
+        $wpdb->prepare(
+            'SELECT DISTINCT at.client_id FROM %i rt JOIN %i at ON at.identifier_hash = rt.access_token_hash WHERE rt.revoked = 0',
+            $p . 'refresh_tokens',
+            $p . 'access_tokens',
+        ),
     ] as $sql) {
         /** @var mixed $column */
         $column = $wpdb->get_col((string) $sql);

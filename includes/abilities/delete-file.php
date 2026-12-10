@@ -115,6 +115,9 @@ function wppilot_delete_file($input)
 
     // Delete a file or symlink.
     if (is_file($resolved) || is_link($resolved)) {
+        if (is_file($resolved) && !is_link($resolved) && function_exists('wppilot_fs_backup_file')) {
+            wppilot_fs_backup_file($resolved, 'delete');
+        }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink,WordPress.WP.AlternativeFunctions.rename_rename,WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fread,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.file_system_operations_mkdir,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.WP.AlternativeFunctions.file_system_operations_readfile,WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- WP_Filesystem is not usable here: it takes credentials from an interactive admin form, which a REST/MCP request has no way to show. Deleting the requested path is the ability itself, already bounded by the path guard in includes/filesystem.php and gated to Developer Full Access.
         if (!unlink($resolved)) {
             return new WP_Error('delete_failed', sprintf('Failed to delete file: %s', $resolved));
@@ -182,6 +185,9 @@ function wppilot_delete_directory($resolved, $recursive)
             continue;
         }
         $item_path = $item->getPathname();
+        if ($item->isFile() && !$item->isLink() && function_exists('wppilot_fs_backup_file')) {
+            wppilot_fs_backup_file($item_path, 'delete');
+        }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink,WordPress.WP.AlternativeFunctions.rename_rename,WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fread,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.file_system_operations_mkdir,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.WP.AlternativeFunctions.file_system_operations_readfile,WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- WP_Filesystem is not usable here: it takes credentials from an interactive admin form, which a REST/MCP request has no way to show. Deleting the requested path is the ability itself, already bounded by the path guard in includes/filesystem.php and gated to Developer Full Access.
         $deleted = $item->isDir() ? rmdir($item_path) : unlink($item_path);
         if (!$deleted) {

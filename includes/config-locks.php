@@ -211,6 +211,13 @@ function wppilot_settings_section_post(array $section): ?array
         if ($type === 'secret') {
             continue;
         }
+        if ($type === 'text') {
+            // Text is not exported, but the section's save callback reads every field from the
+            // POST, so the stored value is carried through unchanged. Without this a section that
+            // mixes text and toggles (White-Labeling) rejected its own exported toggles on import.
+            $post[(string) ($field['name'] ?? '')] = (string) ($field['value'] ?? '');
+            continue;
+        }
         if (!wppilot_setting_field_is_portable($field)) {
             return null;
         }

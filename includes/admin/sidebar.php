@@ -78,8 +78,7 @@ function wppilot_sidebar_hide_submenu(): void
     if ($visible === []) {
         $css = $selector . ' .wp-submenu{display:none !important;}';
     } else {
-        // Keep the few screens people look for in the sidebar (owners could not find Prompts
-        // once it sat behind Studio in the tab rail) and hide the rest, which the rail covers.
+        // Keep one entry per area in the sidebar and hide the rest, which the top bar covers.
         // Slugs are limited to [a-z0-9-] by wppilot_sidebar_visible_pages() and the selector
         // is a constant, so the rule is plain CSS with nothing to escape.
         $keep = [];
@@ -96,37 +95,141 @@ function wppilot_sidebar_hide_submenu(): void
 }
 
 /**
- * GoBuildWP screens that stay listed in the admin sidebar while the rest collapse into the tab rail.
+ * GoBuildWP screens that stay listed in the admin sidebar while the rest collapse into the top bar.
+ *
+ * By default that is the first screen of each of the seven areas, which the sidebar then
+ * labels with the area's name (see wppilot_sidebar_order_pages()), so the sidebar and the
+ * top bar show the same seven entries in the same order.
  *
  * @return list<string> Page slugs.
  */
 function wppilot_sidebar_visible_pages(): array
 {
     /** @var mixed $slugs */
-    $slugs = apply_filters('wppilot_sidebar_visible_pages', ['wppilot-connect', 'wppilot-setup', 'wppilot-prompts', 'wppilot-design', 'wppilot-changes', 'wppilot-settings']);
+    $slugs = apply_filters('wppilot_sidebar_visible_pages', array_values(wppilot_sidebar_area_entries()));
     if (!is_array($slugs)) {
         return [];
     }
+    // A screen GoBuildWP already places in an area is reached through that area's entry, so an
+    // add-on asking for it here (Pro's Native websites) does not get a stray sidebar item.
+    $entries = wppilot_sidebar_area_entries();
+    $placed = function_exists('wppilot_nav_placement') ? wppilot_nav_placement() : [];
     $clean = [];
     foreach ($slugs as $slug) {
-        if (is_string($slug) && preg_match('/^[a-z0-9-]+$/', $slug) === 1) {
-            $clean[] = $slug;
+        if (!is_string($slug) || preg_match('/^[a-z0-9-]+$/', $slug) !== 1) {
+            continue;
         }
+        if (isset($placed[$slug]) && !in_array($slug, $entries, true)) {
+            continue;
+        }
+        $clean[] = $slug;
     }
-    return $clean;
+    return array_values(array_unique($clean));
+}
+
+/**
+ * The screen each area opens on: area key => page slug, for the screens the current user can open.
+ *
+ * @return array<string, string>
+ */
+function wppilot_sidebar_area_entries(): array
+{
+    if (!function_exists('wppilot_admin_sections')) {
+        return [];
+    }
+    $entries = [];
+    foreach (wppilot_admin_sections() as $area => $section) {
+        $entries[$area] = function_exists('wppilot_area_entry_slug') ? wppilot_area_entry_slug($area, $section) : $section['tabs'][0]['slug'];
+    }
+    return $entries;
+}
+
+/**
+ * The menu title a screen registered with, before the sidebar renamed it after its area.
+ *
+ * The top bar reads screen names from the submenu, so it asks here first.
+ */
+function wppilot_sidebar_original_title(string $slug, ?string $title = null): ?string
+{
+    static $titles = [];
+    if ($title !== null) {
+        $titles[$slug] = $title;
+    }
+    return $titles[$slug] ?? null;
 }
 
 add_action('admin_enqueue_scripts', callback: 'wppilot_sidebar_hide_submenu');
 
-/** Keep common destinations in task order without removing registered pages. */
+/**
+ * Order the sidebar entries by area, then by their place inside the area, and name each
+ * area's first screen after the area, so the sidebar reads Home, Connect, Review, Agent,
+ * Build, Site care, Settings like the top bar. Nothing is removed from $submenu.
+ */
 function wppilot_sidebar_order_pages(): void
 {
     global $submenu;
-    if (!isset($submenu[WPPILOT_SIDEBAR_PARENT]) || !wppilot_sidebar_is_collapsed()) {
+    if (!isset($submenu[WPPILOT_SIDEBAR_PARENT]) || !is_array($submenu[WPPILOT_SIDEBAR_PARENT])) {
         return;
     }
-    $order = array_flip(wppilot_sidebar_visible_pages());
-    usort($submenu[WPPILOT_SIDEBAR_PARENT], static fn(array $a, array $b): int =>
-        ($order[$a[2] ?? ''] ?? 1000) <=> ($order[$b[2] ?? ''] ?? 1000));
+    $areas = array_flip(array_keys(wppilot_nav_groups()));
+    $keyed = [];
+    foreach (array_values($submenu[WPPILOT_SIDEBAR_PARENT]) as $index => $item) {
+        $slug = (string) ($item[2] ?? '');
+        $area = str_contains($slug, '://') ? count($areas) : ($areas[wppilot_nav_group($slug)] ?? count($areas));
+        $keyed[] = ['sort' => [$area, wppilot_nav_rank($slug), $index], 'item' => $item];
+    }
+    usort($keyed, static fn(array $a, array $b): int => $a['sort'] <=> $b['sort']);
+    $submenu[WPPILOT_SIDEBAR_PARENT] = array_column($keyed, 'item');
+
+    // Rename the screens whose registered names do not say what they are; the page title
+    // (index 3) follows, so the browser tab agrees with the top bar.
+    foreach ($submenu[WPPILOT_SIDEBAR_PARENT] as $i => $item) {
+        $relabel = wppilot_nav_relabels()[(string) ($item[2] ?? '')] ?? '';
+        if ($relabel !== '') {
+            $submenu[WPPILOT_SIDEBAR_PARENT][$i][0] = esc_html($relabel);
+            $submenu[WPPILOT_SIDEBAR_PARENT][$i][3] = $relabel;
+        }
+    }
+
+    if (!wppilot_sidebar_is_collapsed()) {
+        return;
+    }
+
+    $groups = wppilot_nav_groups();
+    $firsts = array_flip(wppilot_sidebar_area_entries());
+    foreach ($submenu[WPPILOT_SIDEBAR_PARENT] as $i => $item) {
+        $slug = (string) ($item[2] ?? '');
+        $area = $firsts[$slug] ?? null;
+        if ($area === null || !isset($groups[$area])) {
+            continue;
+        }
+        $title = (string) ($item[0] ?? '');
+        wppilot_sidebar_original_title($slug, $title);
+        // Keep any count bubble the screen appended to its own title.
+        $markup = str_contains($title, '<') ? substr($title, (int) strpos($title, '<')) : '';
+        if ($area === 'review' && $markup === '' && function_exists('wppilot_admin_pending_approvals')) {
+            $pending = wppilot_admin_pending_approvals();
+            if ($pending > 0) {
+                $markup = sprintf(' <span class="awaiting-mod"><span class="pending-count">%d</span></span>', $pending);
+            }
+        }
+        $submenu[WPPILOT_SIDEBAR_PARENT][$i][0] = esc_html($groups[$area]) . ($markup !== '' ? ' ' . ltrim($markup) : '');
+    }
 }
 add_action('admin_menu', callback: 'wppilot_sidebar_order_pages', priority: 9999);
+
+/**
+ * Highlight the current area's entry in the sidebar while one of its other screens is open.
+ */
+function wppilot_sidebar_current_entry(mixed $submenu_file, mixed $parent_file): mixed
+{
+    if ($parent_file !== WPPILOT_SIDEBAR_PARENT || !wppilot_sidebar_is_collapsed()) {
+        return $submenu_file;
+    }
+    $page = isset($_GET['page']) && is_string($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only: the admin page slug only picks which sidebar entry is highlighted.
+    if ($page === '' || in_array($page, wppilot_sidebar_visible_pages(), true)) {
+        return $submenu_file;
+    }
+    return wppilot_sidebar_area_entries()[wppilot_nav_group($page)] ?? $submenu_file;
+}
+add_filter('submenu_file', 'wppilot_sidebar_current_entry', 10, 2);

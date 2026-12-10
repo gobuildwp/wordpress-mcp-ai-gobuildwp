@@ -62,7 +62,11 @@ function wppilot_notifications_recent_changes(): array
 /** The readable label of a ledgered ability, or its name when it is not registered. */
 function wppilot_notifications_ability_label(string $ability): string
 {
-    $registered = function_exists('wp_get_ability') && $ability !== '' ? wp_get_ability($ability) : null;
+    // wp_has_ability() first: the ledger also holds names no ability registers (wppilot/connection-level,
+    // or one whose plugin was switched off), and wp_get_ability() logs a notice for each of them.
+    $registered = function_exists('wp_get_ability') && $ability !== '' && (!function_exists('wp_has_ability') || wp_has_ability($ability))
+        ? wp_get_ability($ability)
+        : null;
 
     return $registered !== null ? (string) $registered->get_label() : $ability;
 }

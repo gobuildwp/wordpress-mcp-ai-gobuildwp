@@ -136,6 +136,11 @@ function wppilot_uninstall_options(): array
         // includes/mcp/tool-modes.php
         'wppilot_mcp_compact_tools',
         'wppilot_mcp_strict_schemas',
+        // includes/mcp/presets.php
+        'wppilot_mcp_default_preset',
+        'wppilot_mcp_token_presets',
+        // includes/admin/whitelabel.php
+        'wppilot_whitelabel',
         // includes/mcp/request-log.php
         'wppilot_mcp_request_log_schema_version',
         // includes/access/ip-allowlist.php
@@ -209,6 +214,56 @@ function wppilot_uninstall_options(): array
         'wppilot_kit_maintenance_mode',
         // includes/kits/admin-lock: the admin IP allowlist.
         'wppilot_kit_admin_lock',
+        // includes/agent-pause.php
+        'wppilot_agents_paused',
+        'wppilot_agents_paused_meta',
+        'wppilot_agents_resume_local_only',
+        // includes/read-mode.php
+        'wppilot_read_mode',
+        // includes/rest-bridge.php
+        'wppilot_rest_bridge',
+        'wppilot_rest_bridge_stats',
+        // includes/wp-cli-policy.php
+        'wppilot_wp_cli_policy',
+        // includes/access/public-url.php
+        'wppilot_public_url',
+        // includes/access/svg-uploads.php
+        'wppilot_svg_uploads',
+        // includes/kits/loader.php
+        'wppilot_kits_off',
+        // includes/device-auth.php
+        'wppilot_device_codes',
+        // includes/mcp/tasks.php
+        'wppilot_mcp_tasks',
+        // includes/kits/redirects
+        'wppilot_kit_redirects',
+        'wppilot_kit_redirect_hits',
+        // includes/kits/bot-access
+        'wppilot_kit_bot_access_policy',
+        // includes/kits/site-issues
+        'wppilot_kit_site_issues_php_warnings',
+        // includes/kits/indexnow
+        'gobuildwp_kit_indexnow',
+        'gobuildwp_kit_indexnow_log',
+        // includes/kits/llms-txt
+        'gobuildwp_kit_llms_txt',
+        // includes/kits/image-optimize
+        'gobuildwp_kit_image_opt_cursor',
+        'gobuildwp_kit_image_opt_serve',
+        // includes/admin/abilities-hub.php
+        'wppilot_auto_enable_new_tools',
+        // includes/chat/providers-extra.php
+        'wppilot_chat_extra_provider_keys',
+        // includes/oauth/discovery-files.php
+        'wppilot_oauth_discovery_files_managed',
+        'wppilot_oauth_discovery_files_home',
+        // includes/fs-backups.php
+        'wppilot_fs_backups_max_days',
+        'wppilot_fs_backups_max_mb',
+        // includes/kits/server-ops
+        'wppilot_kit_server_ops_processes_enabled',
+        'wppilot_kit_server_ops_harden',
+        'wppilot_kit_server_ops_ver_salt',
     ];
 }
 
@@ -275,6 +330,10 @@ function wppilot_uninstall_user_meta_keys(): array
         'wppilot_chat_consent',
         // includes/admin/notifications.php
         'wppilot_changes_seen_at',
+        // includes/chat/usage.php
+        'wppilot_chat_usage',
+        // includes/chat/providers-extra.php
+        'wppilot_chat_last_model',
     ];
 }
 
@@ -307,6 +366,12 @@ function wppilot_uninstall_cron_hooks(): array
         'gobuildwp_restore_points_cleanup',
         // includes/mail-hold.php
         'wppilot_held_mail_prune',
+        // includes/kits/indexnow
+        'gobuildwp_kit_indexnow_send',
+        // includes/kits/_runtime/jobs
+        'wppilot_kit_jobs_tick',
+        // includes/fs-backups.php
+        'wppilot_fs_backups_prune',
     ];
 }
 
@@ -463,6 +528,12 @@ function wppilot_uninstall_current_site(): void
 
     wppilot_uninstall_restore_points();
     wppilot_uninstall_prepend_firewall();
+    if (is_readable(__DIR__ . '/includes/oauth/discovery-files.php')) {
+        require_once __DIR__ . '/includes/oauth/discovery-files.php';
+        if (function_exists('WPPilot\\OAuth\\DiscoveryFiles\\uninstall')) {
+            \WPPilot\OAuth\DiscoveryFiles\uninstall();
+        }
+    }
 
     foreach (wppilot_uninstall_options() as $option) {
         delete_option($option);
@@ -477,6 +548,8 @@ function wppilot_uninstall_current_site(): void
         'wppilot_kit_routines',
         // includes/kits/_runtime/jobs: one option per background job.
         'wppilot_kit_job_',
+        // includes/mcp/tasks.php: one option per task.
+        'wppilot_mcp_task_',
         // includes/kits/search-replace: each plan and its apply lock.
         'wppilot_kit_sr_plan_',
         'wppilot_kit_sr_lock_',

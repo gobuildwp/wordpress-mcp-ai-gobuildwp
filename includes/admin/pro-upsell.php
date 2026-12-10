@@ -290,7 +290,7 @@ function wppilot_pro_brand(): array
 add_action(
     'admin_menu',
     static function (): void {
-        if (wppilot_pro_is_active()) {
+        if (wppilot_pro_is_active() || (function_exists('wppilot_hide_brand_links') && wppilot_hide_brand_links())) {
             return;
         }
         // @mago-expect lint:no-global
@@ -316,7 +316,7 @@ add_action(
 add_filter(
     'plugin_action_links_' . plugin_basename(WPPILOT_PLUGIN_FILE),
     static function (array $links): array {
-        if (wppilot_pro_is_active()) {
+        if (wppilot_pro_is_active() || (function_exists('wppilot_hide_brand_links') && wppilot_hide_brand_links())) {
             return $links;
         }
         $url = esc_url(WPPILOT_PRO_URL . '?utm_source=plugin&utm_medium=plugins_row');
@@ -392,7 +392,7 @@ add_action('admin_init', static function (): void {
     check_admin_referer(wppilot_pro_dismiss_nonce_action($key));
 
     update_user_meta(get_current_user_id(), WPPILOT_PRO_DISMISS_PREFIX . $key, meta_value: 1);
-    wp_die('Dismissed', title: 'Dismissed', args: ['response' => 200]);
+    wp_die(esc_html__('Dismissed', domain: 'wppilot'), title: esc_html__('Dismissed', domain: 'wppilot'), args: ['response' => 200]);
 });
 
 /**
@@ -405,23 +405,22 @@ function wppilot_render_pro_welcome_notice(): void
     if (!wppilot_current_user_can_manage()) {
         return;
     }
-    if (wppilot_pro_is_active()) {
+    if (wppilot_pro_is_active() || (function_exists('wppilot_hide_brand_links') && wppilot_hide_brand_links())) {
         return;
     }
     $user_id = get_current_user_id();
     if (get_user_meta($user_id, WPPILOT_PRO_DISMISS_PREFIX . WPPILOT_PRO_WELCOME_KEY, single: true)) {
         return;
     }
-    // Don't show on the Pro page itself or irrelevant screens outside GoBuildWP admin.
-    // The WordPress.org edition keeps it to GoBuildWP's own screens: no notice on the
-    // Dashboard or Plugins screens.
+    // Promotion belongs on Home only: on every other GoBuildWP screen it would sit between a
+    // person and the task they opened the screen for. The WordPress.org edition keeps it to
+    // GoBuildWP's own screens: no notice on the Dashboard or Plugins screens.
     $screen = function_exists('get_current_screen') ? get_current_screen() : null;
     $own_screens_only = wppilot_is_wordpress_org_edition();
     $on_wppilot =
         $screen
         && (
-            str_starts_with($screen->id, 'toplevel_page_wppilot')
-            || str_starts_with($screen->id, 'wppilot_page_')
+            $screen->id === 'toplevel_page_wppilot-connect'
             || (!$own_screens_only && $screen->id === 'dashboard')
             || (!$own_screens_only && $screen->id === 'plugins')
         );
@@ -432,31 +431,11 @@ function wppilot_render_pro_welcome_notice(): void
     $dismiss_url = wppilot_pro_dismiss_url(WPPILOT_PRO_WELCOME_KEY);
     $pro_url = WPPILOT_PRO_URL . '?utm_source=plugin&utm_medium=welcome_notice';
     ?>
-    <?php $brand = wppilot_pro_brand(); ?>
-    <div class="notice is-dismissible wppilot-pro-notice" data-dismiss-url="<?php echo
-        esc_url($dismiss_url)
-    ; ?>" style="border-left:4px solid <?php echo esc_attr($brand['lime']); ?>;padding:4px 12px 12px;">
-        <p style="margin:12px 0 6px;font-size:15px;font-weight:700;letter-spacing:-.01em;color:<?php echo
-            esc_attr($brand['ink'])
-        ; ?>;">
-            <?php echo esc_html(wppilot_pro_upsell_headline()); ?>
-        </p>
-        <p style="margin:0 0 12px;max-width:70ch;font-size:13.5px;line-height:1.6;color:#50575e;">
-            <?php echo esc_html(wppilot_pro_upsell_blurb()); ?>
-        </p>
-        <p style="margin:0 0 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-            <a href="<?php echo
-                esc_url($pro_url)
-            ; ?>" target="_blank" rel="noopener" class="button" style="background:<?php echo
-                esc_attr($brand['lime'])
-            ; ?>;border-color:<?php echo esc_attr($brand['lime']); ?>;color:#fff;font-weight:700;text-shadow:none;box-shadow:none;">
-                <?php esc_html_e('See what Pro adds', domain: 'wppilot'); ?>
-            </a>
-            <a href="<?php echo
-                esc_url(WPPILOT_PRO_URL . '?utm_source=plugin&utm_medium=welcome_notice_pricing')
-            ; ?>" target="_blank" rel="noopener" style="font-size:13px;color:#50575e;">
-                <?php esc_html_e('Pricing and licence tiers', domain: 'wppilot'); ?>
-            </a>
+    <div class="notice is-dismissible wppilot-pro-notice gbw-promo" data-dismiss-url="<?php echo esc_url($dismiss_url); ?>">
+        <p class="gbw-promo__text"><span class="gbw-lamp gbw-lamp--on" aria-hidden="true"></span><span><strong><?php echo esc_html(wppilot_pro_upsell_headline()); ?></strong> <?php echo esc_html(wppilot_pro_upsell_blurb()); ?></span></p>
+        <p class="gbw-promo__actions">
+            <a href="<?php echo esc_url($pro_url); ?>" target="_blank" rel="noopener" class="button button-primary"><?php esc_html_e('See what Pro adds', domain: 'wppilot'); ?></a>
+            <a href="<?php echo esc_url(WPPILOT_PRO_URL . '?utm_source=plugin&utm_medium=welcome_notice_pricing'); ?>" target="_blank" rel="noopener"><?php esc_html_e('Pricing and licence tiers', domain: 'wppilot'); ?></a>
         </p>
     </div>
     <?php
@@ -468,52 +447,19 @@ function wppilot_render_pro_welcome_notice(): void
  */
 function wppilot_render_pro_upsell_card(): void
 {
-    if (wppilot_pro_is_active()) {
+    if (wppilot_pro_is_active() || (function_exists('wppilot_hide_brand_links') && wppilot_hide_brand_links())) {
         return;
     }
-    $pro_url = WPPILOT_PRO_URL . '?utm_source=plugin&utm_medium=connect_card';
     ?>
-    <?php
-    $brand = wppilot_pro_brand();
-    $pricing_url = WPPILOT_PRO_URL . '?utm_source=plugin&utm_medium=connect_card_pricing';
-    ?>
-    <div class="wppilot-pro-card" style="position:relative;overflow:hidden;margin:24px 0;padding:26px 28px;border-radius:14px;border:1px solid #dfd9ff;background:<?php echo
-        esc_attr($brand['surface'])
-    ; ?>;color:<?php echo esc_attr($brand['ink']); ?>;">
-        <span aria-hidden="true" style="position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,<?php echo
-            esc_attr($brand['lime'])
-        ; ?>,<?php echo esc_attr($brand['coral']); ?>);"></span>
-
-        <p style="margin:0 0 10px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:<?php echo
-            esc_attr($brand['lime'])
-        ; ?>;">
-            <?php esc_html_e('GoBuildWP Pro', domain: 'wppilot'); ?>
+    <section class="gbw-sheet gbw-card gbw-promo-card" aria-labelledby="gbw-pro-card-title">
+        <p class="gbw-card__eyebrow"><span class="gbw-tag gbw-tag--pro"><?php esc_html_e('Pro', domain: 'wppilot'); ?></span></p>
+        <h2 id="gbw-pro-card-title"><?php echo esc_html(wppilot_pro_upsell_headline()); ?></h2>
+        <p class="gbw-card__text"><?php echo esc_html(wppilot_pro_upsell_blurb()); ?></p>
+        <p class="gbw-card__actions">
+            <a class="gbw-btn gbw-btn--primary" href="<?php echo esc_url(WPPILOT_PRO_URL . '?utm_source=plugin&utm_medium=connect_card'); ?>" target="_blank" rel="noopener"><?php esc_html_e('See what Pro adds', domain: 'wppilot'); ?></a>
+            <a href="<?php echo esc_url(WPPILOT_PRO_URL . '?utm_source=plugin&utm_medium=connect_card_pricing'); ?>" target="_blank" rel="noopener"><?php esc_html_e('Pricing and licence tiers', domain: 'wppilot'); ?></a>
         </p>
-        <h2 style="margin:0 0 10px;font-size:21px;line-height:1.25;font-weight:800;letter-spacing:-.02em;color:<?php echo esc_attr($brand['ink']); ?>;">
-            <?php echo esc_html(wppilot_pro_upsell_headline()); ?>
-        </h2>
-        <p style="margin:0 0 18px;max-width:70ch;font-size:13.5px;line-height:1.7;color:<?php echo
-            esc_attr($brand['muted'])
-        ; ?>;">
-            <?php echo esc_html(wppilot_pro_upsell_blurb()); ?>
-        </p>
-        <p style="margin:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
-            <a href="<?php echo
-                esc_url($pro_url)
-            ; ?>" target="_blank" rel="noopener" class="button" style="background:<?php echo
-                esc_attr($brand['lime'])
-            ; ?>;border-color:<?php echo esc_attr($brand['lime']); ?>;color:#fff;font-weight:700;text-shadow:none;box-shadow:none;">
-                <?php esc_html_e('See what Pro adds', domain: 'wppilot'); ?>
-            </a>
-            <a href="<?php echo
-                esc_url($pricing_url)
-            ; ?>" target="_blank" rel="noopener" style="font-size:13px;color:<?php echo
-                esc_attr($brand['muted'])
-            ; ?>;">
-                <?php esc_html_e('Pricing and licence tiers', domain: 'wppilot'); ?>
-            </a>
-        </p>
-    </div>
+    </section>
     <?php
 }
 
@@ -554,29 +500,34 @@ function wppilot_cloud_pro_upgrade_url(string $medium): string
  */
 function wppilot_render_cloud_pro_card(): void
 {
+    if (function_exists('wppilot_hide_brand_links') && wppilot_hide_brand_links()) {
+        return;
+    }
+    // The dismissible notice says the same thing; Home shows it once, so not both at a time.
+    if (wppilot_cloud_pro_notice_due()) {
+        return;
+    }
     $connected = function_exists('wppilot_cloud_link') && wppilot_cloud_link() !== null;
     ?>
-    <section class="wppilot-panel wppilot-home__card">
-        <header class="wppilot-home__card-head">
-            <h2><?php esc_html_e('GoBuildWP Cloud Pro', domain: 'wppilot'); ?></h2>
-            <span class="wppilot-pill"><?php esc_html_e('PRO', domain: 'wppilot'); ?></span>
-        </header>
-        <p><?php echo esc_html(
+    <section class="gbw-sheet gbw-card gbw-promo-card" aria-labelledby="gbw-cloud-card-title">
+        <p class="gbw-card__eyebrow"><span class="gbw-tag gbw-tag--pro"><?php esc_html_e('Cloud Pro', domain: 'wppilot'); ?></span></p>
+        <h2 id="gbw-cloud-card-title"><?php esc_html_e('GoBuildWP Cloud Pro', domain: 'wppilot'); ?></h2>
+        <p class="gbw-card__text"><?php echo esc_html(
             $connected
                 ? __('This site is connected to GoBuildWP Cloud. Cloud Pro adds, for every site in your workspace:', domain: 'wppilot')
                 : __('Manage all your sites from one place. Cloud Free covers 3 sites; Cloud Pro adds:', domain: 'wppilot'),
         ); ?></p>
-        <ul style="margin:0 0 12px 18px;list-style:disc;">
+        <ul class="gbw-card__list">
             <?php foreach (wppilot_cloud_pro_features() as $feature) { ?>
                 <li><?php echo esc_html($feature); ?></li>
             <?php } ?>
         </ul>
-        <p style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0;">
-            <a class="button button-primary" href="<?php echo esc_url(wppilot_cloud_pro_upgrade_url('home_card')); ?>" target="_blank" rel="noopener">
-                <?php echo esc_html($connected ? __('Upgrade to Cloud Pro', domain: 'wppilot') : __('See Cloud Pro plans', domain: 'wppilot')); ?>
-            </a>
+        <p class="gbw-card__actions">
+            <a class="gbw-btn gbw-btn--primary" href="<?php echo esc_url(wppilot_cloud_pro_upgrade_url('home_card')); ?>" target="_blank" rel="noopener"><?php
+                echo esc_html($connected ? __('Upgrade to Cloud Pro', domain: 'wppilot') : __('See Cloud Pro plans', domain: 'wppilot'));
+            ?></a>
             <?php if (!$connected) { ?>
-                <a href="<?php echo esc_url(admin_url('admin.php?page=wppilot-connect')); ?>"><?php esc_html_e('Connect to Cloud free', domain: 'wppilot'); ?></a>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=wppilot-setup&wppilot_method=cloud')); ?>"><?php esc_html_e('Connect to Cloud free', domain: 'wppilot'); ?></a>
             <?php } ?>
         </p>
     </section>
@@ -589,40 +540,41 @@ function wppilot_render_cloud_pro_card(): void
  */
 add_action('admin_notices', callback: 'wppilot_render_cloud_pro_notice');
 
-function wppilot_render_cloud_pro_notice(): void
+/**
+ * Whether the Cloud Pro notice is due for the current user: not dismissed, and the Pro
+ * welcome notice already gone (or Pro active), so the two never stack.
+ */
+function wppilot_cloud_pro_notice_due(): bool
 {
     if (!wppilot_current_user_can_manage()) {
-        return;
+        return false;
+    }
+    if (function_exists('wppilot_hide_brand_links') && wppilot_hide_brand_links()) {
+        return false;
     }
     $user_id = get_current_user_id();
     if (get_user_meta($user_id, WPPILOT_PRO_DISMISS_PREFIX . WPPILOT_CLOUD_PRO_NOTICE_KEY, single: true)) {
-        return;
-    }
-    if (!wppilot_pro_is_active() && !get_user_meta($user_id, WPPILOT_PRO_DISMISS_PREFIX . WPPILOT_PRO_WELCOME_KEY, single: true)) {
-        return;
-    }
-    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
-    if (!$screen || !(str_starts_with($screen->id, 'toplevel_page_wppilot') || str_starts_with($screen->id, 'wppilot_page_'))) {
-        return;
+        return false;
     }
 
-    $brand = wppilot_pro_brand();
+    return wppilot_pro_is_active() || (bool) get_user_meta($user_id, WPPILOT_PRO_DISMISS_PREFIX . WPPILOT_PRO_WELCOME_KEY, single: true);
+}
+
+function wppilot_render_cloud_pro_notice(): void
+{
+    if (!wppilot_cloud_pro_notice_due()) {
+        return;
+    }
+    // Home only, like the Pro welcome notice.
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || $screen->id !== 'toplevel_page_wppilot-connect') {
+        return;
+    }
     ?>
-    <div class="notice is-dismissible wppilot-pro-notice" data-dismiss-url="<?php echo
-        esc_url(wppilot_pro_dismiss_url(WPPILOT_CLOUD_PRO_NOTICE_KEY))
-    ; ?>" style="border-left:4px solid <?php echo esc_attr($brand['lime']); ?>;padding:4px 12px 12px;">
-        <p style="margin:12px 0 6px;font-size:15px;font-weight:700;color:<?php echo esc_attr($brand['ink']); ?>;">
-            <?php esc_html_e('New: GoBuildWP Cloud Pro', domain: 'wppilot'); ?>
-        </p>
-        <p style="margin:0 0 12px;max-width:70ch;font-size:13.5px;line-height:1.6;color:#50575e;">
-            <?php echo esc_html(implode(' · ', wppilot_cloud_pro_features())); ?>
-        </p>
-        <p style="margin:0 0 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-            <a href="<?php echo esc_url(wppilot_cloud_pro_upgrade_url('notice')); ?>" target="_blank" rel="noopener" class="button" style="background:<?php echo
-                esc_attr($brand['lime'])
-            ; ?>;border-color:<?php echo esc_attr($brand['lime']); ?>;color:#fff;font-weight:700;text-shadow:none;box-shadow:none;">
-                <?php esc_html_e('See Cloud Pro plans', domain: 'wppilot'); ?>
-            </a>
+    <div class="notice is-dismissible wppilot-pro-notice gbw-promo" data-dismiss-url="<?php echo esc_url(wppilot_pro_dismiss_url(WPPILOT_CLOUD_PRO_NOTICE_KEY)); ?>">
+        <p class="gbw-promo__text"><span class="gbw-lamp gbw-lamp--on" aria-hidden="true"></span><span><strong><?php esc_html_e('New: GoBuildWP Cloud Pro', domain: 'wppilot'); ?></strong> <?php echo esc_html(implode(' · ', wppilot_cloud_pro_features())); ?></span></p>
+        <p class="gbw-promo__actions">
+            <a href="<?php echo esc_url(wppilot_cloud_pro_upgrade_url('notice')); ?>" target="_blank" rel="noopener" class="button button-primary"><?php esc_html_e('See Cloud Pro plans', domain: 'wppilot'); ?></a>
         </p>
     </div>
     <?php

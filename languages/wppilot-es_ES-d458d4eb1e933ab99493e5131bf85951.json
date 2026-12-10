@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-12-07T09:45:46+00:00",
+    "translation-revision-date": "2026-12-10T13:02:24+00:00",
     "generator": "WP-CLI\/3.0.1",
     "source": "includes\/assets\/visual-runtime.js",
     "domain": "messages",
@@ -10,6 +10,18 @@
                 "lang": "es_ES",
                 "plural-forms": "nplurals=2; plural=(n != 1);"
             },
+            "The page did not finish loading within 20 seconds.": [
+                "La p\u00e1gina no termin\u00f3 de cargarse en 20 segundos."
+            ],
+            "The page could not be loaded in the capture frame.": [
+                "No se pudo cargar la p\u00e1gina en el marco de captura."
+            ],
+            "The canvas was tainted, so the capture could not be read back.": [
+                "El lienzo qued\u00f3 contaminado por origen cruzado, por lo que no se pudo leer la captura."
+            ],
+            "The page could not be rasterised. It may use markup the capture cannot serialise.": [
+                "No se pudo rasterizar la p\u00e1gina. Puede que utilice marcado que la captura no puede serializar."
+            ],
             "Capturing %1$s at %2$dpx": [
                 "Capturando %1$s a %2$dpx"
             ],

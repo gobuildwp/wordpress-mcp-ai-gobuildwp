@@ -48,8 +48,12 @@ require_once __DIR__ . '/tool-calls.php';
 require_once __DIR__ . '/gutenberg.php';
 require_once __DIR__ . '/ai.php';
 require_once __DIR__ . '/usage.php';
+require_once __DIR__ . '/providers-extra.php';
+require_once __DIR__ . '/chat-extras.php';
+require_once __DIR__ . '/editor-drawer.php';
 
 // Priority 70 places Chat directly before Visual (80) in the GoBuildWP submenu.
 add_action('admin_menu', callback: 'wppilot_register_chat_menu', priority: 70);
 add_action('admin_enqueue_scripts', callback: 'wppilot_enqueue_chat_assets');
 add_action('rest_api_init', callback: 'wppilot_register_chat_routes');
+wppilot_chat_editor_drawer_register_hooks();

@@ -17,22 +17,153 @@ if (!defined('ABSPATH')) {
 }
 
 /**
+ * Handle the "Create discovery files" / "Remove discovery files" form submission from the OAuth panel.
+ */
+function wppilot_handle_oauth_discovery_files_action(): void
+{
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Presence check only; check_admin_referer() runs before any write.
+    if (!isset($_POST['wppilot_discovery_files_action']) || !is_string($_POST['wppilot_discovery_files_action'])) {
+        return;
+    }
+    if (!wppilot_current_user_can_manage()) {
+        return;
+    }
+
+    check_admin_referer('wppilot_discovery_files');
+
+    if (!function_exists('WPPilot\\OAuth\\DiscoveryFiles\\create_discovery_files')) {
+        $file = dirname(__DIR__, 2) . '/oauth/discovery-files.php';
+        if (is_readable($file)) {
+            require_once $file;
+        }
+    }
+
+    if (!function_exists('WPPilot\\OAuth\\DiscoveryFiles\\create_discovery_files')) {
+        return;
+    }
+
+    $action = sanitize_key(wp_unslash($_POST['wppilot_discovery_files_action']));
+    if ($action === 'remove') {
+        \WPPilot\OAuth\DiscoveryFiles\cleanup_discovery_files();
+        $notice = [
+            'type' => 'success',
+            'message' => __('Removed GoBuildWP-managed /.well-known/ discovery files.', domain: 'wppilot'),
+        ];
+    } else {
+        $result = \WPPilot\OAuth\DiscoveryFiles\create_discovery_files();
+        if (is_wp_error($result)) {
+            $notice = [
+                'type' => 'error',
+                'message' => $result->get_error_message(),
+            ];
+        } else {
+            $notice = [
+                'type' => 'success',
+                'message' => __('Created physical /.well-known/ OAuth discovery files.', domain: 'wppilot'),
+            ];
+        }
+    }
+
+    set_transient('wppilot_discovery_files_notice_' . get_current_user_id(), $notice, 60);
+
+    if (function_exists('wp_safe_redirect') && !headers_sent()) {
+        // Back to the screen that holds this panel, which is where the notice is shown.
+        wp_safe_redirect(admin_url('admin.php?page=' . WPPILOT_SETUP_PAGE));
+        exit();
+    }
+}
+
+add_action('admin_init', 'wppilot_handle_oauth_discovery_files_action');
+
+/**
  * Render the OAuth method panel (Step 2). OAuth has no setup action of its own: the per-client
- * connect instructions live in Step 3 (wppilot_render_oauth_config_section), so this panel only
- * links to the connected-apps manager.
+ * connect instructions live in Step 3 (wppilot_render_oauth_config_section), so this panel links
+ * to the connected-apps manager and offers physical /.well-known/ discovery file creation.
  */
 function wppilot_render_oauth_panel(): void
 {
     if (!wppilot_oauth_transport_allowed()) {
         return;
     }
+
+    if (!function_exists('WPPilot\\OAuth\\DiscoveryFiles\\status')) {
+        $file = dirname(__DIR__, 2) . '/oauth/discovery-files.php';
+        if (is_readable($file)) {
+            require_once $file;
+        }
+    }
+
     $connected_apps_url = admin_url('admin.php?page=wppilot-connected-apps');
+    $notice = get_transient('wppilot_discovery_files_notice_' . get_current_user_id());
+    if (is_array($notice)) {
+        delete_transient('wppilot_discovery_files_notice_' . get_current_user_id());
+    }
+    $df_status = function_exists('WPPilot\\OAuth\\DiscoveryFiles\\status')
+        ? \WPPilot\OAuth\DiscoveryFiles\status()
+        : null;
+    $both_managed = is_array($df_status)
+        && ($df_status['files']['authorization_server']['managed'] ?? false) === true
+        && ($df_status['files']['protected_resource']['managed'] ?? false) === true;
+    $blocked_reason = '';
+    if (is_array($df_status)) {
+        if ($df_status['subfolder_install']) {
+            $blocked_reason = __('Not available on subfolder WordPress installs.', domain: 'wppilot');
+        } elseif ($df_status['plain_permalinks']) {
+            $blocked_reason = __('Requires pretty permalinks (not Plain).', domain: 'wppilot');
+        }
+    }
     ?>
-    <p class="description" style="margin:0;">
+    <p class="description" style="margin:0 0 12px;">
         <a href="<?php echo esc_url($connected_apps_url); ?>">
             <?php esc_html_e('Manage connected apps', domain: 'wppilot'); ?>
         </a>
     </p>
+
+    <?php if (is_array($notice) && is_string($notice['message'] ?? null)): ?>
+        <div class="notice notice-<?php echo ($notice['type'] ?? '') === 'error' ? 'error' : 'success'; ?> inline" style="margin:0 0 12px;">
+            <p style="margin:0;"><?php echo esc_html($notice['message']); ?></p>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($df_status !== null): ?>
+        <div class="wppilot-discovery-files-box" style="padding:12px 14px; background:#f6f7f7; border:1px solid #dcdcde; border-radius:4px;">
+            <p style="margin:0 0 8px;">
+                <strong><?php esc_html_e('Static /.well-known/ discovery files', domain: 'wppilot'); ?></strong>
+            </p>
+            <p class="description" style="margin:0 0 10px;">
+                <?php esc_html_e(
+                    'If your host or reverse proxy blocks WordPress from serving /.well-known/ JSON routes dynamically, write static GoBuildWP-managed discovery files at the site root.',
+                    domain: 'wppilot',
+                ); ?>
+            </p>
+            <?php if ($blocked_reason !== ''): ?>
+                <p class="description" style="margin:0; color:#8a6d1a;">
+                    <?php echo esc_html($blocked_reason); ?>
+                </p>
+            <?php else: ?>
+                <form method="post" action="" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0;">
+                    <?php wp_nonce_field('wppilot_discovery_files'); ?>
+                    <button
+                        type="submit"
+                        name="wppilot_discovery_files_action"
+                        value="create"
+                        class="button button-secondary"
+                    ><?php echo $both_managed
+                        ? esc_html__('Sync discovery files', domain: 'wppilot')
+                        : esc_html__('Create discovery files', domain: 'wppilot'); ?></button>
+                    <?php if ($both_managed): ?>
+                        <button
+                            type="submit"
+                            name="wppilot_discovery_files_action"
+                            value="remove"
+                            class="button button-link-delete"
+                        ><?php esc_html_e('Remove discovery files', domain: 'wppilot'); ?></button>
+                        <span class="description"><?php esc_html_e('Active and synced with this site URL.', domain: 'wppilot'); ?></span>
+                    <?php endif; ?>
+                </form>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
     <?php
 }
 
@@ -203,7 +334,7 @@ function wppilot_render_oauth_config_section(string $rest_url): void
             >
                 <p style="margin:0;">
                     <?php esc_html_e(
-                        'Tip: keep "wppilot" in the name so you (and your AI agent) can tell this MCP server apart from others.',
+                        'Tip: keep "gobuildwp" in the name so you (and your AI agent) can tell this MCP server apart from others.',
                         domain: 'wppilot',
                     ); ?>
                 </p>

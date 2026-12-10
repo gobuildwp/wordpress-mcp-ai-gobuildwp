@@ -96,12 +96,12 @@
 
     const sameOriginEditorUrl = ( editorUrl ) => {
         if ( ! editorUrl ) {
-            throw new Error( 'The queued Gutenberg item did not include an editor URL.' );
+            throw new Error( __( 'The queued Gutenberg item did not include an editor URL.', 'wppilot' ) );
         }
 
         const url = new URL( editorUrl, window.location.href );
         if ( url.origin !== window.location.origin ) {
-            throw new Error( 'The editor iframe URL is not same-origin.' );
+            throw new Error( __( 'The editor iframe URL is not same-origin.', 'wppilot' ) );
         }
 
         return url.href;
@@ -171,7 +171,7 @@
                 }
                 settled = true;
                 cleanup();
-                reject( new Error( 'The hidden editor iframe did not finish loading.' ) );
+                reject( new Error( __( 'The hidden editor iframe did not finish loading.', 'wppilot' ) ) );
             }, editorLoadTimeoutMs );
 
             frame.addEventListener( 'load', onLoad );
@@ -234,9 +234,10 @@
     const crossOriginFrameError = ( error ) => {
         const detail = error && error.message ? ` (${ error.message })` : '';
         const frameError = new Error(
-            'The hidden editor iframe loaded in a different origin, so its block editor runtime cannot be read. '
-            + 'This usually means the editor URL redirected to another host or scheme, or the iframe was blocked '
-            + `by an X-Frame-Options / Content-Security-Policy header, a proxy, or a browser extension.${ detail }`
+            __(
+                'The hidden editor iframe loaded in a different origin, so its block editor runtime cannot be read. This usually means the editor URL redirected to another host or scheme, or the iframe was blocked by an X-Frame-Options / Content-Security-Policy header, a proxy, or a browser extension.',
+                'wppilot'
+            ) + detail
         );
         frameError.code = 'editor_frame_cross_origin';
         return frameError;
@@ -257,7 +258,7 @@
             await sleep( 100 );
         }
 
-        throw new Error( 'The WordPress block editor JavaScript runtime is not available in the hidden iframe.' );
+        throw new Error( __( 'The WordPress block editor JavaScript runtime is not available in the hidden iframe.', 'wppilot' ) );
     };
 
     const collectBlockRefs = ( blocks, prefix = '' ) => {
@@ -285,7 +286,11 @@
 
     const missingRegistrationError = ( missingRefs ) => {
         const names = uniqueBlockNames( missingRefs );
-        const error = new Error( `The editor iframe did not register required block types: ${ names.join( ', ' ) }.` );
+        const error = new Error( sprintf(
+            /* translators: %s: comma-separated list of block type names */
+            __( 'The editor iframe did not register required block types: %s.', 'wppilot' ),
+            names.join( ', ' )
+        ) );
         error.code = 'missing_block_registration';
         error.missingBlockRefs = missingRefs;
         return error;
@@ -385,7 +390,13 @@
                 return { ...block, innerBlocks: walk( block.innerBlocks || [], depth + 1 ) };
             }
             if ( patch.name && block.name !== patch.name ) {
-                throw new Error( `The block at path ${ route.join( '.' ) } is ${ block.name }, not ${ patch.name }.` );
+                throw new Error( sprintf(
+                    /* translators: 1: block path, 2: actual block name, 3: expected block name */
+                    __( 'The block at path %1$s is %2$s, not %3$s.', 'wppilot' ),
+                    route.join( '.' ),
+                    block.name,
+                    patch.name
+                ) );
             }
             found = true;
             const attributes = { ...block.attributes };
@@ -400,7 +411,11 @@
         } );
         const patched = walk( blocks, 0 );
         if ( ! found ) {
-            throw new Error( `No block at path ${ route.join( '.' ) } in the saved content.` );
+            throw new Error( sprintf(
+                /* translators: %s: block path */
+                __( 'No block at path %s in the saved content.', 'wppilot' ),
+                route.join( '.' )
+            ) );
         }
         return patched;
     };

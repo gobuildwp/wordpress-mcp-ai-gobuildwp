@@ -119,21 +119,21 @@ jobs:
           php-version: '8.3'
           coverage: none
 
-      - name: Build wppilot.zip
+      - name: Build gobuildwp.zip
         run: ./scripts/package.sh
 
       - name: Check the archive root is wppilot/
         run: |
           set -euo pipefail
-          root="$(unzip -Z1 build/wppilot.zip | head -1 | cut -d/ -f1)"
+          root="$(unzip -Z1 build/gobuildwp.zip | head -1 | cut -d/ -f1)"
           test "$root" = "wppilot" || { echo "Archive root is '$root', expected 'wppilot'"; exit 1; }
-          unzip -Z1 build/wppilot.zip | grep -q '^wppilot/wppilot.php$'
-          unzip -Z1 build/wppilot.zip | grep -q '^wppilot/vendor/'
+          unzip -Z1 build/gobuildwp.zip | grep -q '^wppilot/wppilot.php$'
+          unzip -Z1 build/gobuildwp.zip | grep -q '^wppilot/vendor/'
 
       - uses: actions/upload-artifact@v4
         with:
-          name: wppilot-zip
-          path: build/wppilot.zip
+          name: gobuildwp-zip
+          path: build/gobuildwp.zip
           if-no-files-found: error
 
   phpunit:

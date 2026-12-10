@@ -10,6 +10,8 @@ if (!defined('ABSPATH')) {
 }
 
 require_once __DIR__ . '/schema.php';
+require_once dirname(__DIR__) . '/fs-backups.php';
+wppilot_fs_backups_register_hooks();
 
 // Function definitions only — the module registers nothing until its loader runs.
 require_once __DIR__ . '/wordpress/bootstrap.php';
@@ -141,6 +143,9 @@ function wppilot_register_builtin_abilities(): void
         require_once $dir . 'enable-file.php';
         require_once $dir . 'list-directory.php';
         require_once $dir . 'run-wp-cli.php';
+        if (function_exists('wppilot_fs_backups_register_abilities')) {
+            wppilot_fs_backups_register_abilities();
+        }
     }
     require_once $dir . 'discover-abilities.php';
     require_once $dir . 'agent-context.php';

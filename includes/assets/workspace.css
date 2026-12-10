@@ -1,0 +1,3537 @@
+/*
+ * SPDX-FileCopyrightText: 2026 GoBuildWP <dev@gobuildwp.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * GoBuildWP workspace: the look every GoBuildWP screen shares.
+ *
+ * Loaded after admin.css on GoBuildWP screens only (see wppilot.php), and every
+ * rule is scoped to body[class*='wppilot'] so nothing reaches another plugin's
+ * screen or WordPress' own.
+ *
+ * Three surface levels: the cream page, a white sheet with a hairline border,
+ * and an inset well a shade darker than the page. Navy is the inverse surface
+ * and the primary button. Blue is for links, focus and lit lamps, never for
+ * fills. Status is a square lamp beside a text label, so colour is never the
+ * only signal. Each of the seven areas has a tint, used only for identity.
+ *
+ * The first half re-points admin.css' tokens, so screens built on them change
+ * with no markup change. The second half is the top bar, Home and Themes.
+ *
+ * Type uses the system stack at the prototype's scale: no web fonts are
+ * loaded, so the admin makes no request to a font CDN.
+ */
+
+body[class*='wppilot'] {
+	--gbw-paper: #f7f4ed;
+	--gbw-surface: #fff;
+	--gbw-inset: #efe9dd;
+	--gbw-ink: #10253f;
+	--gbw-ink-2: #33445a;
+	--gbw-muted: #5b6676;
+	--gbw-line: #e3dccd;
+	--gbw-line-strong: #c9c0ae;
+
+	--gbw-navy: #10253f;
+	--gbw-navy-2: #1a3352;
+	--gbw-navy-line: rgba(247, 244, 237, 0.16);
+	--gbw-cream: #f7f4ed;
+	--gbw-cream-2: #c9d2de;
+
+	--gbw-primary: #10253f;
+	--gbw-primary-hover: #1f3e64;
+	--gbw-link: #2456db;
+	--gbw-focus: #2456db;
+	--gbw-action-soft: #e6edfd;
+
+	--gbw-lamp-on: #3268f5;
+	--gbw-lamp-warn: #b86e00;
+	--gbw-lamp-bad: #c8322a;
+	--gbw-lamp-off: #7a8494;
+
+	--gbw-ok: #17663f;
+	--gbw-ok-bg: #ddf0e4;
+	--gbw-warn: #7f4c00;
+	--gbw-warn-bg: #fbebcb;
+	--gbw-bad: #b3261e;
+	--gbw-bad-bg: #fbe1dd;
+
+	--gbw-t-home: #dce3ec;
+	--gbw-i-home: #10253f;
+	--gbw-t-connect: #d3e0fb;
+	--gbw-i-connect: #1b44a8;
+	--gbw-t-review: #f6deb0;
+	--gbw-i-review: #6b3f00;
+	--gbw-t-agent: #cbebd9;
+	--gbw-i-agent: #0f5232;
+	--gbw-t-build: #dfd6fa;
+	--gbw-i-build: #45289f;
+	--gbw-t-care: #f8d3cb;
+	--gbw-i-care: #8a2614;
+	--gbw-t-settings: #e2dccd;
+	--gbw-i-settings: #3d3628;
+
+	--gbw-r-sm: 6px;
+	--gbw-r: 10px;
+	--gbw-r-lg: 16px;
+	--gbw-r-xl: 20px;
+
+	--gbw-font: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--gbw-font-head: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+	--gbw-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+	/* One content column: the same edges for the top bar, its rows and every screen. */
+	--gbw-col: 1320px;
+	--gbw-gutter: 24px;
+	--gbw-dur: 160ms;
+
+	/* admin.css tokens, re-pointed at the workspace palette. */
+	--wpp-ink: var(--gbw-ink);
+	--wpp-ink-2: var(--gbw-ink-2);
+	--wpp-muted: var(--gbw-muted);
+	--wpp-faint: #7a8494;
+	--wpp-canvas: var(--gbw-paper);
+	--wpp-surface: var(--gbw-surface);
+	--wpp-sunk: var(--gbw-inset);
+	--wpp-line: var(--gbw-line);
+	--wpp-line-strong: var(--gbw-line-strong);
+	--wpp-line-soft: #ece6d9;
+	--wpp-accent: var(--gbw-link);
+	--wpp-accent-hover: #1b45b8;
+	--wpp-accent-soft: var(--gbw-action-soft);
+	--wpp-live: var(--gbw-ok);
+	--wpp-live-soft: var(--gbw-ok-bg);
+	--wpp-ready: var(--gbw-ok);
+	--wpp-ready-soft: var(--gbw-ok-bg);
+	--wpp-attention: var(--gbw-warn);
+	--wpp-attention-soft: var(--gbw-warn-bg);
+	--wpp-armed: var(--gbw-bad);
+	--wpp-armed-soft: var(--gbw-bad-bg);
+	--wpp-idle: var(--gbw-lamp-off);
+	--wpp-font: var(--gbw-font);
+	--wpp-radius: var(--gbw-r-lg);
+	--wpp-radius-sm: var(--gbw-r);
+	--wpp-shadow: none;
+	--wpp-shadow-sm: none;
+	--wpp-shadow-lg: 0 14px 36px rgba(16, 37, 63, 0.18), 0 2px 6px rgba(16, 37, 63, 0.08);
+}
+
+/* ------------------------------------------------------------------ ground -- */
+
+body[class*='wppilot'],
+body[class*='wppilot'] #wpcontent,
+body[class*='wppilot'] #wpbody-content {
+	background: var(--gbw-paper);
+}
+
+body[class*='wppilot'] #wpbody-content {
+	color: var(--gbw-ink);
+	font-family: var(--gbw-font);
+}
+
+/*
+ * WordPress pads #wpcontent by 20px (10px on a phone) and admin.css pads .wrap again,
+ * so the column started at two different offsets. The column owns its gutter instead:
+ * #wpcontent has none, and the top bar, the row under it and .wrap all centre the same
+ * max width inside the same gutter.
+ */
+body[class*='wppilot'] #wpcontent {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+body[class*='wppilot'] #wpbody-content .wrap {
+	max-width: calc(var(--gbw-col) + 2 * var(--gbw-gutter));
+	margin: 0 auto;
+	padding: 0 var(--gbw-gutter);
+	box-sizing: border-box;
+}
+
+/* A .wrap nested in another (some list screens do this) must not indent twice. */
+body[class*='wppilot'] #wpbody-content .wrap .wrap {
+	max-width: none;
+	padding: 0;
+}
+
+body[class*='wppilot'] .wrap h1,
+body[class*='wppilot'] .wrap h1.wp-heading-inline {
+	font-family: var(--gbw-font-head);
+	font-size: clamp(1.75rem, 1.5rem + 0.6vw, 1.875rem);
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.025em;
+	color: var(--gbw-ink);
+	padding: 24px 0 4px;
+}
+
+body[class*='wppilot'] .wrap .wrap-title h1 {
+	padding-top: 24px;
+}
+
+body[class*='wppilot'] .wrap h2,
+body[class*='wppilot'] .wrap h3 {
+	font-family: var(--gbw-font-head);
+	color: var(--gbw-ink);
+	letter-spacing: -0.015em;
+}
+
+body[class*='wppilot'] .wrap a {
+	color: var(--gbw-link);
+	text-underline-offset: 3px;
+}
+
+/*
+ * admin.css colours every link in .wrap through a long :not() chain that reads
+ * --wpp-accent, so components that are links but not "links" set that variable
+ * rather than out-shouting the selector.
+ */
+body[class*='wppilot'] .gbw-today {
+	--wpp-accent: var(--gbw-cream);
+	--wpp-accent-hover: #fff;
+}
+
+body[class*='wppilot'] .gbw-figure,
+body[class*='wppilot'] .gbw-theme-card h3,
+body[class*='wppilot'] .gbw-app__add,
+body[class*='wppilot'] .gbw-btn {
+	--wpp-accent: var(--gbw-ink);
+	--wpp-accent-hover: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-btn--primary {
+	--wpp-accent: var(--gbw-cream);
+	--wpp-accent-hover: var(--gbw-cream);
+}
+
+body[class*='wppilot'] .gbw-btn--cream,
+body[class*='wppilot'] .gbw-today .gbw-btn--cream {
+	--wpp-accent: var(--gbw-navy);
+	--wpp-accent-hover: var(--gbw-navy);
+}
+
+body[class*='wppilot'] .wrap a.gbw-btn:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.components-button):hover,
+body[class*='wppilot'] .wrap a.gbw-figure:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.components-button):hover,
+body[class*='wppilot'] .wrap a.gbw-app__add:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.components-button):hover {
+	text-decoration: none;
+}
+
+body[class*='wppilot'] .gbw-num,
+body[class*='wppilot'] table.widefat td,
+body[class*='wppilot'] time {
+	font-variant-numeric: tabular-nums;
+}
+
+/* One focus ring everywhere: 2px blue with a 2px gap. */
+body[class*='wppilot'] #wpbody-content a:focus-visible,
+body[class*='wppilot'] #wpbody-content button:focus-visible,
+body[class*='wppilot'] #wpbody-content input:focus-visible,
+body[class*='wppilot'] #wpbody-content select:focus-visible,
+body[class*='wppilot'] #wpbody-content textarea:focus-visible,
+body[class*='wppilot'] #wpbody-content summary:focus-visible,
+body[class*='wppilot'] #wpbody-content [tabindex]:focus-visible {
+	outline: 2px solid var(--gbw-focus);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- surfaces -- */
+
+body[class*='wppilot'] .wppilot-panel,
+body[class*='wppilot'] .postbox,
+body[class*='wppilot'] .gbw-sheet {
+	background: var(--gbw-surface);
+	border: 1px solid var(--gbw-line);
+	border-radius: var(--gbw-r-lg);
+	box-shadow: none;
+}
+
+body[class*='wppilot'] .gbw-sheet--inset {
+	background: var(--gbw-inset);
+	border-color: transparent;
+}
+
+body[class*='wppilot'] table.widefat {
+	border-color: var(--gbw-line);
+	border-radius: var(--gbw-r-lg);
+	box-shadow: none;
+}
+
+body[class*='wppilot'] table.widefat thead th,
+body[class*='wppilot'] table.widefat thead td {
+	background: var(--gbw-inset);
+	color: var(--gbw-ink-2);
+}
+
+/* Ruled rows, not stripes. */
+body[class*='wppilot'] .striped > tbody > :nth-child(odd) {
+	background: transparent;
+}
+
+/* ----------------------------------------------------------------- buttons -- */
+
+/*
+ * Three sizes: 32 (small, in rows), 40 (default) and 48 (the one action a panel
+ * is for). Primary is navy with cream text; secondary is a white sheet.
+ */
+body[class*='wppilot'] #wpbody-content .button,
+body[class*='wppilot'] .gbw-btn {
+	min-height: 40px;
+	padding: 0 16px;
+	border-radius: var(--gbw-r);
+	font-weight: 600;
+	font-size: 14px;
+	line-height: 38px;
+	box-shadow: none;
+	transition: background var(--gbw-dur) var(--gbw-ease), border-color var(--gbw-dur) var(--gbw-ease);
+}
+
+body[class*='wppilot'] #wpbody-content .button:not(.button-primary),
+body[class*='wppilot'] .gbw-btn {
+	background: var(--gbw-surface);
+	border: 1px solid var(--gbw-line-strong);
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] #wpbody-content .button:not(.button-primary):hover {
+	background: var(--gbw-paper);
+	border-color: var(--gbw-ink-2);
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] #wpbody-content .button-primary,
+body[class*='wppilot'] .gbw-btn--primary {
+	background: var(--gbw-primary);
+	border: 1px solid var(--gbw-primary);
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] #wpbody-content .button-primary:hover,
+body[class*='wppilot'] #wpbody-content .button-primary:focus,
+body[class*='wppilot'] .gbw-btn--primary:hover {
+	background: var(--gbw-primary-hover);
+	border-color: var(--gbw-primary-hover);
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] #wpbody-content .button.button-small,
+body[class*='wppilot'] .gbw-btn--sm {
+	min-height: 32px;
+	line-height: 30px;
+	padding: 0 12px;
+	font-size: 13px;
+}
+
+body[class*='wppilot'] #wpbody-content .button.button-hero,
+body[class*='wppilot'] #wpbody-content .button.button-large,
+body[class*='wppilot'] .gbw-btn--lg {
+	min-height: 48px;
+	line-height: 46px;
+	padding: 0 22px;
+	font-size: 15px;
+}
+
+body[class*='wppilot'] #wpbody-content .button[disabled],
+body[class*='wppilot'] #wpbody-content .button:disabled,
+body[class*='wppilot'] #wpbody-content .button-primary[disabled],
+body[class*='wppilot'] #wpbody-content .button-primary:disabled {
+	background: var(--gbw-inset) !important;
+	border-color: var(--gbw-line) !important;
+	color: var(--gbw-muted) !important;
+	cursor: not-allowed;
+}
+
+body[class*='wppilot'] #wpbody-content .button.is-destructive {
+	color: var(--gbw-bad);
+	border-color: var(--gbw-bad);
+}
+
+body[class*='wppilot'] .gbw-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	text-decoration: none;
+	white-space: nowrap;
+	box-sizing: border-box;
+	cursor: pointer;
+}
+
+body[class*='wppilot'] .wrap a.gbw-btn--primary,
+body[class*='wppilot'] a.gbw-btn--primary {
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] .wrap a.gbw-btn--cream,
+body[class*='wppilot'] .gbw-btn--cream {
+	background: var(--gbw-cream);
+	border-color: var(--gbw-cream);
+	color: var(--gbw-navy);
+}
+
+body[class*='wppilot'] .gbw-btn--cream:hover {
+	background: #fff;
+}
+
+/* ----------------------------------------------------- inputs and switches -- */
+
+body[class*='wppilot'] #wpbody-content input[type='text'],
+body[class*='wppilot'] #wpbody-content input[type='url'],
+body[class*='wppilot'] #wpbody-content input[type='email'],
+body[class*='wppilot'] #wpbody-content input[type='number'],
+body[class*='wppilot'] #wpbody-content input[type='password'],
+body[class*='wppilot'] #wpbody-content input[type='search'],
+body[class*='wppilot'] #wpbody-content select,
+body[class*='wppilot'] #wpbody-content textarea {
+	border-color: var(--gbw-line-strong);
+	border-radius: var(--gbw-r);
+}
+
+body[class*='wppilot'] #wpbody-content input[type='checkbox']:checked,
+body[class*='wppilot'] #wpbody-content input[type='radio']:checked {
+	border-color: var(--gbw-navy);
+}
+
+body[class*='wppilot'] #wpbody-content input[type='checkbox']:checked::before {
+	filter: hue-rotate(0deg);
+}
+
+/*
+ * The switch: a rounded-square track with a square thumb. Off is a cream well
+ * with a hollow thumb; on is navy with a blue thumb, the lamp colour.
+ */
+body[class*='wppilot'] .wppilot-switch__track {
+	width: 46px;
+	height: 28px;
+	border-radius: 8px;
+	background: var(--gbw-inset);
+	border: 1px solid var(--gbw-line-strong);
+}
+
+body[class*='wppilot'] .wppilot-switch__track::after {
+	top: 4px;
+	left: 4px;
+	width: 18px;
+	height: 18px;
+	border-radius: 4px;
+	background: var(--gbw-surface);
+	border: 1px solid var(--gbw-line-strong);
+	transition: transform var(--gbw-dur) var(--gbw-ease);
+}
+
+body[class*='wppilot'] .wppilot-switch input:checked + .wppilot-switch__track,
+body[class*='wppilot'] .wppilot-switch--armed input:checked + .wppilot-switch__track {
+	background: var(--gbw-navy);
+	border-color: var(--gbw-navy);
+}
+
+body[class*='wppilot'] .wppilot-switch input:checked + .wppilot-switch__track::after {
+	transform: translateX(18px);
+	background: var(--gbw-lamp-on);
+	border-color: var(--gbw-lamp-on);
+}
+
+body[class*='wppilot'] .wppilot-switch input:focus-visible + .wppilot-switch__track {
+	outline: 2px solid var(--gbw-focus);
+	outline-offset: 2px;
+}
+
+[dir='rtl'] body[class*='wppilot'] .wppilot-switch input:checked + .wppilot-switch__track::after,
+body.rtl[class*='wppilot'] .wppilot-switch input:checked + .wppilot-switch__track::after {
+	transform: translateX(-18px);
+}
+
+body.rtl[class*='wppilot'] .wppilot-switch__track::after {
+	left: auto;
+	right: 4px;
+}
+
+/* ------------------------------------------------------------ lamps, tags -- */
+
+body[class*='wppilot'] .gbw-lamp {
+	display: inline-block;
+	flex: none;
+	width: 9px;
+	height: 9px;
+	border-radius: 2px;
+	background: var(--gbw-lamp-off);
+	vertical-align: middle;
+}
+
+body[class*='wppilot'] .gbw-lamp--on {
+	background: var(--gbw-lamp-on);
+}
+
+body[class*='wppilot'] .gbw-lamp--warn {
+	background: var(--gbw-lamp-warn);
+}
+
+body[class*='wppilot'] .gbw-lamp--bad {
+	background: var(--gbw-lamp-bad);
+}
+
+/* Off is hollow: an unlit lamp, not a grey one that could pass for "fine". */
+body[class*='wppilot'] .gbw-lamp--off {
+	background: transparent;
+	box-shadow: inset 0 0 0 1.5px var(--gbw-lamp-off);
+}
+
+body[class*='wppilot'] .gbw-lampline {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	color: var(--gbw-ink-2);
+}
+
+body[class*='wppilot'] .gbw-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 8px;
+	border-radius: var(--gbw-r-sm);
+	background: var(--gbw-inset);
+	color: var(--gbw-ink-2);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 20px;
+}
+
+body[class*='wppilot'] .gbw-tag--inverse {
+	background: var(--gbw-navy);
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] .gbw-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 6px;
+	border-radius: 5px;
+	background: var(--gbw-lamp-warn);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	box-sizing: border-box;
+	vertical-align: middle;
+}
+
+/* Existing pills take the same square-ish shape. */
+body[class*='wppilot'] .wppilot-pill {
+	border-radius: var(--gbw-r-sm);
+}
+
+body[class*='wppilot'] .notice,
+body[class*='wppilot'] div.error,
+body[class*='wppilot'] div.updated {
+	border-radius: var(--gbw-r);
+	box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ top bar -- */
+
+/*
+ * The top bar spans the content column: the brand and readings, the seven areas
+ * in a track with the current one filled navy, then the current area's screens.
+ */
+body[class*='wppilot'] .gbw-topbar {
+	margin: 0;
+	padding: 16px var(--gbw-gutter) 0;
+	background: var(--gbw-paper);
+	border-bottom: 1px solid var(--gbw-line);
+	font-family: var(--gbw-font);
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-topbar > *,
+body[class*='wppilot'] .gbw-belowbar > * {
+	max-width: var(--gbw-col);
+	margin-inline: auto;
+	box-sizing: border-box;
+}
+
+body[class*='wppilot'] .gbw-topbar__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 20px;
+}
+
+body[class*='wppilot'] .gbw-topbar__brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	color: var(--gbw-ink);
+	text-decoration: none;
+}
+
+body[class*='wppilot'] .gbw-topbar__brand:hover {
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-topbar__mark {
+	width: 36px;
+	height: 36px;
+	flex: none;
+}
+
+body[class*='wppilot'] .gbw-topbar__logo {
+	max-height: 36px;
+	width: auto;
+}
+
+body[class*='wppilot'] .gbw-topbar__names {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.25;
+}
+
+body[class*='wppilot'] .gbw-topbar__product {
+	font-family: var(--gbw-font-head);
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+body[class*='wppilot'] .gbw-topbar__site {
+	font-size: 13px;
+	color: var(--gbw-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 32ch;
+}
+
+body[class*='wppilot'] .gbw-topbar__tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+body[class*='wppilot'] .gbw-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+	padding: 0 12px;
+	border: 1px solid var(--gbw-line);
+	border-radius: var(--gbw-r);
+	background: var(--gbw-surface);
+	color: var(--gbw-ink);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	box-sizing: border-box;
+}
+
+body[class*='wppilot'] .gbw-chip:hover {
+	border-color: var(--gbw-line-strong);
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-topbar .gbw-iconbtn,
+body[class*='wppilot'] .gbw-topbar .wppilot-masthead__bell {
+	width: 32px;
+	height: 32px;
+	border: 1px solid var(--gbw-line);
+	border-radius: var(--gbw-r);
+	background: var(--gbw-surface);
+	color: var(--gbw-ink-2);
+}
+
+body[class*='wppilot'] .gbw-topbar .gbw-iconbtn,
+body[class*='wppilot'] .gbw-topbar .wppilot-masthead__bell {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	cursor: pointer;
+	transition: border-color var(--gbw-dur) var(--gbw-ease), background var(--gbw-dur) var(--gbw-ease);
+}
+
+body[class*='wppilot'] .gbw-topbar .wppilot-masthead__bell:hover {
+	border-color: var(--gbw-line-strong);
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-topbar .wppilot-masthead__bell[aria-expanded='true'] {
+	background: var(--gbw-navy);
+	border-color: var(--gbw-navy);
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] .gbw-topbar .wppilot-masthead__bell .dashicons {
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
+}
+
+body[class*='wppilot'] .gbw-topbar .wppilot-masthead__bell-badge {
+	position: absolute;
+	top: -6px;
+	inset-inline-end: -6px;
+	min-width: 18px;
+	height: 18px;
+	padding: 0 5px;
+	border-radius: 5px;
+	border: 2px solid var(--gbw-paper);
+	background: var(--gbw-lamp-warn);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 18px;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	box-sizing: content-box;
+}
+
+body[class*='wppilot'] .gbw-topbar .gbw-chip:focus-visible,
+body[class*='wppilot'] .gbw-topbar .gbw-iconbtn:focus-visible,
+body[class*='wppilot'] .gbw-topbar a:focus-visible,
+body[class*='wppilot'] .gbw-bell a:focus-visible,
+body[class*='wppilot'] .gbw-bell button:focus-visible {
+	outline: 2px solid var(--gbw-focus);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+body[class*='wppilot'] .gbw-topbar__link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	padding: 0 6px;
+	color: var(--gbw-ink-2);
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+body[class*='wppilot'] .gbw-topbar__link:hover {
+	color: var(--gbw-link);
+	text-decoration: underline;
+}
+
+body[class*='wppilot'] .gbw-topbar__link--pro {
+	padding: 0 12px;
+	border-radius: var(--gbw-r);
+	background: var(--gbw-navy);
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] .gbw-topbar__link--pro:hover {
+	background: var(--gbw-primary-hover);
+	color: var(--gbw-cream);
+	text-decoration: none;
+}
+
+body[class*='wppilot'] .gbw-topbar__version {
+	color: var(--gbw-muted);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* The seven areas. */
+body[class*='wppilot'] .gbw-areas {
+	margin-top: 16px;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+
+body[class*='wppilot'] .gbw-areas__track {
+	display: inline-flex;
+	gap: 2px;
+	margin: 0;
+	padding: 4px;
+	list-style: none;
+	background: var(--gbw-inset);
+	border-radius: 14px;
+}
+
+body[class*='wppilot'] .gbw-areas__track li {
+	margin: 0;
+}
+
+body[class*='wppilot'] .gbw-area {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 0 14px 0 8px;
+	border-radius: var(--gbw-r);
+	color: var(--gbw-ink-2);
+	font-size: 14px;
+	font-weight: 600;
+	white-space: nowrap;
+	text-decoration: none;
+	transition: background var(--gbw-dur) var(--gbw-ease), color var(--gbw-dur) var(--gbw-ease);
+}
+
+body[class*='wppilot'] .gbw-area:hover {
+	background: rgba(16, 37, 63, 0.06);
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-area__tile {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 7px;
+}
+
+body[class*='wppilot'] .gbw-glyph {
+	display: block;
+}
+
+body[class*='wppilot'] .gbw-area.is-current {
+	background: var(--gbw-navy);
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] .gbw-area.is-current .gbw-area__tile {
+	background: var(--gbw-cream);
+	color: var(--gbw-navy);
+}
+
+body[class*='wppilot'] [data-area='home'] .gbw-area.is-current .gbw-area__tile { background: var(--gbw-t-home); color: var(--gbw-i-home); }
+body[class*='wppilot'] [data-area='connect'] .gbw-area.is-current .gbw-area__tile { background: var(--gbw-t-connect); color: var(--gbw-i-connect); }
+body[class*='wppilot'] [data-area='review'] .gbw-area.is-current .gbw-area__tile { background: var(--gbw-t-review); color: var(--gbw-i-review); }
+body[class*='wppilot'] [data-area='agent'] .gbw-area.is-current .gbw-area__tile { background: var(--gbw-t-agent); color: var(--gbw-i-agent); }
+body[class*='wppilot'] [data-area='build'] .gbw-area.is-current .gbw-area__tile { background: var(--gbw-t-build); color: var(--gbw-i-build); }
+body[class*='wppilot'] [data-area='care'] .gbw-area.is-current .gbw-area__tile { background: var(--gbw-t-care); color: var(--gbw-i-care); }
+body[class*='wppilot'] [data-area='settings'] .gbw-area.is-current .gbw-area__tile { background: var(--gbw-t-settings); color: var(--gbw-i-settings); }
+
+/* The screens inside the current area. */
+/*
+ * The current area's screens sit on a band in the area's tint, joined to the track
+ * above by a notch, so the row reads as belonging to the area that is lit.
+ */
+body[class*='wppilot'] .gbw-screens {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin-top: 12px;
+	margin-bottom: 16px;
+	padding: 6px;
+	padding-inline-start: 14px;
+	border-radius: 12px;
+	background: var(--gbw-area-t, var(--gbw-inset));
+}
+
+body[class*='wppilot'] .gbw-screens__question {
+	color: var(--gbw-area-i, var(--gbw-muted));
+	font-size: 13px;
+	font-weight: 600;
+}
+
+body[class*='wppilot'] [data-area='home'] { --gbw-area-t: var(--gbw-t-home); --gbw-area-i: var(--gbw-i-home); }
+body[class*='wppilot'] [data-area='connect'] { --gbw-area-t: var(--gbw-t-connect); --gbw-area-i: var(--gbw-i-connect); }
+body[class*='wppilot'] [data-area='review'] { --gbw-area-t: var(--gbw-t-review); --gbw-area-i: var(--gbw-i-review); }
+body[class*='wppilot'] [data-area='agent'] { --gbw-area-t: var(--gbw-t-agent); --gbw-area-i: var(--gbw-i-agent); }
+body[class*='wppilot'] [data-area='build'] { --gbw-area-t: var(--gbw-t-build); --gbw-area-i: var(--gbw-i-build); }
+body[class*='wppilot'] [data-area='care'] { --gbw-area-t: var(--gbw-t-care); --gbw-area-i: var(--gbw-i-care); }
+body[class*='wppilot'] [data-area='settings'] { --gbw-area-t: var(--gbw-t-settings); --gbw-area-i: var(--gbw-i-settings); }
+body.gbw-area-home[class*='wppilot'] { --gbw-area-t: var(--gbw-t-home); --gbw-area-i: var(--gbw-i-home); }
+body.gbw-area-connect[class*='wppilot'] { --gbw-area-t: var(--gbw-t-connect); --gbw-area-i: var(--gbw-i-connect); }
+body.gbw-area-review[class*='wppilot'] { --gbw-area-t: var(--gbw-t-review); --gbw-area-i: var(--gbw-i-review); }
+body.gbw-area-agent[class*='wppilot'] { --gbw-area-t: var(--gbw-t-agent); --gbw-area-i: var(--gbw-i-agent); }
+body.gbw-area-build[class*='wppilot'] { --gbw-area-t: var(--gbw-t-build); --gbw-area-i: var(--gbw-i-build); }
+body.gbw-area-care[class*='wppilot'] { --gbw-area-t: var(--gbw-t-care); --gbw-area-i: var(--gbw-i-care); }
+body.gbw-area-settings[class*='wppilot'] { --gbw-area-t: var(--gbw-t-settings); --gbw-area-i: var(--gbw-i-settings); }
+
+body[class*='wppilot'] .gbw-screens__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	max-width: 100%;
+}
+
+body[class*='wppilot'] .gbw-screens__list li {
+	margin: 0;
+}
+
+body[class*='wppilot'] .gbw-screen {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 12px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	color: var(--gbw-area-i, var(--gbw-ink-2));
+	font-size: 14px;
+	font-weight: 600;
+	white-space: nowrap;
+	text-decoration: none;
+	box-sizing: border-box;
+	transition: background var(--gbw-dur) var(--gbw-ease), border-color var(--gbw-dur) var(--gbw-ease);
+}
+
+body[class*='wppilot'] .gbw-screen:hover {
+	color: var(--gbw-ink);
+	background: rgba(255, 255, 255, 0.55);
+}
+
+body[class*='wppilot'] .gbw-screen:active {
+	background: rgba(255, 255, 255, 0.8);
+}
+
+body[class*='wppilot'] .gbw-screen.is-current {
+	background: var(--gbw-surface);
+	border-color: var(--gbw-line-strong);
+	color: var(--gbw-ink);
+	box-shadow: inset 0 -3px 0 var(--gbw-area-i, var(--gbw-navy));
+}
+
+body[class*='wppilot'] .gbw-screen:focus-visible {
+	outline: 2px solid var(--gbw-focus);
+	outline-offset: 2px;
+}
+
+body[class*='wppilot'] .gbw-screen__glyph {
+	display: inline-flex;
+	width: 16px;
+	height: 16px;
+}
+
+body[class*='wppilot'] .gbw-screen__glyph svg {
+	width: 16px;
+	height: 16px;
+}
+
+body[class*='wppilot'] .gbw-area:focus-visible {
+	outline: 2px solid var(--gbw-focus);
+	outline-offset: 2px;
+}
+
+body[class*='wppilot'] .gbw-area:active {
+	background: rgba(16, 37, 63, 0.1);
+}
+
+/* Without screens below it, the bar still needs its bottom padding. */
+body[class*='wppilot'] .gbw-topbar > .gbw-areas:last-child {
+	padding-bottom: 16px;
+}
+
+/*
+ * The bell's sheet: ruled rows, each a lamp, a sentence and a time. It hangs under the
+ * top bar at the column's end edge.
+ */
+/* #wpbody is the containing block, so the sheet lines up with the column's end edge. */
+body[class*='wppilot'] .gbw-bell {
+	position: absolute;
+	z-index: 9990;
+	top: 58px;
+	inset-inline-end: max(var(--gbw-gutter), calc((100% - var(--gbw-col)) / 2));
+	display: flex;
+	flex-direction: column;
+	width: min(400px, calc(100% - 2 * var(--gbw-gutter)));
+	max-height: min(560px, calc(100vh - 140px));
+	background: var(--gbw-surface);
+	border: 1px solid var(--gbw-line-strong);
+	border-radius: var(--gbw-r-lg);
+	box-shadow: var(--wpp-shadow-lg);
+	font-family: var(--gbw-font);
+	color: var(--gbw-ink);
+	overflow: hidden;
+}
+
+body[class*='wppilot'] .gbw-bell[hidden] {
+	display: none;
+}
+
+body[class*='wppilot'] .gbw-bell__head,
+body[class*='wppilot'] .gbw-bell__foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px;
+}
+
+body[class*='wppilot'] .gbw-bell__head {
+	border-bottom: 1px solid var(--gbw-line);
+	font-size: 15px;
+}
+
+body[class*='wppilot'] .gbw-bell__head .gbw-iconbtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 1px solid var(--gbw-line);
+	border-radius: var(--gbw-r);
+	background: var(--gbw-surface);
+	color: var(--gbw-ink-2);
+	cursor: pointer;
+}
+
+body[class*='wppilot'] .gbw-bell__head .gbw-iconbtn:hover {
+	border-color: var(--gbw-line-strong);
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-bell__body {
+	flex: 1 1 auto;
+	overflow-y: auto;
+}
+
+body[class*='wppilot'] .gbw-bell__group {
+	margin: 0;
+	padding: 12px 16px 8px;
+	color: var(--gbw-muted);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+body[class*='wppilot'] .gbw-bell__rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--gbw-line);
+}
+
+body[class*='wppilot'] .gbw-bellrow {
+	margin: 0;
+	border-bottom: 1px solid var(--gbw-line);
+}
+
+body[class*='wppilot'] .gbw-bellrow > a {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px 16px;
+	color: var(--gbw-ink);
+	text-decoration: none;
+}
+
+body[class*='wppilot'] .gbw-bellrow > a:hover {
+	background: var(--gbw-paper);
+}
+
+body[class*='wppilot'] .gbw-bellrow > a:focus-visible {
+	outline: 2px solid var(--gbw-focus);
+	outline-offset: -2px;
+}
+
+body[class*='wppilot'] .gbw-bellrow .gbw-lamp {
+	margin-top: 6px;
+}
+
+body[class*='wppilot'] .gbw-bellrow__text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+body[class*='wppilot'] .gbw-bellrow__title {
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+body[class*='wppilot'] .gbw-bellrow__detail {
+	color: var(--gbw-muted);
+	font-size: 13px;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+body[class*='wppilot'] .gbw-bellrow__time {
+	flex: none;
+	color: var(--gbw-muted);
+	font-size: 12px;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+body[class*='wppilot'] .gbw-bellrow.is-fresh .gbw-bellrow__title::after {
+	content: '';
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-inline-start: 6px;
+	border-radius: 50%;
+	background: var(--gbw-lamp-on);
+	vertical-align: middle;
+}
+
+body[class*='wppilot'] .gbw-bell__foot {
+	border-top: 1px solid var(--gbw-line);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+body[class*='wppilot'] .gbw-bell__foot a {
+	color: var(--gbw-link);
+}
+
+/* ---------------------------------------------------------- shared blocks -- */
+
+body[class*='wppilot'] .gbw-section {
+	margin-top: 32px;
+}
+
+body[class*='wppilot'] .gbw-section__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 8px 16px;
+	margin-bottom: 12px;
+}
+
+body[class*='wppilot'] .wrap .gbw-section__head h2 {
+	margin: 0;
+	padding: 0;
+	font-size: 1.25rem;
+	font-weight: 650;
+}
+
+body[class*='wppilot'] .gbw-section__head a {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+body[class*='wppilot'] .gbw-situation {
+	max-width: 46ch;
+	margin: 6px 0 14px;
+	font-family: var(--gbw-font-head);
+	font-size: clamp(1.25rem, 0.95rem + 0.9vw, 1.5rem);
+	font-weight: 650;
+	line-height: 1.3;
+	letter-spacing: -0.015em;
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-crumbs {
+	margin: 24px 0 0;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+body[class*='wppilot'] .gbw-crumbs a {
+	text-decoration: none;
+}
+
+/* Ruled rows: one hairline between items, none around the edge. */
+body[class*='wppilot'] .gbw-rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	overflow: hidden;
+}
+
+body[class*='wppilot'] .gbw-row {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin: 0;
+	padding: 14px 18px;
+	border-top: 1px solid var(--gbw-line);
+}
+
+body[class*='wppilot'] .gbw-row:first-child {
+	border-top: 0;
+}
+
+body[class*='wppilot'] .gbw-row__text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+body[class*='wppilot'] .gbw-row__text strong {
+	font-size: 14px;
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-row__text span {
+	font-size: 13px;
+	color: var(--gbw-muted);
+}
+
+body[class*='wppilot'] .gbw-empty {
+	padding: 20px;
+}
+
+body[class*='wppilot'] .gbw-facts {
+	margin: 16px 0;
+}
+
+body[class*='wppilot'] .gbw-facts > div {
+	display: grid;
+	grid-template-columns: minmax(90px, 2fr) 3fr;
+	gap: 12px;
+	padding: 10px 0;
+	border-top: 1px solid var(--gbw-line);
+}
+
+body[class*='wppilot'] .gbw-facts dt {
+	color: var(--gbw-muted);
+	font-size: 13px;
+}
+
+body[class*='wppilot'] .gbw-facts dd {
+	margin: 0;
+	font-size: 14px;
+	color: var(--gbw-ink);
+	min-width: 0;
+}
+
+body[class*='wppilot'] .gbw-break {
+	overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------------- Home -- */
+
+body[class*='wppilot'] .gbw-home {
+	padding-top: 16px;
+}
+
+/* The navy "today" panel. */
+body[class*='wppilot'] .gbw-today {
+	display: grid;
+	grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+	gap: 28px;
+	padding: 32px;
+	border-radius: var(--gbw-r-xl);
+	background: var(--gbw-navy);
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] .gbw-today p {
+	margin: 0;
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] .gbw-today a {
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] .gbw-today__site {
+	font-size: 13px;
+	font-weight: 600;
+	opacity: 0.85;
+}
+
+body[class*='wppilot'] .wrap .gbw-today__hello {
+	margin-top: 8px;
+	font-family: var(--gbw-font-head);
+	font-size: clamp(2rem, 1.2rem + 2.2vw, 2.875rem);
+	font-weight: 750;
+	line-height: 1.08;
+	letter-spacing: -0.03em;
+}
+
+body[class*='wppilot'] .wrap .gbw-today__count {
+	margin-top: 12px;
+	font-family: var(--gbw-font-head);
+	font-size: clamp(1.25rem, 0.95rem + 0.9vw, 1.6rem);
+	font-weight: 650;
+}
+
+body[class*='wppilot'] .wrap .gbw-today__line {
+	margin-top: 8px;
+	max-width: 60ch;
+	color: var(--gbw-cream-2);
+	font-size: 15px;
+}
+
+body[class*='wppilot'] .gbw-today__lamps {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+	margin: 24px 0 0;
+	padding-top: 16px;
+	border-top: 1px solid var(--gbw-navy-line);
+}
+
+body[class*='wppilot'] .gbw-today__lamps dt {
+	color: var(--gbw-cream-2);
+	font-size: 12px;
+}
+
+body[class*='wppilot'] .gbw-today__lamps dd {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 4px 0 0;
+	font-weight: 700;
+}
+
+body[class*='wppilot'] .gbw-today__lamps a {
+	text-decoration: none;
+}
+
+body[class*='wppilot'] .gbw-today__lamps a:hover {
+	text-decoration: underline;
+}
+
+body[class*='wppilot'] .gbw-today .gbw-lamp--on {
+	background: #5b8bff;
+}
+
+body[class*='wppilot'] .gbw-today .gbw-lamp--warn {
+	background: #f2a93b;
+}
+
+body[class*='wppilot'] .gbw-today .gbw-lamp--bad {
+	background: #ff7a6e;
+}
+
+body[class*='wppilot'] .gbw-today .gbw-lamp--off {
+	box-shadow: inset 0 0 0 1.5px var(--gbw-cream-2);
+}
+
+body[class*='wppilot'] .gbw-today__first {
+	align-self: center;
+	padding: 24px;
+	border: 1px solid var(--gbw-navy-line);
+	border-radius: var(--gbw-r-lg);
+	background: var(--gbw-navy-2);
+}
+
+body[class*='wppilot'] .gbw-today__eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+body[class*='wppilot'] .wrap .gbw-today__first h2 {
+	margin: 10px 0 8px;
+	padding: 0;
+	color: var(--gbw-cream);
+	font-size: 1.375rem;
+	line-height: 1.25;
+}
+
+body[class*='wppilot'] .gbw-today__first p:not(.gbw-today__eyebrow) {
+	color: var(--gbw-cream-2);
+	font-size: 14px;
+}
+
+body[class*='wppilot'] .gbw-today__first .gbw-btn {
+	margin-top: 18px;
+}
+
+body[class*='wppilot'] .wrap .gbw-today a.gbw-btn--cream {
+	color: var(--gbw-navy);
+	text-decoration: none;
+}
+
+/* Figures: ruled cells on one sheet. */
+body[class*='wppilot'] .gbw-figures {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	overflow: hidden;
+}
+
+body[class*='wppilot'] .gbw-figures li {
+	margin: 0;
+	/* Hairlines on every cell's top and start edge; the sheet clips the outer ones. */
+	box-shadow: -1px -1px 0 var(--gbw-line);
+}
+
+body[class*='wppilot'] .wrap a.gbw-figure {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	height: 100%;
+	padding: 16px 18px;
+	color: var(--gbw-ink);
+	text-decoration: none;
+	box-sizing: border-box;
+}
+
+body[class*='wppilot'] .wrap a.gbw-figure:hover {
+	background: var(--gbw-paper);
+}
+
+body[class*='wppilot'] .gbw-figure__label {
+	color: var(--gbw-muted);
+	font-size: 13px;
+}
+
+body[class*='wppilot'] .gbw-figure__value {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+body[class*='wppilot'] .gbw-figure__value .gbw-num {
+	font-family: var(--gbw-font-head);
+	font-size: 1.875rem;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.02em;
+}
+
+body[class*='wppilot'] .gbw-figure.is-warn .gbw-figure__value .gbw-num {
+	color: var(--gbw-warn);
+}
+
+body[class*='wppilot'] .gbw-figure__note {
+	color: var(--gbw-ink-2);
+	font-size: 13px;
+}
+
+body[class*='wppilot'] .gbw-bars {
+	flex: none;
+}
+
+body[class*='wppilot'] .gbw-bars rect {
+	fill: var(--gbw-line-strong);
+}
+
+body[class*='wppilot'] .gbw-bars rect.is-today {
+	fill: var(--gbw-lamp-on);
+}
+
+body.rtl[class*='wppilot'] .gbw-bars {
+	transform: scaleX(-1);
+}
+
+body[class*='wppilot'] .gbw-home__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+	gap: 28px;
+	align-items: start;
+}
+
+body[class*='wppilot'] .gbw-home__side > * {
+	margin-top: 32px;
+}
+
+/* Recent changes reuse the existing row markup. */
+body[class*='wppilot'] .gbw-rows .wppilot-home__change-main {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+body[class*='wppilot'] .gbw-rows .wppilot-home__change-title {
+	color: var(--gbw-ink);
+	font-weight: 600;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+body[class*='wppilot'] .gbw-rows .wppilot-home__change-title:hover {
+	color: var(--gbw-link);
+	text-decoration: underline;
+}
+
+body[class*='wppilot'] .gbw-rows .wppilot-home__change-meta {
+	color: var(--gbw-muted);
+	font-size: 13px;
+}
+
+body[class*='wppilot'] .gbw-rows .wppilot-home__change form {
+	margin: 0;
+}
+
+/* Getting started. */
+body[class*='wppilot'] .gbw-start {
+	padding: 20px;
+}
+
+body[class*='wppilot'] .gbw-start__head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+body[class*='wppilot'] .wrap .gbw-start__head h2 {
+	margin: 0;
+	padding: 0;
+	font-size: 1.125rem;
+}
+
+body[class*='wppilot'] .gbw-start__head p {
+	margin: 2px 0 0;
+}
+
+body[class*='wppilot'] .gbw-start__ring {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	border: 4px solid var(--gbw-lamp-on);
+	background: var(--gbw-surface);
+	font-weight: 700;
+	font-size: 13px;
+	box-sizing: border-box;
+}
+
+body[class*='wppilot'] .gbw-start__steps {
+	margin: 14px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+body[class*='wppilot'] .gbw-start__steps li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 44px;
+	margin: 0;
+	border-top: 1px solid var(--gbw-line-strong);
+}
+
+body[class*='wppilot'] .gbw-start__box {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	border: 1.5px solid var(--gbw-ink-2);
+	border-radius: 4px;
+	background: var(--gbw-surface);
+	box-sizing: border-box;
+}
+
+body[class*='wppilot'] .gbw-start__steps li.is-done .gbw-start__box {
+	background: var(--gbw-navy);
+	border-color: var(--gbw-navy);
+	position: relative;
+}
+
+body[class*='wppilot'] .gbw-start__steps li.is-done .gbw-start__box::after {
+	content: '';
+	position: absolute;
+	left: 5px;
+	top: 1px;
+	width: 4px;
+	height: 9px;
+	border: solid var(--gbw-cream);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+body[class*='wppilot'] .gbw-start__label {
+	flex: 1 1 auto;
+	font-size: 14px;
+}
+
+body[class*='wppilot'] .gbw-start__steps li.is-done .gbw-start__label {
+	color: var(--gbw-muted);
+	text-decoration: line-through;
+}
+
+/* AI apps: monogram tiles. */
+body[class*='wppilot'] .gbw-apps {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+	gap: 16px 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+body[class*='wppilot'] .gbw-app {
+	margin: 0;
+	text-align: center;
+	min-width: 0;
+}
+
+body[class*='wppilot'] .gbw-app,
+body[class*='wppilot'] .wrap a.gbw-app__add {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	color: var(--gbw-ink);
+	text-decoration: none;
+}
+
+body[class*='wppilot'] .gbw-app__tile {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 12px;
+	background: var(--gbw-t-home);
+	color: var(--gbw-i-home);
+	font-family: var(--gbw-font-head);
+	font-size: 17px;
+	font-weight: 700;
+}
+
+body[class*='wppilot'] .gbw-app__tile .gbw-lamp {
+	position: absolute;
+	top: -3px;
+	inset-inline-end: -3px;
+	width: 11px;
+	height: 11px;
+	border: 2px solid var(--gbw-paper);
+	box-sizing: content-box;
+}
+
+body[class*='wppilot'] .gbw-app__tile[data-tint='connect'] { background: var(--gbw-t-connect); color: var(--gbw-i-connect); }
+body[class*='wppilot'] .gbw-app__tile[data-tint='review'] { background: var(--gbw-t-review); color: var(--gbw-i-review); }
+body[class*='wppilot'] .gbw-app__tile[data-tint='agent'] { background: var(--gbw-t-agent); color: var(--gbw-i-agent); }
+body[class*='wppilot'] .gbw-app__tile[data-tint='build'] { background: var(--gbw-t-build); color: var(--gbw-i-build); }
+body[class*='wppilot'] .gbw-app__tile[data-tint='care'] { background: var(--gbw-t-care); color: var(--gbw-i-care); }
+body[class*='wppilot'] .gbw-app__tile[data-tint='settings'] { background: var(--gbw-t-settings); color: var(--gbw-i-settings); }
+
+body[class*='wppilot'] .gbw-app__tile--add {
+	background: var(--gbw-surface);
+	border: 1px dashed var(--gbw-line-strong);
+	color: var(--gbw-ink-2);
+	box-sizing: border-box;
+}
+
+body[class*='wppilot'] .gbw-app__name {
+	max-width: 100%;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+body[class*='wppilot'] .gbw-app__meta {
+	color: var(--gbw-muted);
+	font-size: 12px;
+	line-height: 1.3;
+}
+
+/* Pro and Cloud cards in the side column follow the sheet look. */
+body[class*='wppilot'] .gbw-home__side .wppilot-home__card {
+	padding: 18px 20px;
+}
+
+body[class*='wppilot'] .gbw-home__side .wppilot-home__card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+body[class*='wppilot'] .gbw-home__side .wppilot-home__card-head h2 {
+	margin: 0;
+	padding: 0;
+	font-size: 1.125rem;
+}
+
+body[class*='wppilot'] .gbw-home__side .wppilot-home__tags span {
+	display: inline-block;
+	margin: 0 4px 4px 0;
+	padding: 2px 8px;
+	border-radius: var(--gbw-r-sm);
+	background: var(--gbw-inset);
+	font-size: 12px;
+}
+
+/* ------------------------------------------------------------------ Themes -- */
+
+body[class*='wppilot'] .gbw-themes .wppilot-lede {
+	max-width: 70ch;
+}
+
+body[class*='wppilot'] .gbw-theme-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 20px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+body[class*='wppilot'] .gbw-theme-card {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	overflow: hidden;
+	background: var(--gbw-surface);
+	border: 1px solid var(--gbw-line);
+	border-radius: var(--gbw-r-lg);
+}
+
+body[class*='wppilot'] .gbw-theme-card__shot {
+	display: block;
+	padding: 14px 14px 0;
+	background: var(--gbw-inset);
+}
+
+body[class*='wppilot'] .gbw-theme-thumb {
+	display: block;
+	overflow: hidden;
+	aspect-ratio: 4 / 3;
+	border-radius: var(--gbw-r) var(--gbw-r) 0 0;
+	background: var(--gbw-navy);
+}
+
+body[class*='wppilot'] .gbw-theme-thumb img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: top center;
+}
+
+body[class*='wppilot'] .gbw-theme-thumb__blank {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	color: var(--gbw-cream);
+	font-family: var(--gbw-font-head);
+	font-size: 64px;
+	font-weight: 700;
+}
+
+body[class*='wppilot'] .gbw-theme-thumb--large {
+	border-radius: var(--gbw-r);
+	border: 1px solid var(--gbw-line);
+}
+
+body[class*='wppilot'] .gbw-theme-card__body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 8px;
+	padding: 16px 18px 18px;
+}
+
+body[class*='wppilot'] .wrap .gbw-theme-card h3 {
+	margin: 0;
+	padding: 0;
+	font-size: 1.125rem;
+}
+
+body[class*='wppilot'] .wrap .gbw-theme-card h3 a {
+	color: var(--gbw-ink);
+	text-decoration: none;
+}
+
+body[class*='wppilot'] .wrap .gbw-theme-card h3 a:hover {
+	text-decoration: underline;
+}
+
+body[class*='wppilot'] .gbw-theme-card p {
+	margin: 0;
+	color: var(--gbw-ink-2);
+	font-size: 14px;
+}
+
+body[class*='wppilot'] .gbw-theme-card__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+body[class*='wppilot'] .gbw-theme-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 10px;
+	margin-top: auto;
+	padding-top: 8px;
+}
+
+body[class*='wppilot'] .gbw-theme-actions__note {
+	color: var(--gbw-muted);
+	font-size: 13px;
+}
+
+body[class*='wppilot'] .gbw-theme-actions__link {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+body[class*='wppilot'] .gbw-theme-hint {
+	margin: 10px 0 0;
+	color: var(--gbw-ink-2);
+	font-size: 13px;
+}
+
+body[class*='wppilot'] .gbw-theme-detail__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+	gap: 28px;
+	align-items: start;
+	margin-top: 8px;
+}
+
+body[class*='wppilot'] .gbw-theme-detail__preview {
+	padding: 18px;
+	background: var(--gbw-inset);
+	border-radius: var(--gbw-r-lg);
+}
+
+body[class*='wppilot'] .gbw-theme-detail__facts {
+	padding: 20px;
+}
+
+body[class*='wppilot'] .gbw-theme-detail__summary {
+	margin: 0 0 8px;
+	font-family: var(--gbw-font-head);
+	font-size: 1.125rem;
+	font-weight: 650;
+	line-height: 1.35;
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-home__themes {
+	margin-bottom: 16px;
+}
+
+/* ============================================================ polish pass -- */
+
+/* -------------------------------------------------------------- type scale -- */
+
+body[class*='wppilot'] #wpbody-content {
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+body[class*='wppilot'] :where(.wrap) :where(p, li) {
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+body[class*='wppilot'] .description,
+body[class*='wppilot'] .wppilot-muted,
+body[class*='wppilot'] p.description {
+	font-size: 13.5px;
+	line-height: 1.5;
+}
+
+body[class*='wppilot'] .wrap h2 {
+	font-size: 20px;
+	font-weight: 650;
+	line-height: 1.3;
+}
+
+body[class*='wppilot'] .wrap h3 {
+	font-size: 16px;
+	font-weight: 650;
+	line-height: 1.35;
+}
+
+body[class*='wppilot'] .wrap .form-table th,
+body[class*='wppilot'] .wrap .wppilot-changes__filters label {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .wrap table.widefat td,
+body[class*='wppilot'] .wrap table.widefat th,
+body[class*='wppilot'] .wrap table.widefat td p {
+	font-size: 14px;
+}
+
+/* No monospace pills: badges, chips and counts use the interface face. Code stays mono. */
+body[class*='wppilot'] .wppilot-recommended-badge,
+body[class*='wppilot'] .wppilot-ts-chip,
+body[class*='wppilot'] .wppilot-client-card__version,
+body[class*='wppilot'] .wppilot-client-card__facts dd.wppilot-client-card__count,
+body[class*='wppilot'] .wppilot-context-status .status-pill,
+body[class*='wppilot'] .wppilot-plan__sites,
+body[class*='wppilot'] .wppilot-prompt-count,
+body[class*='wppilot'] .wppilot-copy-btn,
+body[class*='wppilot'] .wppilot-paste-header,
+body[class*='wppilot'] .wppilot-ts-dot {
+	font-family: var(--gbw-font);
+	letter-spacing: 0;
+	text-transform: none;
+	font-variant-numeric: tabular-nums;
+}
+
+body[class*='wppilot'] .wppilot-recommended-badge {
+	padding: 2px 8px;
+	border-radius: var(--gbw-r-sm);
+	background: var(--gbw-t-connect);
+	color: var(--gbw-i-connect);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 20px;
+}
+
+/* ---------------------------------------------------------------- controls -- */
+
+body[class*='wppilot'] #wpbody-content input[type='text'],
+body[class*='wppilot'] #wpbody-content input[type='url'],
+body[class*='wppilot'] #wpbody-content input[type='email'],
+body[class*='wppilot'] #wpbody-content input[type='number'],
+body[class*='wppilot'] #wpbody-content input[type='password'],
+body[class*='wppilot'] #wpbody-content input[type='search'],
+body[class*='wppilot'] #wpbody-content input[type='date'],
+body[class*='wppilot'] #wpbody-content input[type='datetime-local'],
+body[class*='wppilot'] #wpbody-content input[type='tel'],
+body[class*='wppilot'] #wpbody-content select {
+	min-height: 40px;
+	padding: 6px 12px;
+	font-size: 15px;
+	line-height: 1.4;
+	box-sizing: border-box;
+	background-color: var(--gbw-surface);
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] #wpbody-content select {
+	padding-inline-end: 32px;
+}
+
+body[class*='wppilot'] #wpbody-content textarea {
+	padding: 8px 12px;
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+body[class*='wppilot'] #wpbody-content input:hover:not(:disabled):not([type='checkbox']):not([type='radio']),
+body[class*='wppilot'] #wpbody-content select:hover:not(:disabled),
+body[class*='wppilot'] #wpbody-content textarea:hover:not(:disabled) {
+	border-color: var(--gbw-ink-2);
+}
+
+body[class*='wppilot'] #wpbody-content input:focus,
+body[class*='wppilot'] #wpbody-content select:focus,
+body[class*='wppilot'] #wpbody-content textarea:focus {
+	border-color: var(--gbw-focus);
+	box-shadow: 0 0 0 1px var(--gbw-focus);
+}
+
+body[class*='wppilot'] #wpbody-content input:disabled,
+body[class*='wppilot'] #wpbody-content select:disabled,
+body[class*='wppilot'] #wpbody-content textarea:disabled,
+body[class*='wppilot'] #wpbody-content input[readonly] {
+	background: var(--gbw-inset);
+	border-color: var(--gbw-line);
+	color: var(--gbw-muted);
+}
+
+body[class*='wppilot'] #wpbody-content .button:active,
+body[class*='wppilot'] .gbw-btn:active {
+	transform: translateY(1px);
+}
+
+body[class*='wppilot'] #wpbody-content .button:focus-visible,
+body[class*='wppilot'] .gbw-btn:focus-visible {
+	outline: 2px solid var(--gbw-focus);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* -------------------------------------------------------------- below bar -- */
+
+/*
+ * Under the top bar and in the same column: the Cloud note on Connect and other
+ * plugins' notices in one disclosure. Our own notices and save messages stay in the screen.
+ */
+body[class*='wppilot'] .gbw-belowbar {
+	padding: 0 var(--gbw-gutter);
+}
+
+body[class*='wppilot'] .gbw-belowbar > :first-child {
+	margin-top: 16px;
+}
+
+body[class*='wppilot'] .gbw-notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	padding: 10px 16px;
+	background: var(--gbw-surface);
+	border: 1px solid var(--gbw-line);
+	border-radius: var(--gbw-r);
+}
+
+body[class*='wppilot'] .gbw-notice__text {
+	flex: 1 1 320px;
+	margin: 0;
+	color: var(--gbw-ink-2);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+body[class*='wppilot'] .gbw-notice__text strong {
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-notices {
+	margin-top: 12px;
+	background: var(--gbw-surface);
+	border: 1px solid var(--gbw-line);
+	border-radius: var(--gbw-r);
+}
+
+body[class*='wppilot'] .gbw-notices[hidden] {
+	display: none;
+}
+
+body[class*='wppilot'] .gbw-notices__summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 44px;
+	padding: 0 16px;
+	color: var(--gbw-ink-2);
+	font-size: 14px;
+	cursor: pointer;
+	list-style: none;
+	border-radius: var(--gbw-r);
+}
+
+body[class*='wppilot'] .gbw-notices__summary::-webkit-details-marker {
+	display: none;
+}
+
+body[class*='wppilot'] .gbw-notices__summary:hover {
+	background: var(--gbw-paper);
+}
+
+body[class*='wppilot'] .gbw-notices__summary:focus-visible {
+	outline: 2px solid var(--gbw-focus);
+	outline-offset: 2px;
+}
+
+body[class*='wppilot'] .gbw-notices__count {
+	font-weight: 700;
+	color: var(--gbw-ink);
+	font-variant-numeric: tabular-nums;
+}
+
+body[class*='wppilot'] .gbw-notices__hint {
+	margin-inline-start: auto;
+	color: var(--gbw-link);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+body[class*='wppilot'] .gbw-notices__hint::after {
+	content: '';
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-inline-start: 8px;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	transform: translateY(-2px) rotate(45deg);
+	transition: transform var(--gbw-dur) var(--gbw-ease);
+}
+
+body[class*='wppilot'] .gbw-notices[open] .gbw-notices__hint::after {
+	transform: translateY(1px) rotate(-135deg);
+}
+
+body[class*='wppilot'] .gbw-notices__hide,
+body[class*='wppilot'] .gbw-notices[open] .gbw-notices__show {
+	display: none;
+}
+
+body[class*='wppilot'] .gbw-notices[open] .gbw-notices__hide {
+	display: inline;
+}
+
+body[class*='wppilot'] .gbw-notices[open] .gbw-notices__summary {
+	border-bottom: 1px solid var(--gbw-line);
+	border-radius: var(--gbw-r) var(--gbw-r) 0 0;
+}
+
+body[class*='wppilot'] .gbw-notices__body {
+	padding: 4px 16px 12px;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-notices__body .notice,
+body[class*='wppilot'] #wpbody-content .gbw-notices__body div.error,
+body[class*='wppilot'] #wpbody-content .gbw-notices__body div.updated,
+body[class*='wppilot'] #wpbody-content .gbw-notices__body .update-nag {
+	display: block;
+	margin: 8px 0 0;
+}
+
+/*
+ * Notices in the screen: one look for all of them, a white sheet with a lamp, the
+ * sentence and its action. The lamp says the kind; the words say the rest.
+ */
+body[class*='wppilot'] #wpbody-content .notice,
+body[class*='wppilot'] #wpbody-content div.error,
+body[class*='wppilot'] #wpbody-content div.updated {
+	position: relative;
+	margin: 16px 0;
+	padding: 8px 16px;
+	padding-inline-start: 36px;
+	background: var(--gbw-surface);
+	border: 1px solid var(--gbw-line);
+	border-radius: var(--gbw-r);
+	box-shadow: none;
+	color: var(--gbw-ink-2);
+}
+
+body[class*='wppilot'] #wpbody-content .notice.is-dismissible {
+	padding-inline-end: 44px;
+}
+
+body[class*='wppilot'] #wpbody-content .notice::before,
+body[class*='wppilot'] #wpbody-content div.error::before,
+body[class*='wppilot'] #wpbody-content div.updated::before {
+	content: '';
+	position: absolute;
+	top: 19px;
+	inset-inline-start: 16px;
+	width: 9px;
+	height: 9px;
+	border-radius: 2px;
+	background: transparent;
+	box-shadow: inset 0 0 0 1.5px var(--gbw-lamp-off);
+}
+
+body[class*='wppilot'] #wpbody-content .notice-success::before,
+body[class*='wppilot'] #wpbody-content div.updated::before {
+	background: var(--gbw-lamp-on);
+	box-shadow: none;
+}
+
+body[class*='wppilot'] #wpbody-content .notice-warning::before {
+	background: var(--gbw-lamp-warn);
+	box-shadow: none;
+}
+
+body[class*='wppilot'] #wpbody-content .notice-error::before,
+body[class*='wppilot'] #wpbody-content div.error::before {
+	background: var(--gbw-lamp-bad);
+	box-shadow: none;
+}
+
+body[class*='wppilot'] #wpbody-content .notice p,
+body[class*='wppilot'] #wpbody-content div.error p,
+body[class*='wppilot'] #wpbody-content div.updated p {
+	margin: 4px 0;
+	padding: 2px 0;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+body[class*='wppilot'] #wpbody-content .notice .notice-dismiss {
+	top: 4px;
+	right: 4px;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border-radius: var(--gbw-r-sm);
+}
+
+body.rtl[class*='wppilot'] #wpbody-content .notice .notice-dismiss {
+	right: auto;
+	left: 4px;
+}
+
+body[class*='wppilot'] #wpbody-content .notice .notice-dismiss:hover {
+	background: var(--gbw-paper);
+}
+
+body[class*='wppilot'] #wpbody-content .notice .notice-dismiss::before {
+	width: 36px;
+	line-height: 36px;
+}
+
+/* Promotions: Home only, with their own lamp in the sentence. */
+body[class*='wppilot'] #wpbody-content .notice.gbw-promo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	padding: 12px 16px;
+	padding-inline-end: 52px;
+}
+
+body[class*='wppilot'] #wpbody-content .notice.gbw-promo::before {
+	display: none;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-promo .gbw-promo__text {
+	display: flex;
+	flex: 1 1 420px;
+	align-items: baseline;
+	gap: 12px;
+	margin: 0;
+}
+
+body[class*='wppilot'] .gbw-promo__text strong {
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-promo .gbw-promo__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin: 0;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-promo__actions a:not(.button) {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* ------------------------------------------------------------------- tags -- */
+
+body[class*='wppilot'] .gbw-tag--pro {
+	background: var(--gbw-navy);
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] .gbw-tag--area {
+	background: var(--gbw-area-t, var(--gbw-inset));
+	color: var(--gbw-area-i, var(--gbw-ink-2));
+}
+
+/* ------------------------------------------------------------------- hubs -- */
+
+body[class*='wppilot'] .gbw-hub {
+	padding-top: 24px;
+	padding-bottom: 48px;
+}
+
+body[class*='wppilot'] .gbw-hubhead {
+	display: flex;
+	align-items: flex-start;
+	gap: 20px;
+	padding: 28px 32px;
+	border-radius: var(--gbw-r-xl);
+	background: var(--gbw-navy);
+	color: var(--gbw-cream);
+}
+
+body[class*='wppilot'] .gbw-hubhead__tile {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 56px;
+	height: 56px;
+	border-radius: 14px;
+	background: var(--gbw-area-t, var(--gbw-cream));
+	color: var(--gbw-area-i, var(--gbw-navy));
+}
+
+body[class*='wppilot'] .gbw-hubhead__tile svg {
+	width: 28px;
+	height: 28px;
+}
+
+body[class*='wppilot'] .gbw-hubhead__text {
+	min-width: 0;
+}
+
+body[class*='wppilot'] .wrap h1.gbw-hubhead__title {
+	margin: 0;
+	padding: 0;
+	color: var(--gbw-cream);
+	font-size: clamp(1.75rem, 1.5rem + 0.6vw, 1.875rem);
+}
+
+body[class*='wppilot'] .wrap .gbw-hubhead__question {
+	margin: 4px 0 0;
+	color: var(--gbw-cream-2);
+	font-size: 15px;
+}
+
+body[class*='wppilot'] .wrap .gbw-hubhead__summary {
+	max-width: 60ch;
+	margin: 12px 0 0;
+	color: var(--gbw-cream);
+	font-family: var(--gbw-font-head);
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+body[class*='wppilot'] .gbw-hubgrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 16px;
+	margin: 24px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+body[class*='wppilot'] .gbw-hubgrid > li {
+	display: flex;
+	margin: 0;
+}
+
+body[class*='wppilot'] .gbw-hubcard {
+	--wpp-accent: var(--gbw-ink);
+	--wpp-accent-hover: var(--gbw-ink);
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 8px;
+	min-height: 168px;
+	padding: 20px;
+	background: var(--gbw-surface);
+	border: 1px solid var(--gbw-line);
+	border-radius: var(--gbw-r-lg);
+	color: var(--gbw-ink);
+	text-decoration: none;
+	box-sizing: border-box;
+	transition: border-color var(--gbw-dur) var(--gbw-ease), transform var(--gbw-dur) var(--gbw-ease), box-shadow var(--gbw-dur) var(--gbw-ease);
+}
+
+body[class*='wppilot'] .wrap a.gbw-hubcard:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.components-button),
+body[class*='wppilot'] .wrap a.gbw-hubcard:not(.button):not(.button-primary):not(.button-secondary):not(.page-title-action):not(.components-button):hover {
+	color: var(--gbw-ink);
+	text-decoration: none;
+}
+
+body[class*='wppilot'] .gbw-hubcard:hover {
+	border-color: var(--gbw-line-strong);
+	box-shadow: 0 6px 18px rgba(16, 37, 63, 0.08);
+	transform: translateY(-1px);
+}
+
+body[class*='wppilot'] .gbw-hubcard:active {
+	transform: none;
+	box-shadow: none;
+}
+
+body[class*='wppilot'] .gbw-hubcard:focus-visible {
+	outline: 2px solid var(--gbw-focus);
+	outline-offset: 2px;
+}
+
+body[class*='wppilot'] .gbw-hubcard__top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+body[class*='wppilot'] .gbw-hubcard__tile {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	background: var(--gbw-area-t, var(--gbw-inset));
+	color: var(--gbw-area-i, var(--gbw-ink));
+}
+
+body[class*='wppilot'] .gbw-hubcard__name {
+	margin-top: 4px;
+	font-family: var(--gbw-font-head);
+	font-size: 17px;
+	font-weight: 650;
+	line-height: 1.3;
+}
+
+body[class*='wppilot'] .gbw-hubcard__desc {
+	color: var(--gbw-ink-2);
+	font-size: 13.5px;
+	line-height: 1.5;
+}
+
+body[class*='wppilot'] .gbw-hubcard__state {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: auto;
+	padding-top: 12px;
+	border-top: 1px solid var(--gbw-line);
+	color: var(--gbw-ink);
+	font-size: 13.5px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+body[class*='wppilot'] .gbw-hubcard.is-locked {
+	background: var(--gbw-inset);
+	border-style: dashed;
+	border-color: var(--gbw-line-strong);
+}
+
+body[class*='wppilot'] .gbw-hubcard.is-locked .gbw-hubcard__tile {
+	background: var(--gbw-surface);
+	color: var(--gbw-muted);
+}
+
+body[class*='wppilot'] .gbw-hubcard.is-locked .gbw-hubcard__state {
+	color: var(--gbw-muted);
+	border-top-color: var(--gbw-line-strong);
+}
+
+/* ------------------------------------------------------------ screen head -- */
+
+body[class*='wppilot'] .wrap h1.gbw-title {
+	display: inline-block;
+	margin-inline-end: 12px;
+	vertical-align: middle;
+}
+
+body[class*='wppilot'] .wrap .gbw-pagehead__tags {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 24px 12px 0 0;
+	vertical-align: middle;
+}
+
+body[class*='wppilot'] .gbw-pagehead--pending {
+	display: none;
+}
+
+body[class*='wppilot'] .gbw-pagehead {
+	clear: both;
+	margin: 4px 0 24px;
+}
+
+body[class*='wppilot'] .wrap .gbw-pagehead__sentence {
+	max-width: 70ch;
+	margin: 4px 0 16px;
+	color: var(--gbw-ink-2);
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.45;
+	letter-spacing: -0.01em;
+}
+
+body[class*='wppilot'] .gbw-figures[style*='--cols'] {
+	grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+
+body[class*='wppilot'] .gbw-figures__last {
+	grid-column: span var(--span, 1);
+}
+
+body[class*='wppilot'] .gbw-figures--compact .gbw-figure {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	height: 100%;
+	padding: 12px 16px;
+	box-sizing: border-box;
+	color: var(--gbw-ink);
+	text-decoration: none;
+}
+
+body[class*='wppilot'] .gbw-figures--compact .gbw-figure__value .gbw-num {
+	font-size: 1.5rem;
+}
+
+/* ------------------------------------------------------------------ tables -- */
+
+body[class*='wppilot'] .wrap table.widefat {
+	border-collapse: separate;
+	border-spacing: 0;
+	background: var(--gbw-surface);
+}
+
+body[class*='wppilot'] .wrap table.widefat td,
+body[class*='wppilot'] .wrap table.widefat tbody th {
+	padding-top: 14px;
+	padding-bottom: 14px;
+	border-top: 1px solid var(--gbw-line);
+	vertical-align: middle;
+	line-height: 1.5;
+}
+
+body[class*='wppilot'] .wrap table.widefat tbody tr:first-child td,
+body[class*='wppilot'] .wrap table.widefat tbody tr:first-child th {
+	border-top: 0;
+}
+
+body[class*='wppilot'] .wrap table.widefat thead th,
+body[class*='wppilot'] .wrap table.widefat thead td {
+	position: sticky;
+	top: var(--wp-admin--admin-bar--height, 32px);
+	z-index: 2;
+	padding-top: 10px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--gbw-line-strong);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+body[class*='wppilot'] .wrap table.widefat thead th:first-child,
+body[class*='wppilot'] .wrap table.widefat thead td:first-child {
+	border-start-start-radius: var(--gbw-r-lg);
+}
+
+body[class*='wppilot'] .wrap table.widefat thead th:last-child,
+body[class*='wppilot'] .wrap table.widefat thead td:last-child {
+	border-start-end-radius: var(--gbw-r-lg);
+}
+
+body[class*='wppilot'] .wrap table.widefat tfoot th,
+body[class*='wppilot'] .wrap table.widefat tfoot td {
+	border-top: 1px solid var(--gbw-line-strong);
+	background: var(--gbw-inset);
+	font-size: 13px;
+}
+
+body[class*='wppilot'] .wrap table.widefat tbody tr:hover > * {
+	background: #fbf9f4;
+}
+
+body[class*='wppilot'] .wrap table.widefat .no-items td {
+	padding: 32px 16px;
+	text-align: center;
+	color: var(--gbw-ink-2);
+}
+
+/* Filters sit in an inset well; pagination and bulk actions share its controls. */
+body[class*='wppilot'] .wrap .tablenav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	height: auto;
+	margin: 12px 0;
+	padding: 0;
+}
+
+body[class*='wppilot'] .wrap .tablenav.top,
+body[class*='wppilot'] .wrap .wppilot-changes__filters {
+	padding: 12px;
+	background: var(--gbw-inset);
+	border-radius: var(--gbw-r);
+}
+
+body[class*='wppilot'] .wrap .wppilot-changes__filters {
+	gap: 12px 16px;
+	margin-bottom: 16px;
+}
+
+body[class*='wppilot'] .wrap .tablenav br.clear {
+	display: none;
+}
+
+body[class*='wppilot'] .wrap .tablenav .tablenav-pages {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	float: none;
+	margin: 0;
+	margin-inline-start: auto;
+	color: var(--gbw-ink-2);
+	font-size: 13.5px;
+}
+
+body[class*='wppilot'] .wrap .tablenav .pagination-links {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+body[class*='wppilot'] .wrap .tablenav .tablenav-pages .button,
+body[class*='wppilot'] .wrap .tablenav .tablenav-pages-navspan {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 40px;
+	min-height: 40px;
+	padding: 0 8px;
+	border-radius: var(--gbw-r);
+	font-size: 15px;
+	line-height: 1;
+	box-sizing: border-box;
+}
+
+body[class*='wppilot'] .wrap .tablenav .tablenav-pages-navspan {
+	border: 1px solid var(--gbw-line);
+	background: transparent;
+	color: var(--gbw-muted);
+}
+
+body[class*='wppilot'] .wrap .tablenav .current-page {
+	width: 4em;
+	padding: 6px;
+	text-align: center;
+}
+
+@media (min-width: 783px) {
+	body[class*='wppilot'] .wrap .tablenav .actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		float: none;
+		padding: 0;
+		overflow: visible;
+	}
+
+	body[class*='wppilot'] .wrap .tablenav .actions select {
+		float: none;
+		margin: 0;
+	}
+}
+
+body[class*='wppilot'] .wrap .subsubsub {
+	margin: 8px 0 4px;
+	font-size: 14px;
+}
+
+body[class*='wppilot'] .wrap .subsubsub a.current {
+	color: var(--gbw-ink);
+	font-weight: 700;
+}
+
+/* ----------------------------------------------------------------- empties -- */
+
+body[class*='wppilot'] .gbw-empty__glyph {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	margin: 0 auto 12px;
+	border-radius: 12px;
+	background: var(--gbw-area-t, var(--gbw-inset));
+	color: var(--gbw-area-i, var(--gbw-ink-2));
+}
+
+body[class*='wppilot'] .gbw-empty__glyph svg {
+	width: 24px;
+	height: 24px;
+}
+
+body[class*='wppilot'] .gbw-empty,
+body[class*='wppilot'] .wppilot-skills-empty,
+body[class*='wppilot'] .wppilot-design-empty,
+body[class*='wppilot'] .wppilot-sandbox-empty {
+	padding: 32px 24px;
+	text-align: center;
+	background: var(--gbw-surface);
+	border: 1px solid var(--gbw-line);
+	border-radius: var(--gbw-r-lg);
+	box-shadow: none;
+}
+
+body[class*='wppilot'] .wppilot-skills-empty .gbw-empty__glyph ~ .dashicons,
+body[class*='wppilot'] .wppilot-design-empty .gbw-empty__glyph ~ .dashicons,
+body[class*='wppilot'] .wppilot-sandbox-empty .gbw-empty__glyph ~ .dashicons {
+	display: none;
+}
+
+/* -------------------------------------------------------------------- Home -- */
+
+body[class*='wppilot'] .gbw-home__grid[style*='--cols'] {
+	grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+	column-gap: 0;
+}
+
+body[class*='wppilot'] .gbw-home__grid[style*='--cols'] > .gbw-home__main {
+	grid-column: 1 / -2;
+	padding-inline-end: 24px;
+	min-width: 0;
+}
+
+body[class*='wppilot'] .gbw-home__grid[style*='--cols'] > .gbw-home__side {
+	grid-column: -2 / -1;
+	min-width: 0;
+}
+
+body[class*='wppilot'] .gbw-week,
+body[class*='wppilot'] .gbw-siterow {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	margin: 0;
+	overflow: hidden;
+}
+
+body[class*='wppilot'] .gbw-week__cell,
+body[class*='wppilot'] .gbw-siterow > div {
+	margin: 0;
+	padding: 16px 18px;
+	box-shadow: -1px -1px 0 var(--gbw-line);
+	min-width: 0;
+}
+
+body[class*='wppilot'] .wrap .gbw-week__cell h3 {
+	margin: 0 0 12px;
+	padding: 0;
+	color: var(--gbw-muted);
+	font-family: var(--gbw-font);
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0;
+}
+
+body[class*='wppilot'] .wrap .gbw-week__note {
+	margin: 8px 0 0;
+	color: var(--gbw-muted);
+	font-size: 13px;
+}
+
+body[class*='wppilot'] .gbw-chart {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 6px;
+	height: 120px;
+}
+
+body[class*='wppilot'] .gbw-chart__col {
+	display: grid;
+	grid-template-rows: 18px minmax(0, 1fr) 18px;
+	justify-items: center;
+	min-width: 0;
+}
+
+body[class*='wppilot'] .gbw-chart__num {
+	color: var(--gbw-ink-2);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 18px;
+}
+
+body[class*='wppilot'] .gbw-chart__bar {
+	align-self: end;
+	width: min(100%, 26px);
+	height: var(--h);
+	min-height: 2px;
+	border-radius: 3px 3px 0 0;
+	background: var(--gbw-line-strong);
+}
+
+body[class*='wppilot'] .gbw-chart__col.is-today .gbw-chart__bar {
+	background: var(--gbw-lamp-on);
+}
+
+body[class*='wppilot'] .gbw-chart__day {
+	color: var(--gbw-muted);
+	font-size: 12px;
+	line-height: 18px;
+}
+
+body[class*='wppilot'] .gbw-chart__col.is-today .gbw-chart__day {
+	color: var(--gbw-ink);
+	font-weight: 700;
+}
+
+body[class*='wppilot'] .gbw-ranks {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+body[class*='wppilot'] .wrap .gbw-ranks li {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0;
+	padding: 8px 0;
+	border-top: 1px solid var(--gbw-line);
+	font-size: 14px;
+}
+
+body[class*='wppilot'] .wrap .gbw-ranks li:first-child {
+	border-top: 0;
+	padding-top: 0;
+}
+
+body[class*='wppilot'] .gbw-ranks__name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-ranks__num {
+	flex: none;
+	font-weight: 700;
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-siterow {
+	grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
+
+body[class*='wppilot'] .gbw-siterow dt {
+	color: var(--gbw-muted);
+	font-size: 13px;
+}
+
+body[class*='wppilot'] .gbw-siterow dd {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 4px 0 0;
+	color: var(--gbw-ink);
+	font-size: 15px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+body[class*='wppilot'] .gbw-card {
+	padding: 20px 24px;
+}
+
+body[class*='wppilot'] .gbw-card__eyebrow,
+body[class*='wppilot'] .gbw-card__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 8px;
+}
+
+body[class*='wppilot'] .wrap .gbw-card__tags {
+	margin: 12px 0 0;
+}
+
+body[class*='wppilot'] .wrap .gbw-card h2 {
+	margin: 0 0 6px;
+	padding: 0;
+	font-size: 17px;
+}
+
+body[class*='wppilot'] .wrap .gbw-card__text {
+	margin: 0;
+	font-size: 14px;
+}
+
+body[class*='wppilot'] .wrap .gbw-card__list {
+	margin: 8px 0 0;
+	padding-inline-start: 18px;
+	list-style: disc;
+}
+
+body[class*='wppilot'] .wrap .gbw-card__list li {
+	margin: 2px 0;
+	font-size: 14px;
+}
+
+body[class*='wppilot'] .wrap .gbw-card__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin: 16px 0 0;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* --------------------------------------------------------- polish: widths -- */
+
+@media (max-width: 1080px) {
+	body[class*='wppilot'] .gbw-figures[style*='--cols'] {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	body[class*='wppilot'] .gbw-figures[style*='--cols'] > li {
+		grid-column: auto;
+	}
+
+	body[class*='wppilot'] .gbw-figures[style*='--cols'] > li:last-child:nth-child(odd) {
+		grid-column: span 2;
+	}
+
+	body[class*='wppilot'] .gbw-home__grid[style*='--cols'] {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	body[class*='wppilot'] .gbw-home__grid[style*='--cols'] > .gbw-home__main,
+	body[class*='wppilot'] .gbw-home__grid[style*='--cols'] > .gbw-home__side {
+		grid-column: auto;
+		padding-inline-end: 0;
+	}
+}
+
+@media (max-width: 782px) {
+	body[class*='wppilot'] .gbw-hubhead {
+		flex-direction: column;
+		gap: 14px;
+		padding: 22px;
+	}
+
+	body[class*='wppilot'] .gbw-hubhead__tile {
+		width: 44px;
+		height: 44px;
+	}
+
+	body[class*='wppilot'] .gbw-screens {
+		padding-inline-start: 6px;
+	}
+
+	body[class*='wppilot'] .wrap .gbw-pagehead__tags {
+		margin-top: 8px;
+	}
+
+	body[class*='wppilot'] .wrap .tablenav .tablenav-pages {
+		margin-inline-start: 0;
+	}
+}
+
+@media (max-width: 600px) {
+	body[class*='wppilot'] .gbw-figures[style*='--cols'] {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	body[class*='wppilot'] .gbw-figures[style*='--cols'] > li:last-child:nth-child(odd) {
+		grid-column: auto;
+	}
+
+	body[class*='wppilot'] .gbw-hubgrid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	body[class*='wppilot'] .gbw-chart {
+		gap: 3px;
+	}
+}
+
+/* -------------------------------------------------------------- small widths -- */
+
+@media (max-width: 1080px) {
+	body[class*='wppilot'] .gbw-today,
+	body[class*='wppilot'] .gbw-home__grid,
+	body[class*='wppilot'] .gbw-theme-detail__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	body[class*='wppilot'] .gbw-home__grid {
+		gap: 0;
+	}
+}
+
+@media (max-width: 782px) {
+	body[class*='wppilot'] {
+		--gbw-gutter: 16px;
+	}
+
+	body[class*='wppilot'] .gbw-topbar {
+		padding-top: 12px;
+	}
+
+	body[class*='wppilot'] .gbw-bell {
+		top: 52px;
+	}
+
+	body[class*='wppilot'] .gbw-topbar__version {
+		display: none;
+	}
+
+	/* Icons only, except the current area; the names stay for screen readers. */
+	body[class*='wppilot'] .gbw-area:not(.is-current) .gbw-area__label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	body[class*='wppilot'] .gbw-area {
+		position: relative;
+		padding: 0 6px;
+	}
+
+	body[class*='wppilot'] .gbw-area.is-current {
+		padding-inline-end: 12px;
+	}
+
+	body[class*='wppilot'] .gbw-screens__question {
+		display: none;
+	}
+
+	body[class*='wppilot'] .gbw-today {
+		padding: 22px;
+		gap: 20px;
+	}
+
+	body[class*='wppilot'] .gbw-today__lamps {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 10px;
+	}
+}
+
+@media (max-width: 480px) {
+	body[class*='wppilot'] {
+		--gbw-gutter: 12px;
+	}
+
+	body[class*='wppilot'] .gbw-topbar__site {
+		max-width: 20ch;
+	}
+
+	body[class*='wppilot'] .gbw-chip {
+		padding: 0 8px;
+		font-size: 12px;
+	}
+
+	body[class*='wppilot'] .gbw-figures {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	body[class*='wppilot'] .gbw-theme-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	body[class*='wppilot'] .gbw-row {
+		flex-wrap: wrap;
+	}
+}
+
+/*
+ * Plain data tables (not WordPress list tables, which collapse on their own) scroll
+ * inside themselves on a phone instead of widening the page.
+ */
+@media (max-width: 600px) {
+	body[class*='wppilot'] .wrap table.widefat:not(.wp-list-table) {
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body[class*='wppilot'] .gbw-area,
+	body[class*='wppilot'] .gbw-btn,
+	body[class*='wppilot'] #wpbody-content .button,
+	body[class*='wppilot'] .wppilot-switch__track,
+	body[class*='wppilot'] .wppilot-switch__track::after {
+		transition: none;
+	}
+}
+
+/* Notices from other plugins: a quiet bar with room around it. */
+body[class*='wppilot'] .gbw-notices {
+	margin: 20px 0 24px;
+	background: var(--gbw-well, var(--gbw-paper));
+	border: 1px dashed var(--gbw-line-strong, var(--gbw-line));
+	border-radius: 12px;
+}
+
+body[class*='wppilot'] .gbw-notices__summary {
+	min-height: 48px;
+	padding: 0 20px;
+	gap: 12px;
+	font-size: 14.5px;
+	border-radius: 12px;
+}
+
+body[class*='wppilot'] .gbw-notices__count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 24px;
+	height: 24px;
+	padding: 0 7px;
+	margin-inline-end: 6px;
+	border-radius: 6px;
+	background: var(--gbw-navy, #10253f);
+	color: var(--gbw-cream, #f7f4ed);
+	font-size: 13px;
+}
+
+body[class*='wppilot'] .gbw-notices__hint {
+	display: inline-flex;
+	align-items: center;
+	height: 32px;
+	padding: 0 12px;
+	border: 1px solid var(--gbw-line);
+	border-radius: 8px;
+	background: var(--gbw-surface);
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-notices[open] {
+	background: var(--gbw-surface);
+	border-style: solid;
+}
+
+body[class*='wppilot'] .gbw-notices[open] .gbw-notices__summary {
+	border-radius: 12px 12px 0 0;
+}
+
+body[class*='wppilot'] .gbw-notices__body {
+	padding: 8px 20px 20px;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-notices__body .notice,
+body[class*='wppilot'] #wpbody-content .gbw-notices__body div.error,
+body[class*='wppilot'] #wpbody-content .gbw-notices__body div.updated,
+body[class*='wppilot'] #wpbody-content .gbw-notices__body .update-nag {
+	margin: 12px 0 0;
+}
+
+/* Home: the Cloud Pro card as a full-width band under the two columns. */
+body[class*='wppilot'] .gbw-home__band {
+	margin-top: 32px;
+}
+
+body[class*='wppilot'] .gbw-home__band:empty {
+	display: none;
+}
+
+body[class*='wppilot'] .gbw-home__band > .gbw-card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+	column-gap: 40px;
+	align-items: center;
+	margin: 0;
+	padding: 28px 32px;
+}
+
+body[class*='wppilot'] .gbw-home__band > .gbw-card > * {
+	grid-column: 1;
+}
+
+body[class*='wppilot'] .gbw-home__band > .gbw-card > .gbw-card__list {
+	grid-column: 2;
+	grid-row: 1 / span 3;
+	columns: 2;
+	column-gap: 32px;
+	margin: 0;
+}
+
+body[class*='wppilot'] .gbw-home__band > .gbw-card > .gbw-card__list li {
+	break-inside: avoid;
+}
+
+body[class*='wppilot'] .gbw-home__band > .gbw-card > .gbw-card__actions {
+	grid-column: 3;
+	grid-row: 1 / span 3;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+@media (max-width: 1100px) {
+	body[class*='wppilot'] .gbw-home__band > .gbw-card {
+		display: block;
+		padding: 24px;
+	}
+
+	body[class*='wppilot'] .gbw-home__band > .gbw-card > .gbw-card__list {
+		columns: 1;
+		margin: 12px 0 16px;
+	}
+}
+
+/* Backups area: its own tint. */
+body[class*='wppilot'] { --gbw-t-backups: #cfe6d6; --gbw-i-backups: #1d5a37; }
+body[class*='wppilot'] [data-area='backups'] .gbw-area.is-current .gbw-area__tile { background: var(--gbw-t-backups); color: var(--gbw-i-backups); }
+body[class*='wppilot'] [data-area='backups'] { --gbw-area-t: var(--gbw-t-backups); --gbw-area-i: var(--gbw-i-backups); }
+body.gbw-area-backups[class*='wppilot'] { --gbw-area-t: var(--gbw-t-backups); --gbw-area-i: var(--gbw-i-backups); }
+body[class*='wppilot'] .gbw-app__tile[data-tint='backups'] { background: var(--gbw-t-backups); color: var(--gbw-i-backups); }
+
+/* ------------------------------------------------------------------ forms -- */
+/*
+ * One form language for every screen: a label above its control, help under it,
+ * controls on a shared grid, actions in their own row.
+ */
+body[class*='wppilot'] #wpbody-content input[type='text'],
+body[class*='wppilot'] #wpbody-content input[type='url'],
+body[class*='wppilot'] #wpbody-content input[type='email'],
+body[class*='wppilot'] #wpbody-content input[type='number'],
+body[class*='wppilot'] #wpbody-content input[type='password'],
+body[class*='wppilot'] #wpbody-content input[type='search'],
+body[class*='wppilot'] #wpbody-content input[type='date'],
+body[class*='wppilot'] #wpbody-content input[type='datetime-local'],
+body[class*='wppilot'] #wpbody-content input[type='tel'],
+body[class*='wppilot'] #wpbody-content select,
+body[class*='wppilot'] #wpbody-content textarea {
+	border: 1px solid var(--gbw-line-strong);
+	border-radius: 8px;
+	box-shadow: 0 1px 0 rgba(16, 37, 63, 0.04);
+	transition: border-color var(--gbw-dur) var(--gbw-ease), box-shadow var(--gbw-dur) var(--gbw-ease);
+}
+
+body[class*='wppilot'] #wpbody-content input:focus,
+body[class*='wppilot'] #wpbody-content select:focus,
+body[class*='wppilot'] #wpbody-content textarea:focus {
+	border-color: var(--gbw-focus);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--gbw-focus) 22%, transparent);
+	outline: 0;
+}
+
+body[class*='wppilot'] #wpbody-content input::placeholder,
+body[class*='wppilot'] #wpbody-content textarea::placeholder {
+	color: var(--gbw-muted);
+	opacity: 1;
+}
+
+body[class*='wppilot'] #wpbody-content input[type='checkbox'],
+body[class*='wppilot'] #wpbody-content input[type='radio'] {
+	width: 18px;
+	height: 18px;
+	min-width: 18px;
+	margin: 0 8px 0 0;
+	border: 1px solid var(--gbw-line-strong);
+	background: var(--gbw-surface);
+	box-shadow: none;
+}
+
+body[class*='wppilot'] #wpbody-content input[type='checkbox'] {
+	border-radius: 5px;
+}
+
+body[class*='wppilot'] #wpbody-content input[type='checkbox']:checked,
+body[class*='wppilot'] #wpbody-content input[type='radio']:checked {
+	background: var(--gbw-navy);
+	border-color: var(--gbw-navy);
+}
+
+body[class*='wppilot'] #wpbody-content input[type='checkbox']:checked::before {
+	content: '';
+	display: block;
+	width: 5px;
+	height: 9px;
+	margin: 2px 0 0 5.5px;
+	border: solid var(--gbw-cream);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+	filter: none;
+}
+
+body[class*='wppilot'] #wpbody-content input[type='radio']:checked::before {
+	width: 8px;
+	height: 8px;
+	margin: 4px;
+	background: var(--gbw-cream);
+}
+
+body[class*='wppilot'] #wpbody-content input[type='file'] {
+	max-width: 100%;
+	font-size: 14px;
+	color: var(--gbw-ink-2);
+}
+
+body[class*='wppilot'] #wpbody-content input[type='file']::file-selector-button {
+	min-height: 36px;
+	margin-inline-end: 12px;
+	padding: 0 14px;
+	border: 1px solid var(--gbw-line-strong);
+	border-radius: 8px;
+	background: var(--gbw-surface);
+	color: var(--gbw-ink);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+body[class*='wppilot'] .gbw-form-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 16px 20px;
+	margin: 0 0 16px;
+	align-items: start;
+}
+
+body[class*='wppilot'] .gbw-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	margin: 0;
+}
+
+body[class*='wppilot'] .gbw-field[hidden] {
+	display: none;
+}
+
+body[class*='wppilot'] .gbw-field--wide {
+	grid-column: 1 / -1;
+}
+
+body[class*='wppilot'] .gbw-field > label,
+body[class*='wppilot'] .gbw-checks > legend {
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-field > input:not([type='checkbox']):not([type='radio']):not([type='file']),
+body[class*='wppilot'] #wpbody-content .gbw-field > select,
+body[class*='wppilot'] #wpbody-content .gbw-field > textarea {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+}
+
+body[class*='wppilot'] .gbw-field__help,
+body[class*='wppilot'] #wpbody-content .gbw-field > .description {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--gbw-muted);
+}
+
+body[class*='wppilot'] .gbw-checks {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 10px 20px;
+	margin: 0 0 16px;
+	padding: 0;
+	border: 0;
+}
+
+body[class*='wppilot'] .gbw-checks > legend {
+	padding: 0;
+	margin-bottom: 10px;
+}
+
+body[class*='wppilot'] .gbw-checks > label {
+	display: flex;
+	align-items: center;
+	font-size: 14.5px;
+	color: var(--gbw-ink-2);
+}
+
+body[class*='wppilot'] .gbw-form-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin: 4px 0 0;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-form-actions .button {
+	margin: 0;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-form-actions p.submit {
+	margin: 0;
+	padding: 0;
+}
+
+/* The classic WordPress settings table, so older screens line up with the same rhythm. */
+body[class*='wppilot'] .wrap .form-table td > input[type='text'],
+body[class*='wppilot'] .wrap .form-table td > input[type='url'],
+body[class*='wppilot'] .wrap .form-table td > input[type='email'],
+body[class*='wppilot'] .wrap .form-table td > input[type='password'],
+body[class*='wppilot'] .wrap .form-table td > select,
+body[class*='wppilot'] .wrap .form-table td > textarea {
+	width: min(100%, 520px);
+}
+
+body[class*='wppilot'] .wrap .form-table td .description {
+	margin-top: 6px;
+	color: var(--gbw-muted);
+	font-size: 13px;
+}
+
+/* Backup & Migrate cards (Pro prints its own fallback; this is the house version). */
+body[class*='wppilot'] #wpbody-content .gbw-bm-card {
+	max-width: none;
+	margin: 0 0 20px;
+	padding: 24px 28px;
+	background: var(--gbw-surface);
+	border: 1px solid var(--gbw-line);
+	border-radius: 14px;
+	box-shadow: none;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-card > h2 {
+	margin: 0 0 6px;
+	font-size: 18px;
+	line-height: 1.3;
+	color: var(--gbw-ink);
+}
+
+body[class*='wppilot'] .gbw-bm-card__lead,
+body[class*='wppilot'] #wpbody-content .gbw-bm-card > p.description {
+	margin: 0 0 18px;
+	max-width: 72ch;
+	font-size: 14.5px;
+	font-style: normal;
+	color: var(--gbw-ink-2);
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-card > h2 + form,
+body[class*='wppilot'] #wpbody-content .gbw-bm-card > h2 + table {
+	margin-top: 14px;
+}
+
+body[class*='wppilot'] .gbw-bm-row {
+	gap: 12px;
+	margin-bottom: 14px;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-row label {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 14.5px;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-drop {
+	padding: 20px;
+	border: 1.5px dashed var(--gbw-line-strong);
+	border-radius: 12px;
+	background: var(--gbw-paper);
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-details summary {
+	color: var(--gbw-link);
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-progress {
+	background: var(--gbw-inset);
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-progress > span {
+	background: var(--gbw-navy);
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-card ol {
+	margin: 0 0 18px 1.25em;
+	max-width: 72ch;
+	font-size: 14.5px;
+	line-height: 1.6;
+	color: var(--gbw-ink-2);
+}
+
+/* Free's Backups page. */
+body[class*='wppilot'] .gbw-backups__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 16px;
+	margin: 16px 0 24px;
+	padding: 0;
+	list-style: none;
+}
+
+body[class*='wppilot'] .gbw-backups__grid > li {
+	margin: 0;
+}
+
+body[class*='wppilot'] .gbw-backups__grid h3 {
+	margin: 0 0 6px;
+	font-size: 16px;
+}
+
+/* Tabs inside one screen (real links; the current one carries aria-current). */
+body[class*='wppilot'] .gbw-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 20px 0 24px;
+	padding: 0;
+	border-bottom: 1px solid var(--gbw-line);
+}
+
+body[class*='wppilot'] .wrap a.gbw-tab {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 16px;
+	margin-bottom: -1px;
+	border-bottom: 2px solid transparent;
+	color: var(--gbw-ink-2);
+	font-size: 15px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+body[class*='wppilot'] .wrap a.gbw-tab:hover {
+	color: var(--gbw-ink);
+	border-bottom-color: var(--gbw-line-strong);
+}
+
+body[class*='wppilot'] .wrap a.gbw-tab.is-current,
+body[class*='wppilot'] .wrap a.gbw-tab[aria-current='page'] {
+	color: var(--gbw-ink);
+	border-bottom-color: var(--gbw-navy);
+}
+
+body[class*='wppilot'] .wrap a.gbw-tab:focus-visible {
+	outline: 2px solid var(--gbw-focus);
+	outline-offset: -2px;
+	box-shadow: none;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-card .gbw-facts {
+	margin: 0 0 18px;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-card .gbw-empty {
+	padding: 28px 20px;
+	border: 1px dashed var(--gbw-line-strong);
+	border-radius: 12px;
+	background: var(--gbw-paper);
+	text-align: center;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-card .gbw-empty h3 {
+	margin: 0 0 6px;
+	font-size: 16px;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-card table.widefat {
+	border: 1px solid var(--gbw-line);
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: none;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-card table.widefat td,
+body[class*='wppilot'] #wpbody-content .gbw-bm-card table.widefat th {
+	padding: 12px 14px;
+	vertical-align: middle;
+}
+
+body[class*='wppilot'] #wpbody-content .gbw-bm-card table.widefat td form {
+	display: inline-flex;
+	gap: 8px;
+	align-items: center;
+	margin: 2px 6px 2px 0;
+}
+
+/* Pro's Backups screen states its own, fuller situation; show that one only. */
+body[class*='wppilot'] #wpbody-content:has(.gbw-bm-situation) .gbw-pagehead__sentence {
+	display: none;
+}
+
+/* Phone: a settings row with a text field or list stacks, so the field fits the card. */
+@media (max-width: 782px) {
+	body[class*='wppilot'] .wppilot-setting:has(.wppilot-setting__control > :is(input:not([type='checkbox']):not([type='radio']), select, textarea)) {
+		flex-wrap: wrap;
+	}
+
+	body[class*='wppilot'] .wppilot-setting__control:has(> :is(input:not([type='checkbox']):not([type='radio']), select, textarea)) {
+		flex: 1 1 100%;
+		width: 100%;
+		min-width: 0;
+	}
+
+	body[class*='wppilot'] #wpbody-content .wppilot-setting__control > :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+		width: 100%;
+		max-width: 100%;
+		box-sizing: border-box;
+	}
+}
