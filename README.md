@@ -21,30 +21,51 @@ Website: <https://gobuildwp.com> · Docs: <https://gobuildwp.com/docs> · Client
 
 ---
 
-## What's new in 1.24.0
+## What's new in 1.25.0
 
-An SEO release, plus a record of every agent call GoBuildWP refused. Full list: [CHANGELOG.txt](CHANGELOG.txt) and the [1.24.0 release notes](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/tag/v1.24.0).
+A redesigned wp-admin in six languages, Elementor 4 global variables in the free plugin, and four server abilities. Full list: [CHANGELOG.txt](CHANGELOG.txt) and the [1.25.0 release notes](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/tag/v1.25.0).
 
-**SEO**
+**wp-admin**
 
-- **Crawler access.** `wppilot/bot-access-configure` sets which crawler groups (search, AI answer engines, AI training) robots.txt lets in, with a dry run per crawler; undoable.
-- **Internal links.** `wppilot/suggest-internal-links` lists the published posts that should link to a page, with the sentence and anchor to use.
-- **IndexNow.** Off by default; once on, published, updated and removed public posts are sent to IndexNow through WP-Cron.
-- **Keyword clashes.** `wppilot/find-keyword-clashes` finds published posts that share a focus keyphrase (Yoast SEO, Rank Math, All in One SEO, SEOPress, SmartCrawl).
-- **Redirects.** CSV import and export, 307, 308 and 451 types, and regex rules with `$1`-`$9` targets, checked on save.
-- **Skill.** `seo-audit-and-fix` runs the checks in order and asks before each batch of fixes.
+- **Translations.** The wp-admin screens are translated into Spanish, German, French, Japanese, Brazilian Portuguese and Italian, and follow the site or profile language. Everything an AI agent reads (ability labels, descriptions, schemas, MCP, Abilities API and Cloud responses) stays in English.
+- **New layout.** A top bar groups the screens into Home, Connect, Review, Agent, Build, Backups, Site care and Settings, each area with a hub page. The Home screen lists what needs attention (agents off or paused, approvals waiting, held email, Cloud), the site's key figures, the week's agent activity and recent changes. Other plugins' notices fold into one line on GoBuildWP screens.
+- **Admin bar switch.** An "Agents on / off" item in the admin bar turns MCP access on or off in one click, for administrators.
+- **Backups screen.** Shows what the site's own backup plugin reports (newest finished backup, one running now). The free plugin makes no backups itself; scheduled, encrypted and off-site backups are [GoBuildWP Pro](#gobuildwp-pro-integrations).
+- **White-labeling.** Settings → White-Labeling renames GoBuildWP in wp-admin (brand name, menu label, logo, support link) and can hide its Plugins rows and upgrade links. Off by default; GoBuildWP Cloud can set it for a site.
+- **MCP tool presets.** Settings → Agent access → MCP tool preset limits what agents can see and run to a set: read-only, SEO, WooCommerce, design, security or backup operations. Full is the default.
 
-**Activity log**
+**Abilities (283 registered, up from 271)**
 
-- **Refused calls.** Calls GoBuildWP refused (confirmation, safety profile, Read Mode, Drafts only, token scope, IP allowlist, kill switch, permission checks and the other gates) are listed as "Refused" rows on the Changes screen, in `wppilot/list-changes` and in exports, with the reason and a repeat count but never the input.
+- **Elementor 4 global variables.** `wppilot/elementor-list-global-variables`, `create-`, `update-`, `delete-`, `restore-` and `batch-global-variables` manage colour, font and size variables. Delete is a soft delete that `restore` brings back.
+- **Site hardening.** `wppilot/harden-site` turns off XML-RPC, hides the WordPress version and blocks user enumeration (`?author=N` and the public users endpoint), with a dry run and an undo.
+- **Access logs.** `wppilot/search-access-log` (Developer profile, read-only) searches the server's access logs, plain or gzipped, with query strings left out by default.
+- **Processes.** `wppilot/list-processes` and `wppilot/kill-process` (Developer profile, Linux only, off until a filter turns them on). Kill asks for confirmation and refuses web servers, PHP-FPM and databases.
+- **File backups.** `edit-file`, `write-file` and `delete-file` now keep a `.bak` copy of each file they change (up to 10 MB) in a protected folder, pruned after 30 days or 250 MB. `wppilot/list-fs-backups` and `purge-fs-backups` are Developer-only and off unless an option or filter enables them.
+
+**Chat**
+
+- **In the editor.** A Chat drawer opens inside the block editor and the Elementor editor, with the same approve and deny steps as the full Chat screen.
+- **More providers.** Ollama and LM Studio on the same server, plus DeepSeek, Moonshot AI (Kimi) and Z.ai (GLM) with a key set in `wp-config.php`. Chat remembers each person's last model.
+- **Web pages and images.** Chat can read a public web page (private and local addresses are refused) and describe an image for a model that cannot see images.
+- **Rate limit.** 30 tool calls a minute and 500 a day per person, adjustable with constants or filters.
+
+**Connecting**
+
+- **OAuth discovery files.** A button in the Connect screen's OAuth panel writes the `/.well-known/oauth-authorization-server` and `oauth-protected-resource` files for clients that look for them at the web root.
+- **REST lockdown plugins.** Plugins that limit the REST API to logged-in users no longer block OAuth sign-in or MCP calls made with a GoBuildWP token.
 
 **Fixes**
 
-- `wppilot/moderate-comment` no longer reports "did not succeed" when the comment already has the requested status.
-- `wppilot/remove-featured-image`, `remove-widget`, `restore-post` and `restore-revision` are now marked destructive, matching the confirmation the safety gate asks for.
+- Undo no longer fails on post meta holding objects it cannot recreate; it leaves that meta in place and names it "Not restored".
+- A one-time upload link can no longer be used twice by two requests arriving together.
+- Drafts only now also catches a `post_status` field and no longer blocks GoBuildWP's own approval records.
+- `wppilot/create-admin-access-link` is refused when MCP is off, agents are paused, Read Mode is on or the safety profile is not Developer.
+- Connected apps on the Connect screen list every app that holds a token again.
+- Uninstall also removes the new settings, file backups and their scheduled cleanup.
 
 ## Earlier releases
 
+- **1.24.0**: SEO abilities for crawler access in robots.txt, internal link suggestions, IndexNow and keyword clashes; CSV import, regex and 307/308/451 redirects; refused agent calls listed on the Changes screen; destructive flags corrected on four abilities.
 - **1.23.2**: Security hardening and stability fixes across OAuth, batch runs, permission guards and Windows `open_basedir` path resolution; released with GoBuildWP Pro 1.17.1.
 - **1.23.1**: Let verified GoBuildWP Cloud calls that write through a nested REST request (block themes, site header, Site Kit sharing, PageSpeed, REST bridge) succeed while keeping unsigned direct callers refused.
 - **1.23.0**: Enforced front-controller checks on `?rest_route=` bearer tokens, parent-post read permissions on comment abilities, full gate pipeline checks on preview applies, and creator/site-bound one-time upload links; widened the OAuth `client_id` column for URL metadata clients and added a PHP 8.0 `array_is_list()` fallback.
@@ -300,21 +321,22 @@ GoBuildWP serves both protocol revisions during the migration window: the statel
 | --- | --- | --- | --- |
 | **Full website creation and editing** | **Free**: pages, posts, Gutenberg blocks, menus, front page, media, taxonomies, design system, block-theme templates and parts, site-wide header, a whole Elementor page in one call | **Pro**: whole multi-page Elementor websites planned, built, published and undone as one job, Elementor Theme Builder templates and display conditions, page builder and theme modules | **Cloud**: the same site tools for many sites through one link |
 | **Landing pages** | **Free**: 10 industry landing-page briefs, built in Elementor or the block editor | **Pro**: 300 more industry briefs, built with design-spec roles and section grammars | — |
-| **Elementor editing** | **Free**: 18 editing abilities, whole-page build included (Elementor 3.6+; Elementor Pro not required) | **Pro**: 52 more: composition, templates, popups, forms, dynamic tags, global classes and variables. Theme Builder and form features need Elementor Pro, Elementor's own paid plugin | — |
+| **Elementor editing** | **Free**: 24 abilities, whole-page build and Elementor 4 global variables included (Elementor 3.6+; Elementor Pro not required) | **Pro**: up to 66 more: multi-page sites, design specs, templates and display conditions, popups, loops, forms, dynamic tags, global classes, v3 global colours and typography, interactions, custom code. Theme Builder and form features need Elementor Pro, Elementor's own paid plugin | — |
 | **Gutenberg and blocks** | **Free**: block content, staged block batches, block themes (global styles, templates, patterns, navigation), Block Notes | **Pro**: GenerateBlocks, Kadence Blocks, Spectra and Spectra One modules (each needs that plugin) | — |
-| **Other page builders** | — (Free refuses writes that a builder would ignore, instead of reporting a false success) | **Pro**: Bricks, Divi, Oxygen, Beaver Builder, Breakdance, WPBakery, Etch, Mosaic, Flatsome UX Builder (each needs that builder) | — |
-| **WooCommerce** | **Free**: 13 abilities: catalogue, store, order and customer reads, and one product's name, description, prices and stock with undo (WooCommerce 9.0+) | **Pro**: 50 more: create and delete products, full product editing, bulk prices and stock, orders, refunds, coupons, store settings, sales reports | — |
+| **Other page builders** | — (Free refuses writes that a builder would ignore, instead of reporting a false success) | **Pro**: Bricks, Divi, Oxygen, Beaver Builder, Breakdance, WPBakery, Etch, Mosaic, Flatsome UX Builder, Avada, Thrive Architect, BeBuilder, Brizy and Bricksforge (each needs that builder); converting a page from one builder to another | — |
+| **WooCommerce** | **Free**: 13 abilities: catalogue, store, order and customer reads, and one product's name, description, prices and stock with undo (WooCommerce 9.0+) | **Pro**: up to 112 more: products, variations, attributes and categories, bulk edits, orders and order items, customers, reviews, shipping zones, tax rates, payment gateway and email settings, webhooks, product feeds, sales reports, and WooCommerce Subscriptions, Bookings and Memberships | — |
 | **SEO** | **Free**: one post's SEO title, description and robots in 7 SEO plugins; site content audit (broken links, orphans, missing descriptions), internal link suggestions and keyword clash check; crawler access rules in robots.txt and IndexNow; 301, 302, 307, 308, 410 and 451 redirects (exact, prefix or regex) with CSV import and export, automatic redirects on a URL change and suggestions from the 404 log | **Pro**: focus keywords, canonicals, social previews, schema, redirects in SEO and redirect plugins, bulk SEO, reviewable content-fix plans | **Cloud Pro**: SEO report from Search Console, read through each site's Site Kit |
 | **PageSpeed and performance** | **Free**: PageSpeed Insights (Lighthouse, Core Web Vitals) with no Google key; performance health checks | **Free** also clears every cache in one call. **Pro**: cache plugin abilities (settings, warm, measure) and step-by-step PageSpeed fix plans that re-measure after each change | **Cloud**: answers the free PageSpeed check when Site Kit cannot, no account needed |
 | **Security checks** | **Free**: configuration-security checks; Wordfence and Solid Security status, scan findings and lockouts | **Pro**: hardening plan you confirm, applied with before-and-after checks and rollback; IP block and unblock; start scans | — |
 | **Updates** | **Free**: update plugins and themes with explicit confirmation (recorded, not reversible) | **Pro**: safe updates: backup check, before-and-after page checks, automatic rollback, undo for 7 days | **Cloud**: see pending updates (sites on Free 1.18.0+). **Cloud Pro**: start updates from Cloud |
-| **Backups** | **Free**: status and history from UpdraftPlus, Duplicator, BackWPup and All-in-One WP Migration | **Pro**: start a backup (UpdraftPlus, BackWPup, All-in-One WP Migration; not Duplicator); optionally refuse risky calls until a fresh backup exists | **Cloud**: see backup status. **Cloud Pro**: start backups from Cloud |
-| **Forms** | **Free**: list forms and read redacted entries (WPForms, Contact Form 7, Gravity Forms, Forminator) | **Pro**: build and edit forms in eight form plugins, full entry values, exports | — |
+| **Backups** | **Free**: status and history from UpdraftPlus, Duplicator, BackWPup and All-in-One WP Migration, shown on the Backups screen | **Pro**: Backup & Migrate (its own scheduled, optionally encrypted backups with retention, copies to S3-compatible storage, Google Cloud Storage, Dropbox, pCloud, SFTP or FTPS, test restores, restore, moving a site to another server); staging copies with diff and push; start a backup in UpdraftPlus, BackWPup or All-in-One WP Migration; optionally refuse risky calls until a fresh backup exists | **Cloud**: see backup status. **Cloud Pro**: start backups from Cloud |
+| **Forms** | **Free**: list forms and read redacted entries (WPForms, Contact Form 7, Gravity Forms, Forminator) | **Pro**: build and edit forms in 11 form plugins, full entry values, exports, notification recipients, marked test submissions that report broken forms | — |
 | **Custom fields, multilingual, LMS, events** | — | **Pro**: ACF, Meta Box, JetEngine, Pods, ACPT, WPML, Polylang, Weglot, Tutor LMS, The Events Calendar and more | — |
 | **Multi-site management** | **Free**: one site per direct connection; on a WordPress multisite network, run an ability on any network site | — | **Cloud**: up to 3 sites in one MCP link. **Cloud Pro**: more sites by plan, bulk actions across sites with a dry run |
 | **Approvals and confirmations** | **Free**: safety profiles, per-ability switches, explicit confirmation for destructive calls, optional "a person approves" mode | **Pro**: approval queue that holds an agent's write until a person approves it, with email notification | **Cloud Pro**: safety policies pushed to sites whose owner allows it |
 | **Undo and change history** | **Free**: change ledger with agent attribution; undo one change, a batch, or a whole agent session, verified against the before-image | **Pro**: Pro writes recorded in the same ledger | **Cloud**: review and undo changes on each connected site |
-| **Agent memory** | Skills and site-wide instructions | **Pro**: persistent, approved memory across conversations | — |
+| **Agent memory** | Skills and site-wide instructions | **Pro**: persistent, approved memory across conversations; guardrails an administrator turns on to refuse matching writes | — |
+| **White label** | **Free**: Settings → White-Labeling renames GoBuildWP in wp-admin and can hide its Plugins rows and upgrade links | **Pro**: White label screen for Unlimited Sites licences, renaming GoBuildWP and GoBuildWP Pro; Ghost Mode hides GoBuildWP from every administrator not on an owner list | — |
 | **Licence and price** | GPL-2.0-or-later, no key, no account | Paid licence from [gobuildwp.com](https://gobuildwp.com/pricing) | Free account for up to 3 sites; Cloud Pro plans (Care, Agency, Agency Plus, Enterprise) for more sites, Security Guardian and Site Rescue |
 
 [Compare Free vs Pro](https://gobuildwp.com/free-vs-pro) · [Pricing](https://gobuildwp.com/pricing) · [All integrations](https://gobuildwp.com/integrations)
@@ -343,16 +365,17 @@ Writing generated HTML into `post_content` does not change an Elementor page. Th
 | `wppilot/elementor-delete-element` | Remove an element and its subtree. |
 | `wppilot/elementor-get-page-settings` · `set-page-settings` | Read and write document-level settings such as page layout, title visibility and background. |
 | `wppilot/elementor-clear-document-cache` | Regenerate Elementor's CSS for a document after a write. |
+| `wppilot/elementor-list-global-variables` · `create-` · `update-` · `delete-` · `restore-` · `batch-global-variables` | Elementor 4 global colour, font and size variables. Delete is a soft delete that `restore` brings back. Needs Elementor's Variables module. |
 
 Both element models are supported: Elementor v4 atomic elements (`e-div-block`, `e-heading`, `e-paragraph`, `e-button`, `e-image` and the rest) and classic v3 widgets and containers. The free plugin also includes `wppilot/elementor-audit-atomic-readiness`, which reports how much of the site uses v4 atomic elements, and `wppilot/elementor-audit-output`, which scores how editable a page is. Full detail: [`docs/elementor-mcp.md`](docs/elementor-mcp.md).
 
-**What Pro adds on top.** Composition: whole multi-page websites (`elementor-plan-site`, `elementor-build-site`, `elementor-publish-site`) undone as one change, design-spec roles and section grammars inside `elementor-build-page`, and `elementor-compile-spec` and `elementor-build-from-spec` turn a reproduction spec into global classes and a matching tree. Reuse: templates, theme parts and display conditions, popups, global classes, v4 variables, and v3 global colours and typography. Content: Elementor Pro forms and submissions, dynamic tags, interactions and site-wide custom code. Free can build and edit an Elementor page; Pro builds the whole website. [MCP for Elementor](https://gobuildwp.com/mcp-for-elementor)
+**What Pro adds on top.** Composition: whole multi-page websites (`elementor-plan-site`, `elementor-build-site`, `elementor-publish-site`) undone as one change, design-spec roles and section grammars inside `elementor-build-page`, and `elementor-compile-spec` and `elementor-build-from-spec` turn a reproduction spec into global classes and a matching tree. Reuse: templates, theme parts and display conditions, popups, loop items, global classes, and v3 global colours and typography. Content: Elementor Pro forms and submissions, dynamic tags, interactions and site-wide custom code. Free can build and edit an Elementor page; Pro builds the whole website. [MCP for Elementor](https://gobuildwp.com/mcp-for-elementor)
 
 ## WooCommerce MCP
 
 **Free:** 13 WooCommerce abilities, on WooCommerce 9.0 or newer. An agent can check the store setup, list and read products, variations, categories, tags and store settings, read orders and customers (these two also need `manage_woocommerce`), and edit one product's name, description, prices and stock. The edit saves through WooCommerce, so its lookup tables and caches follow, and it can be undone from the Changes screen.
 
-**Pro** adds 50 more: creating and deleting products, full product editing (SKU, categories, images, attributes), variable products, bulk prices and stock, order and customer writes, refunds, coupons, store settings, and sales and product-performance reports for a date range.
+**Pro** adds up to 112 more: creating, editing and deleting products, variations, attributes, categories, tags and shipping classes; bulk prices, stock, shipping and tax classes; catalogue checks (duplicate SKUs, incomplete products); order creation, items, notes, status and search, refund previews and order export; customers, reviews and downloadable-file access; shipping zones, tax rates, payment gateway, store and email settings; webhooks and product feeds; sales and product-performance reports for a date range; and WooCommerce Subscriptions, Bookings and Memberships when those extensions are active.
 
 Every call is capability-checked against the connected WordPress user, so an agent connected as a shop manager cannot do what that account could not do by hand. Order status changes and anything touching money are classed destructive, so they need explicit confirmation and are recorded in the change ledger. Full detail: [`docs/woocommerce-mcp.md`](docs/woocommerce-mcp.md) · [MCP for WooCommerce](https://gobuildwp.com/mcp-for-woocommerce)
 
@@ -368,7 +391,7 @@ One endpoint covers every builder below, and each builder registers only when it
 
 | Builder | Abilities | Edition | Guide |
 | --- | --- | --- | --- |
-| **Elementor** | **24 free** + 54 Pro | Free and Pro | [MCP for Elementor](https://gobuildwp.com/mcp-for-elementor) |
+| **Elementor** | **24 free** + up to 66 Pro | Free and Pro | [MCP for Elementor](https://gobuildwp.com/mcp-for-elementor) |
 | Etch | 60 | Pro | [MCP for Etch](https://gobuildwp.com/mcp-for-etch) |
 | Bricks | 49 | Pro | [MCP for Bricks](https://gobuildwp.com/mcp-for-bricks) |
 | Divi | 47 | Pro | [MCP for Divi](https://gobuildwp.com/mcp-for-divi) |
@@ -413,8 +436,9 @@ Where each builder keeps its layout, and what that means for an agent: [`docs/pa
 
 - **Free:** activate, deactivate and update plugins and themes with explicit confirmation. Activation, deactivation and theme switches can be rolled back; updates are recorded as not reversible, with how to undo them manually. Backup status and history come from UpdraftPlus, Duplicator, BackWPup and All-in-One WP Migration, with no archive paths, download links or storage credentials returned.
 - **Pro:** `wppilot/safe-update` updates one plugin or theme at a time: it requires a recent successful backup (24 hours by default), zips a rollback copy, checks the site's pages before and after, and rolls back automatically when a page breaks. A safe update can be undone for 7 days. `wppilot/backup-trigger` starts a backup in UpdraftPlus, BackWPup or All-in-One WP Migration (Duplicator is read only), and `wppilot/backup-restore` asks All-in-One WP Migration's own restore to restore a listed backup, with confirmation. All-in-One WP Migration reserves restore for its Unlimited Extension, and a completed restore with that extension has not been verified yet. For UpdraftPlus, BackWPup and Duplicator the answer names the restore screen instead. An optional setting refuses destructive or critical calls until a fresh backup exists.
+- **Pro Backup & Migrate:** its own backups (whole site, database or files) as protected `.gbw.zip` archives with a SHA-256 manifest and an optional encryption password; schedules from hourly to monthly with retention and a failure email; copies to S3-compatible storage, Google Cloud Storage, Dropbox, pCloud, SFTP or FTPS; a weekly test restore; restore with a serialized-safe URL search-replace; and moving a site to another server, directly through GoBuildWP Cloud or with a single-file Migrate Connector. **Staging** (`wppilot/staging-create`, `staging-diff`, `staging-push`) makes a copy, shows what changed and pushes it back. The free **Backups** screen shows what the site's backup plugin reports.
 - **Free:** `wppilot/php-compat-check` lists read-only PHP upgrade hints for the active plugins and theme before you change PHP version.
-- **Limits:** GoBuildWP does not store backups, and restores only through All-in-One WP Migration's own restore. Starting a backup queues it in your backup plugin; it does not prove the backup completed or that it can be restored.
+- **Limits:** the free plugin makes no backups of its own. Starting a backup in a third-party backup plugin queues it there; it does not prove the backup completed or that it can be restored.
 
 [WordPress AI safe updates](https://gobuildwp.com/wordpress-ai-safe-updates)
 
@@ -476,20 +500,27 @@ Care has a 14-day trial. Pro plugin licences bought before Cloud Pro launched ke
 
 ## GoBuildWP Pro integrations
 
-[GoBuildWP Pro](https://gobuildwp.com/pro) adds plugin-aware abilities for 89 integrations: typed operations that understand each plugin's own data model rather than writing generic content. Modules load only when their plugin is detected, and each loads in isolation, so a missing or broken plugin cannot stop the rest from registering.
+[GoBuildWP Pro](https://gobuildwp.com/pro) adds plugin-aware abilities for 89 integrations: typed operations that understand each plugin's own data model rather than writing generic content. Modules load only when their plugin is detected, and each loads in isolation, so a missing or broken plugin cannot stop the rest from registering. GoBuildWP Pro 1.19.0 can register up to 1,585 abilities of its own on top of the free plugin's 283, though a site sees only those for the plugins it runs.
 
-- **Page builders**: Elementor, Bricks, Breakdance, Divi, Oxygen, Beaver Builder, WPBakery, Etch, Mosaic, Brizy, Flatsome UX Builder
-- **Blocks and themes**: GenerateBlocks, Kadence Blocks, Spectra, Spectra One, Astra, Avada, GeneratePress, Kadence, OceanWP, Blocksy, Neve, WoodMart, Ollie, Uncode, Voxel and MyListing (read), WordPress block themes
-- **Commerce**: WooCommerce, FunnelKit
-- **Forms**: WPForms, Gravity Forms, Fluent Forms, Formidable Forms, Contact Form 7, Ninja Forms, Forminator, WS Form
-- **SEO**: Yoast SEO, Rank Math, AIOSEO, SEOPress, The SEO Framework, Slim SEO, SmartCrawl, Redirection, Site Kit by Google
-- **Custom data**: Advanced Custom Fields, ACPT, Admin and Site Enhancements, JetEngine, Meta Box, Pods, Dynamic Shortcodes
-- **Multilingual**: WPML, Polylang, Weglot, TranslatePress
-- **Backups and security**: UpdraftPlus, Duplicator, BackWPup, All-in-One WP Migration, Wordfence, Solid Security
-- **Site operations**: The Events Calendar, Paid Memberships Pro, Tutor LMS, BuddyPress, Code Snippets, Bricksforge
-- **Performance**: caching and optimization plugins
+**Integrations**
 
-Pro also adds page designs, theme templates with display conditions, a breakpoint review, static export with deploys to Netlify, Vercel and Cloudflare Pages, persistent agent memory, the human approval queue, a brand kit, integration health reporting (which modules loaded, which were skipped, and why) and plugin-aware skill packs.
+- **Page builders** (483 abilities): Elementor, Bricks, Bricksforge, Breakdance, Divi, Oxygen, Beaver Builder, WPBakery, Etch, Mosaic, Avada, Flatsome UX Builder, BeBuilder (Betheme), Thrive Architect, Brizy, Elementor addon packs; builder-to-builder conversion and HTML import
+- **Blocks and themes** (179): GenerateBlocks, Kadence Blocks, Spectra, Spectra One, Stackable, GreenShift, Otter Blocks, Astra, GeneratePress, Kadence and its pattern library, OceanWP, Blocksy, Ollie, Uncode, Neve and WoodMart (Customizer settings), Kirki, Voxel and MyListing (read), TablePress, a draft-theme sandbox
+- **Commerce and code** (195): WooCommerce with Subscriptions, Bookings and Memberships, WooCommerce reports, CartFlows, FunnelKit, FluentCart, SureCart, Easy Digital Downloads, MemberPress, AffiliateWP, Amelia, Code Snippets, Dynamic Shortcodes
+- **Forms** (190): WPForms, Gravity Forms, Fluent Forms, Formidable Forms, Contact Form 7, Ninja Forms, Forminator, WS Form, SureForms, MetForm, Everest Forms, Flamingo, Ultimate Member, notification recipients and form tests
+- **SEO** (78): Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO, SmartCrawl, SureRank, Redirection, Site Kit by Google, bulk SEO meta, Visibility, structured data, content-fix plans
+- **Custom data** (157): Advanced Custom Fields, ACPT, Admin and Site Enhancements, JetEngine and Crocoblock, Meta Box, Pods, Custom Post Type UI, bulk field values
+- **Multilingual** (43): WPML, Polylang, Weglot, TranslatePress
+- **Operations** (200): Backup & Migrate, staging, safe updates with plugin version rollback, backup plugins (UpdraftPlus, BackWPup, All-in-One WP Migration), security hardening, Wordfence, Sucuri and Jetpack Protect (read), caching and PageSpeed fixes, LiteSpeed Cache, WP Mail SMTP, FluentSMTP, FluentCRM, MailPoet and CRM email sends, The Events Calendar, Events Manager, Paid Memberships Pro, Tutor LMS, LifterLMS, GiveWP, BuddyPress, content mirror and signed sync between paired sites, static export, stock images, reusable ability recipes, brand guard, a client handoff document
+- **Core** (52): native websites, the widget and block Code Builder, brand kit, animations, agent memory, Ghost Mode, the approval queue
+
+**Beyond abilities**
+
+- **Design and review**: 300 industry design briefs, Design Studio reviews of the rendered page, page designs, theme templates with display conditions, Site Parts, split tests, working copies of a live page, client preview links without a login with client page notes, element visibility rules, breakpoint review, Word document import, a frontend editor for text, images and links on the live page
+- **Static export**: a static copy of the site, deployed to Netlify, Vercel or Cloudflare Pages
+- **Control**: approval queue with email notification, guardrails, a fresh-backup gate, per-person Chat token limits, Ghost Mode, white label for Unlimited Sites licences, Site Rescue for GoBuildWP Cloud, MCP Apps cards (approval, diff, before and after, search-replace), integration health reporting (which modules loaded, which were skipped, and why), and 106 plugin-aware skills
+
+How these counts are made: each group lists the distinct `wppilot/` names that Pro 1.19.0's source passes to `wp_register_ability`, assigned to the group its manifest (`includes/wppilot-manifest.php`) gives the integration, leaving out names the free plugin also registers. Design Studio (7) and integration health (1) are outside the manifest groups. Some abilities register only when a feature is present (Elementor Pro, a WooCommerce extension, Elementor 4), so a site usually sees fewer.
 
 > GoBuildWP Pro is a commercial plugin and is not distributed from this repository.
 
@@ -541,7 +572,7 @@ A server. Your site exposes typed WordPress abilities over MCP at `https://examp
 No. Claude, ChatGPT, Cursor and the other clients use their own model access. Only the optional in-admin GoBuildWP Chat uses an AI provider configured on your WordPress site.
 
 **Is there a free Elementor MCP server?**
-Yes. This plugin registers 18 Elementor editing abilities as soon as Elementor 3.6 or newer is active, with no licence and no Pro install. Pro adds whole-page composition, templates and theme parts, popups, forms, dynamic tags, global classes and variables.
+Yes. This plugin registers 24 Elementor abilities as soon as Elementor 3.6 or newer is active, with no licence and no Pro install, including building a whole page in one call and Elementor 4 global variables. Pro adds whole multi-page websites, design specs, templates and theme parts, popups, loops, forms, dynamic tags and global classes.
 
 **Can an agent build a whole Elementor page with the free plugin?**
 Yes, one element at a time with `elementor-add-element`, `elementor-edit-element` and `elementor-set-content`, against the palette, type scale and spacing from the free design system. The single-call page builders, `elementor-build-page` and `elementor-build-from-spec`, are Pro.
