@@ -64,7 +64,7 @@ function wppilot_uninstall_choice_handle(): void
 /**
  * WordPress's own deactivate URL for a redirect. Not wp_nonce_url(): that returns the URL
  * HTML-escaped for a link (&amp;), so a redirect to it reaches plugins.php without plugin or
- * _wpnonce and WordPress answers "The link you followed has expired" (1.22.0–1.25.0).
+ * _wpnonce and WordPress answers "The link you followed has expired" (1.22.0 to 1.25.0).
  */
 function wppilot_uninstall_choice_deactivate_url(string $basename): string
 {

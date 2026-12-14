@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.25.0
+Stable tag: 1.25.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,9 @@ To rebuild it from source:
 The PHP dependencies under `vendor/` are installed with `composer install --no-dev` from the included `composer.json`.
 
 == Changelog ==
+
+= 1.25.1 =
+* Fixed: clicking Deactivate on the Plugins screen and confirming GoBuildWP's dialog ended on WordPress's "The link you followed has expired" page and left the plugin active (1.22.0 to 1.25.0). The dialog now hands over to WordPress's own deactivation correctly. Your Designs and Skills choice was saved each time and still applies when the plugin is deleted.
 
 = 1.25.0 =
 * New: the wp-admin screens are translated into Spanish, German, French, Japanese, Brazilian Portuguese and Italian. Switch the site or your profile language and GoBuildWP follows it; the chat, Design Studio and skills editor scripts are translated too.
@@ -374,6 +377,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.25.1 =
+Fixes the Deactivate button, which showed "The link you followed has expired" after the confirmation dialog.
 
 = 1.25.0 =
 A redesigned wp-admin in six languages, Elementor 4 global variables, site hardening, MCP tool presets, white-labeling and Chat in the editors. AI agents keep reading English.
