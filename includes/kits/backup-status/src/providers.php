@@ -33,10 +33,12 @@ require_once __DIR__ . '/updraftplus.php';
 require_once __DIR__ . '/duplicator.php';
 require_once __DIR__ . '/backwpup.php';
 require_once __DIR__ . '/ai1wm.php';
+require_once __DIR__ . '/gobuildwp.php';
 
-const PROVIDERS = ['updraftplus', 'duplicator', 'backwpup', 'ai1wm'];
+const PROVIDERS = ['gobuildwp', 'updraftplus', 'duplicator', 'backwpup', 'ai1wm'];
 
 const LABELS = [
+    'gobuildwp' => 'GoBuildWP',
     'updraftplus' => 'UpdraftPlus',
     'duplicator' => 'Duplicator',
     'backwpup' => 'BackWPup',

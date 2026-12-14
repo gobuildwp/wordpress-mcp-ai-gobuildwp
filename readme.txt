@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.25.1
+Stable tag: 1.25.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,10 @@ To rebuild it from source:
 The PHP dependencies under `vendor/` are installed with `composer install --no-dev` from the included `composer.json`.
 
 == Changelog ==
+
+= 1.25.2 =
+* New: backups made with GoBuildWP Pro's own Backup & Migrate now count as the site's backups: the backup status and list read them, safe updates that require a recent backup accept them, and GoBuildWP Cloud can back a site up with GoBuildWP before updating it.
+* New: GoBuildWP Cloud is told which PHP and WordPress versions a pending update needs, so it skips an update the site cannot run instead of retrying it every week.
 
 = 1.25.1 =
 * Fixed: clicking Deactivate on the Plugins screen and confirming GoBuildWP's dialog ended on WordPress's "The link you followed has expired" page and left the plugin active (1.22.0 to 1.25.0). The dialog now hands over to WordPress's own deactivation correctly. Your Designs and Skills choice was saved each time and still applies when the plugin is deleted.
@@ -377,6 +381,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.25.2 =
+GoBuildWP's own backups now count for safe updates and GoBuildWP Cloud; Cloud skips updates that need a newer PHP than the site has.
 
 = 1.25.1 =
 Fixes the Deactivate button, which showed "The link you followed has expired" after the confirmation dialog.

@@ -1,3 +1,7 @@
+v1.25.2
+* New: GoBuildWP's own Backup & Migrate backups (made by GoBuildWP Pro 1.19.0+) are read by wppilot/backup-status and wppilot/backup-list as provider "gobuildwp", next to UpdraftPlus, Duplicator, BackWPup and All-in-One WP Migration. A finished full or incremental backup counts as the site's last successful backup, so a safe update with "require a recent backup" accepts it, and GoBuildWP Cloud can back a site up with GoBuildWP itself before updating it. The backup-status kit now always loads; the GoBuildWP records are read only when backup status is asked for.
+* New: the GoBuildWP Cloud status report says which PHP and WordPress versions a pending plugin or theme update needs, when the update offer names them, so Cloud leaves out an update the site cannot run instead of trying it on every scheduled run.
+
 v1.25.1
 * Fixed: Deactivate on the Plugins screen ended on "The link you followed has expired" and left GoBuildWP active, on every site from 1.22.0 to 1.25.0. After saving the Designs and Skills choice, the dialog redirected to wp_nonce_url()'s HTML-escaped URL, so plugins.php received amp;plugin and amp;_wpnonce instead of the plugin and its nonce. The redirect is now built with add_query_arg() and a raw nonce. The saved choice was never affected; uninstall.php still applies it.
 
