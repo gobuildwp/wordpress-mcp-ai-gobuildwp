@@ -57,11 +57,22 @@ function wppilot_uninstall_choice_handle(): void
         wppilot_approval_log_record('uninstall-delete-chosen', ['actor_id' => get_current_user_id()]);
     }
 
-    wp_safe_redirect(wp_nonce_url(
-        add_query_arg(['action' => 'deactivate', 'plugin' => $basename], admin_url('plugins.php')),
-        'deactivate-plugin_' . $basename,
-    ));
+    wp_safe_redirect(wppilot_uninstall_choice_deactivate_url($basename));
     exit();
+}
+
+/**
+ * WordPress's own deactivate URL for a redirect. Not wp_nonce_url(): that returns the URL
+ * HTML-escaped for a link (&amp;), so a redirect to it reaches plugins.php without plugin or
+ * _wpnonce and WordPress answers "The link you followed has expired" (1.22.0–1.25.0).
+ */
+function wppilot_uninstall_choice_deactivate_url(string $basename): string
+{
+    return add_query_arg([
+        'action' => 'deactivate',
+        'plugin' => $basename,
+        '_wpnonce' => wp_create_nonce('deactivate-plugin_' . $basename),
+    ], admin_url('plugins.php'));
 }
 
 /**
