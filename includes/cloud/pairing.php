@@ -567,6 +567,18 @@ function wppilot_cloud_complete(string $state, int $user_id): array|WP_Error
     // Every pairing starts unmanaged, whatever an earlier one was allowed: the owner opts in to this account.
     delete_option(WPPILOT_CLOUD_MANAGE_OPTION);
     delete_option(WPPILOT_CLOUD_POLICY_OPTION);
+    if (defined('GOBUILDWP_CLOUD_PRO_FLAGS_OPTION')) {
+        delete_option(GOBUILDWP_CLOUD_PRO_FLAGS_OPTION);
+    }
+    if (function_exists('gobuildwp_cloud_activity_clear')) {
+        gobuildwp_cloud_activity_clear();
+    }
+    if (function_exists('gobuildwp_cloud_concierge_clear')) {
+        gobuildwp_cloud_concierge_clear();
+    }
+    if (function_exists('gobuildwp_cloud_agentic_clear')) {
+        gobuildwp_cloud_agentic_clear();
+    }
     wppilot_cloud_schedule_heartbeat();
 
     return $link;
@@ -598,6 +610,18 @@ function wppilot_cloud_clear_link(): void
     delete_option(WPPILOT_CLOUD_POLICY_OPTION);
     // The undo window came from the plan; without a link the site keeps the one-hour default.
     delete_option('gobuildwp_restore_point_hours');
+    if (function_exists('gobuildwp_cloud_activity_clear')) {
+        gobuildwp_cloud_activity_clear();
+    }
+    if (function_exists('gobuildwp_cloud_concierge_clear')) {
+        gobuildwp_cloud_concierge_clear();
+    }
+    if (function_exists('gobuildwp_cloud_agentic_clear')) {
+        gobuildwp_cloud_agentic_clear();
+    }
+    if (defined('GOBUILDWP_CLOUD_PRO_FLAGS_OPTION')) {
+        delete_option(GOBUILDWP_CLOUD_PRO_FLAGS_OPTION);
+    }
 }
 
 /**

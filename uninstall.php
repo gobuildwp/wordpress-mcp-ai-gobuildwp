@@ -238,6 +238,15 @@ function wppilot_uninstall_options(): array
         // includes/kits/redirects
         'wppilot_kit_redirects',
         'wppilot_kit_redirect_hits',
+        'wppilot_kit_redirects_lock',
+        // includes/kits/_runtime/jobs
+        'wppilot_kit_jobs',
+        // includes/cloud/bootstrap.php & Cloud Pro connectors
+        'gobuildwp_cloud_pro_flags',
+        'gobuildwp_cloud_activity_enabled',
+        'gobuildwp_cloud_activity_queue',
+        'gobuildwp_cloud_concierge_config',
+        'gobuildwp_cloud_agentic_config',
         // includes/kits/bot-access
         'wppilot_kit_bot_access_policy',
         // includes/kits/site-issues
@@ -260,6 +269,9 @@ function wppilot_uninstall_options(): array
         // includes/fs-backups.php
         'wppilot_fs_backups_max_days',
         'wppilot_fs_backups_max_mb',
+        'wppilot_fs_backups_abilities_enabled',
+        'wppilot_fs_backups_folder_key',
+        'wppilot_fs_backups_index',
         // includes/kits/server-ops
         'wppilot_kit_server_ops_processes_enabled',
         'wppilot_kit_server_ops_harden',
@@ -372,6 +384,8 @@ function wppilot_uninstall_cron_hooks(): array
         'wppilot_kit_jobs_tick',
         // includes/fs-backups.php
         'wppilot_fs_backups_prune',
+        // includes/cloud/activity.php
+        'gobuildwp_cloud_activity_flush',
     ];
 }
 
@@ -568,10 +582,12 @@ function wppilot_uninstall_current_site(): void
         'gobuildwp_kit_2fa_',
         '_transient_gobuildwp_kit_2fa_',
         '_transient_timeout_gobuildwp_kit_2fa_',
-        // includes/cloud/request-signing.php: Cloud request nonces seen in the last fifteen minutes.
-        'gobuildwp_cloud_nonce_',
-        '_transient_gobuildwp_cloud_nonce_',
-        '_transient_timeout_gobuildwp_cloud_nonce_',
+        // includes/cloud/*: Cloud request nonces and Cloud Pro connector state.
+        'gobuildwp_cloud_',
+        '_transient_gobuildwp_cloud_',
+        '_transient_timeout_gobuildwp_cloud_',
+        // includes/device-auth.php: pending device codes.
+        'wppilot_device_',
         // includes/preview/store.php: one option per pending preview, plus the
         // compare-and-set lock each apply claims.
         'wppilot_preview_',

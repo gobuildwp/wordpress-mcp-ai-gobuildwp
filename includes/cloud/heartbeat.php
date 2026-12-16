@@ -103,6 +103,37 @@ function wppilot_cloud_handle_signed_response(array|WP_Error $response, string|i
     // Sites paired before the Cloud signed its requests learn its key here.
     if ($response['status'] === 200 && is_array($response['body'] ?? null)) {
         gobuildwp_cloud_signing_accept($response['body']['cloud_signing'] ?? null, $site_id);
+        $locked_down = (function_exists('wppilot_mcp_disabled') && wppilot_mcp_disabled())
+            || (function_exists('wppilot_read_mode_enabled') && wppilot_read_mode_enabled())
+            || (function_exists('wppilot_agents_paused') && wppilot_agents_paused())
+            || (function_exists('wppilot_cloud_safety_profile') && wppilot_cloud_safety_profile() === 'readonly');
+
+        // Always allow Cloud to turn features OFF; never turn mutating/frontend features ON while site is locked down.
+        $apply_directive = static function ($directive) use ($locked_down) {
+            if ($locked_down && is_array($directive) && !empty($directive['enabled'])) {
+                return null;
+            }
+            return $directive;
+        };
+
+        if (function_exists('gobuildwp_cloud_activity_accept_config') && array_key_exists('site_activity', $response['body'])) {
+            $d = $apply_directive($response['body']['site_activity']);
+            if ($d !== null) {
+                gobuildwp_cloud_activity_accept_config($d, $site_id);
+            }
+        }
+        if (function_exists('gobuildwp_cloud_concierge_accept_config') && array_key_exists('concierge', $response['body'])) {
+            $d = $apply_directive($response['body']['concierge']);
+            if ($d !== null) {
+                gobuildwp_cloud_concierge_accept_config($d, $site_id);
+            }
+        }
+        if (function_exists('gobuildwp_cloud_agentic_accept_config') && array_key_exists('agentic_commerce', $response['body'])) {
+            $d = $apply_directive($response['body']['agentic_commerce']);
+            if ($d !== null) {
+                gobuildwp_cloud_agentic_accept_config($d, $site_id);
+            }
+        }
     }
 }
 

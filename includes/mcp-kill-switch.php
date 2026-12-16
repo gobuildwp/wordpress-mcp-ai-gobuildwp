@@ -140,6 +140,10 @@ function wppilot_mcp_kill_switch_unhook(): void
     remove_action('init', 'WPPilot\\Mcp\\ServerCard\\maybe_serve_well_known', 1);
     remove_action('init', 'WPPilot\\OAuth\\Endpoints\\Discovery\\maybe_serve', 1);
     remove_action('template_redirect', 'WPPilot\\OAuth\\Endpoints\\LegacyFallback\\maybe_serve', 0);
+    remove_action('parse_request', 'gobuildwp_cloud_agentic_serve_ucp', 1);
+    remove_action('wp_footer', 'gobuildwp_cloud_agentic_render_webmcp', 98);
+    remove_action('wp_footer', 'gobuildwp_cloud_concierge_render_widget', 99);
+    remove_action('gobuildwp_cloud_activity_flush', 'gobuildwp_cloud_activity_flush', 10);
 }
 
 function wppilot_mcp_kill_switch_cli(): void

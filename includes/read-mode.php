@@ -240,6 +240,8 @@ function wppilot_read_mode_route_is_exempt(string $route): bool
         '/wppilot/v1/cloud/unlink',
         '/gobuildwp/v1/device/code',
         '/gobuildwp/v1/device/token',
+        '/gobuildwp/v1/cloud/profile',
+        '/gobuildwp/v1/cloud/concierge-order-status',
     ], strict: true) || str_starts_with($route, '/wppilot/v1/oauth/');
 }
 

@@ -102,13 +102,15 @@ function wppilot_handle_admin_access_exchange(WP_REST_Request $request)
         return new WP_Error('missing_admin_access_nonce', 'Missing admin access nonce.', ['status' => 401]);
     }
 
+    $transient_key = wppilot_admin_access_transient_key($token);
     /** @var mixed $payload */
-    $payload = get_transient(wppilot_admin_access_transient_key($token));
-    delete_transient(wppilot_admin_access_transient_key($token));
-
-    if (!is_array($payload)) {
+    $payload = get_transient($transient_key);
+    // Claim only a token that exists: the route is public, and claiming first wrote two option rows
+    // for every made-up token anyone sent.
+    if (!is_array($payload) || !wppilot_admin_access_claim_once($transient_key)) {
         return new WP_Error('invalid_admin_access_token', 'Invalid or expired admin access token.', ['status' => 401]);
     }
+    delete_transient($transient_key);
 
     if (!array_key_exists('nonce_hash', $payload) || !is_string($payload['nonce_hash'])) {
         return new WP_Error('invalid_admin_access_token', 'Invalid or expired admin access token.', ['status' => 401]);
@@ -178,13 +180,14 @@ function wppilot_handle_admin_access_login(WP_REST_Request $request)
         return new WP_Error('missing_admin_access_nonce', 'Missing admin access nonce.', ['status' => 401]);
     }
 
+    $nonce_key = wppilot_admin_access_login_nonce_transient_key($nonce);
     /** @var mixed $payload */
-    $payload = get_transient(wppilot_admin_access_login_nonce_transient_key($nonce));
-    delete_transient(wppilot_admin_access_login_nonce_transient_key($nonce));
-
-    if (!is_array($payload)) {
+    $payload = get_transient($nonce_key);
+    // Claim only a nonce that exists, so the public route never writes rows for made-up values.
+    if (!is_array($payload) || !wppilot_admin_access_claim_once($nonce_key)) {
         return new WP_Error('invalid_admin_access_nonce', 'Invalid or expired admin access nonce.', ['status' => 401]);
     }
+    delete_transient($nonce_key);
 
     $access = wppilot_validate_admin_access_payload($payload);
     if (is_wp_error($access)) {
@@ -192,6 +195,41 @@ function wppilot_handle_admin_access_login(WP_REST_Request $request)
     }
 
     return wppilot_create_admin_access_redirect_response($access);
+}
+
+/**
+ * Atomically claim a single-use admin-access token/nonce so concurrent requests cannot both succeed.
+ */
+function wppilot_admin_access_claim_once(string $transient_key): bool
+{
+    $claim_key = 'wppilot_aa_used_' . md5($transient_key);
+    if (function_exists('wp_using_ext_object_cache') && wp_using_ext_object_cache() && function_exists('wp_cache_add')) {
+        return wp_cache_add($claim_key, '1', 'transient', 600);
+    }
+
+    global $wpdb;
+    if (isset($wpdb) && is_object($wpdb) && isset($wpdb->options)) {
+        $inserted = $wpdb->query($wpdb->prepare(
+            "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+            '_transient_' . $claim_key,
+            '1',
+        ));
+        if ($inserted !== 1) {
+            return false;
+        }
+        $wpdb->query($wpdb->prepare(
+            "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+            '_transient_timeout_' . $claim_key,
+            (string) (time() + 600),
+        ));
+        return true;
+    }
+
+    if (get_transient($claim_key) !== false) {
+        return false;
+    }
+    set_transient($claim_key, '1', 600);
+    return true;
 }
 
 /**

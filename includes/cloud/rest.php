@@ -77,6 +77,60 @@ function wppilot_cloud_register_routes(): void
         'callback' => 'gobuildwp_cloud_rest_inventory',
         'permission_callback' => 'wppilot_cloud_rest_permission',
     ]);
+
+    register_rest_route('gobuildwp/v1', '/cloud/activity', [
+        'methods' => 'GET',
+        'callback' => 'gobuildwp_cloud_rest_get_activity',
+        'permission_callback' => 'wppilot_cloud_rest_permission',
+    ]);
+
+    register_rest_route('gobuildwp/v1', '/cloud/activity/config', [
+        'methods' => 'POST',
+        'callback' => 'gobuildwp_cloud_rest_post_activity_config',
+        'permission_callback' => 'wppilot_cloud_rest_write_permission',
+    ]);
+
+    register_rest_route('gobuildwp/v1', '/cloud/profile', [
+        'methods' => 'POST',
+        'callback' => 'gobuildwp_cloud_rest_profile',
+        'permission_callback' => 'wppilot_cloud_rest_permission',
+    ]);
+
+    register_rest_route('gobuildwp/v1', '/cloud/profile-fix', [
+        'methods' => 'POST',
+        'callback' => 'gobuildwp_cloud_rest_profile_fix',
+        'permission_callback' => 'wppilot_cloud_rest_write_permission',
+    ]);
+
+    register_rest_route('gobuildwp/v1', '/cloud/concierge/config', [
+        'methods' => 'POST',
+        'callback' => 'gobuildwp_cloud_rest_post_concierge_config',
+        'permission_callback' => 'wppilot_cloud_rest_write_permission',
+    ]);
+
+    register_rest_route('gobuildwp/v1', '/cloud/concierge-sync', [
+        'methods' => 'GET',
+        'callback' => 'gobuildwp_cloud_rest_concierge_sync',
+        'permission_callback' => 'wppilot_cloud_rest_permission',
+    ]);
+
+    register_rest_route('gobuildwp/v1', '/cloud/concierge-order-status', [
+        'methods' => 'POST',
+        'callback' => 'gobuildwp_cloud_rest_concierge_order_status',
+        'permission_callback' => 'wppilot_cloud_rest_permission',
+    ]);
+
+    register_rest_route('gobuildwp/v1', '/cloud/agentic-commerce/config', [
+        'methods' => 'POST',
+        'callback' => 'gobuildwp_cloud_rest_post_agentic_config',
+        'permission_callback' => 'wppilot_cloud_rest_write_permission',
+    ]);
+
+    register_rest_route('gobuildwp/v1', '/cloud/ucp-catalog', [
+        'methods' => 'GET',
+        'callback' => 'gobuildwp_cloud_rest_get_ucp_catalog',
+        'permission_callback' => 'wppilot_cloud_rest_permission',
+    ]);
 }
 
 /**
@@ -102,6 +156,31 @@ function wppilot_cloud_rest_permission(): bool|WP_Error
     return new WP_Error('wppilot_cloud_forbidden', __('Only the access token paired with GoBuildWP Cloud may use this route.', domain: 'wppilot'), [
         'status' => 403,
     ]);
+}
+
+/**
+ * Mutating Cloud Pro routes require the linked token, a non-readonly safety profile, and a verified Cloud signature.
+ */
+function wppilot_cloud_rest_write_permission(): bool|WP_Error
+{
+    $base = wppilot_cloud_rest_permission();
+    if ($base !== true) {
+        return $base;
+    }
+
+    if (function_exists('wppilot_cloud_safety_profile') && wppilot_cloud_safety_profile() === 'readonly') {
+        return new WP_Error('wppilot_cloud_readonly', __('The GoBuildWP Cloud token is limited to Read Only on this site.', domain: 'wppilot'), [
+            'status' => 403,
+        ]);
+    }
+
+    if (function_exists('gobuildwp_cloud_request_verified') && !gobuildwp_cloud_request_verified()) {
+        return new WP_Error('wppilot_cloud_signature_required', __('Mutating GoBuildWP Cloud requests require a verified Cloud signature.', domain: 'wppilot'), [
+            'status' => 403,
+        ]);
+    }
+
+    return true;
 }
 
 /**

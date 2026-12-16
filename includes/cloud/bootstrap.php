@@ -43,6 +43,33 @@ if (!defined('ABSPATH')) {
  */
 const WPPILOT_CLOUD_DEFAULT_URL = 'https://app.gobuildwp.com';
 
+/** Autoloaded lightweight flag bitmask so dormant Cloud Pro connectors add zero extra frontend DB queries. */
+const GOBUILDWP_CLOUD_PRO_FLAGS_OPTION = 'gobuildwp_cloud_pro_flags';
+
+function gobuildwp_cloud_pro_flag(string $key): bool
+{
+    $flags = get_option(GOBUILDWP_CLOUD_PRO_FLAGS_OPTION, null);
+    return is_array($flags) && !empty($flags[$key]);
+}
+
+function gobuildwp_cloud_pro_set_flag(string $key, bool $enabled): void
+{
+    $flags = get_option(GOBUILDWP_CLOUD_PRO_FLAGS_OPTION, []);
+    if (!is_array($flags)) {
+        $flags = [];
+    }
+    if ($enabled) {
+        $flags[$key] = true;
+    } else {
+        unset($flags[$key]);
+    }
+    if ($flags === []) {
+        delete_option(GOBUILDWP_CLOUD_PRO_FLAGS_OPTION);
+        return;
+    }
+    update_option(GOBUILDWP_CLOUD_PRO_FLAGS_OPTION, $flags, true);
+}
+
 /** The pairing record, §3.4. Not autoloaded: nothing on a front-end request reads it. */
 const WPPILOT_CLOUD_LINK_OPTION = 'wppilot_cloud_link';
 
@@ -82,6 +109,10 @@ require_once __DIR__ . '/rate-limit.php';
 require_once __DIR__ . '/request-signing.php';
 require_once __DIR__ . '/agent-pause.php';
 require_once __DIR__ . '/approvals.php';
+require_once __DIR__ . '/activity.php';
+require_once __DIR__ . '/profiler.php';
+require_once __DIR__ . '/concierge.php';
+require_once __DIR__ . '/agentic-commerce.php';
 
 add_action('admin_post_wppilot_cloud_begin', callback: 'wppilot_cloud_handle_begin');
 add_action('admin_post_wppilot_cloud_return', callback: 'wppilot_cloud_handle_return');
@@ -100,5 +131,8 @@ add_action('admin_init', callback: 'wppilot_cloud_maintain_schedule');
 add_action('upgrader_process_complete', callback: 'wppilot_cloud_on_upgrade', priority: 10, accepted_args: 2);
 wppilot_cloud_register_event_hooks();
 gobuildwp_cloud_register_inventory_hooks();
+gobuildwp_cloud_activity_register_hooks();
+gobuildwp_cloud_concierge_register_hooks();
+gobuildwp_cloud_agentic_register_hooks();
 
 add_filter('wppilot_tool_call_rate_limit', callback: 'wppilot_cloud_rate_limit', priority: 10, accepted_args: 2);

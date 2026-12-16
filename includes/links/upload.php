@@ -145,6 +145,24 @@ function wppilot_upload_link_access_error(array $payload): ?WP_Error
         if ($allowed instanceof WP_Error) {
             return $allowed;
         }
+    } else {
+        if (function_exists('wppilot_get_ability_rules')) {
+            $rules = wppilot_get_ability_rules();
+            if (($rules['wppilot/create-upload-link']['disabled'] ?? false) === true) {
+                return new WP_Error(
+                    'wppilot_ability_disabled',
+                    'The ability "wppilot/create-upload-link" is switched off in the GoBuildWP Abilities screen.',
+                    ['status' => 403],
+                );
+            }
+        }
+        if (function_exists('wppilot_effective_safety_profile') && wppilot_effective_safety_profile() !== 'developer') {
+            return new WP_Error(
+                'wppilot_safety_profile_blocked',
+                'Ability "wppilot/create-upload-link" is blocked by the active GoBuildWP safety profile.',
+                ['status' => 403],
+            );
+        }
     }
 
     return null;
