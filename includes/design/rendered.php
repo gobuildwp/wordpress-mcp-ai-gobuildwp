@@ -127,6 +127,10 @@ function session_cookies(array $cookies): array
  */
 function inspect(string $url, int $timeout = 20, array $cookies = []): array|WP_Error
 {
+    // Hosts without PHP's dom extension threw "Class DOMDocument not found" here; say so instead.
+    if (!class_exists('DOMDocument') || !class_exists('DOMXPath')) {
+        return new WP_Error('wppilot_rendered_no_dom', __('This check reads the rendered page as HTML, which needs PHP\'s DOM extension (php-xml), and this server\'s PHP does not have it. Nothing was checked. Ask the hosting provider to enable the PHP "dom" / "xml" extension; other abilities keep working without it.', domain: 'wppilot'), ['status' => 501]);
+    }
     $url = esc_url_raw($url);
     if ($url === '' || !wp_http_validate_url($url)) {
         return new WP_Error(
@@ -285,7 +289,7 @@ function inspect(string $url, int $timeout = 20, array $cookies = []): array|WP_
 /** Parse HTML without letting libxml's complaints reach the response. */
 function parse(string $html): ?DOMDocument
 {
-    if (trim($html) === '') {
+    if (trim($html) === '' || !class_exists('DOMDocument')) {
         return null;
     }
     $previous = libxml_use_internal_errors(true);

@@ -199,7 +199,17 @@ function get_post_seo(array $input): array|WP_Error
     if ($post instanceof WP_Error) {
         return $post;
     }
-    return ['post_id' => $post->ID, 'seo' => read($post->ID)];
+    $seo = read($post->ID);
+    // Pro registers this ability with include_scores, so agents send it on free sites too; refusing
+    // the field failed the whole read.
+    if (($input['include_scores'] ?? false) === true) {
+        $seo['scores'] = [
+            'seo' => (int) value('linkdex', $post->ID),
+            'readability' => (int) value('content_score', $post->ID),
+            'inclusive_language' => (int) value('inclusive_language_score', $post->ID),
+        ];
+    }
+    return ['post_id' => $post->ID, 'seo' => $seo];
 }
 
 /**

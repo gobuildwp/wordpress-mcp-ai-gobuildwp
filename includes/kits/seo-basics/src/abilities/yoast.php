@@ -31,6 +31,11 @@ if (Runtime\unclaimed('wppilot/yoast-get-post-seo')) {
             'properties' => [
                 'post_id' => ['type' => 'integer', 'description' => 'The post or page id.'],
                 'id' => ['type' => 'integer', 'description' => 'Alias for post_id.'],
+                'include_scores' => [
+                    'type' => 'boolean',
+                    'default' => false,
+                    'description' => 'Also return Yoast\'s stored SEO, readability and inclusive-language scores (0-100; 0 means Yoast has not scored the post).',
+                ],
             ],
             'additionalProperties' => false,
         ],

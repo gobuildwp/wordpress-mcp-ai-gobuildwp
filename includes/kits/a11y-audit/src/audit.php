@@ -77,6 +77,10 @@ function target(array $input): array|WP_Error
  */
 function audit_page(array $input): array|WP_Error
 {
+    $no_dom = Page::dom_unavailable();
+    if ($no_dom instanceof WP_Error) {
+        return $no_dom;
+    }
     $target = target($input);
     if ($target instanceof WP_Error) {
         return $target;

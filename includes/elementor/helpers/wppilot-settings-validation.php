@@ -97,6 +97,7 @@ function el_validate_settings(array $settings, ?array $schema): array
             $value = [$value];
         }
 
+        $value = el_direction_alias($value, $control);
         $violation = el_validate_control_value($key, $value, $control);
         if ($violation !== null) {
             $invalid[] = $violation;
@@ -112,6 +113,45 @@ function el_validate_settings(array $settings, ?array $schema): array
         'dropped' => $dropped,
         'invalid' => $invalid,
     ];
+}
+
+/**
+ * Elementor renamed direction options between releases: alignment went from
+ * left/right to start/end, and the button icon position from left/right to
+ * row/row-reverse. Agents send whichever spelling they learned, and the exact
+ * match below then refused the whole tree. When the value is not one of the
+ * control's options but a synonym of it is, use the option this Elementor
+ * actually has. Anything else is left for validation to report.
+ *
+ * @param array<string, mixed> $control
+ */
+function el_direction_alias(mixed $value, array $control): mixed
+{
+    $type = (string) ($control['t'] ?? '');
+    $raw_opts = $control['opts'] ?? null;
+    if (($type !== 'select' && $type !== 'choose') || !is_array($raw_opts) || !is_string($value) || $value === '') {
+        return $value;
+    }
+    $allowed = array_map(static fn(mixed $opt): string => (string) $opt, $raw_opts);
+    if (in_array($value, $allowed, strict: true)) {
+        return $value;
+    }
+    $synonyms = [
+        'left' => ['start', 'row', 'flex-start'],
+        'start' => ['left', 'row', 'flex-start'],
+        'flex-start' => ['start', 'left'],
+        'right' => ['end', 'row-reverse', 'flex-end'],
+        'end' => ['right', 'row-reverse', 'flex-end'],
+        'flex-end' => ['end', 'right'],
+        'row' => ['left', 'start'],
+        'row-reverse' => ['right', 'end'],
+    ];
+    foreach ($synonyms[strtolower($value)] ?? [] as $candidate) {
+        if (in_array($candidate, $allowed, strict: true)) {
+            return $candidate;
+        }
+    }
+    return $value;
 }
 
 /**

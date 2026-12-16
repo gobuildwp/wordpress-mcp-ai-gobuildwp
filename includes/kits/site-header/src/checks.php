@@ -420,6 +420,10 @@ function check_served(string $html, array $expect): array
     $findings = [];
     $images = [];
     $links = [];
+    if (!class_exists('DOMDocument') || !class_exists('DOMXPath')) {
+        // Without PHP's dom extension the served header cannot be read; report that, don't throw.
+        return ['passed' => false, 'findings' => [finding('error', 'served', '', 'The served header could not be checked: this server\'s PHP lacks the DOM extension (php-xml).', 'Ask the hosting provider to enable the PHP "dom" / "xml" extension, then check again.')], 'images' => [], 'links' => []];
+    }
     $document = new \DOMDocument();
     $previous = libxml_use_internal_errors(true);
     $loaded = $html !== '' && $document->loadHTML('<?xml encoding="utf-8"?>' . $html, LIBXML_NONET);

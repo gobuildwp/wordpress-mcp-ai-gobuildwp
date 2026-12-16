@@ -109,10 +109,27 @@ final class Page
         ];
     }
 
+    /**
+     * Some hosts build PHP without the dom extension (php-xml). Abilities that judge a parsed page
+     * refuse up front with this error rather than report on an empty tree or throw "Class DOMDocument
+     * not found" halfway through.
+     */
+    public static function dom_unavailable(): ?WP_Error
+    {
+        if (class_exists('DOMDocument') && class_exists('DOMXPath')) {
+            return null;
+        }
+        return new WP_Error(
+            'kit_dom_unavailable',
+            'This check reads the page as HTML, which needs PHP\'s DOM extension (php-xml), and this server\'s PHP does not have it. Nothing was checked. Ask the hosting provider to enable the PHP "dom" / "xml" extension; other abilities keep working without it.',
+            ['status' => 501],
+        );
+    }
+
     /** Parse HTML into a tree to walk, without letting libxml's complaints reach the response. */
     public static function parse(string $html): ?DOMDocument
     {
-        if (trim($html) === '') {
+        if (trim($html) === '' || self::dom_unavailable() !== null) {
             return null;
         }
         $previous = libxml_use_internal_errors(true);
