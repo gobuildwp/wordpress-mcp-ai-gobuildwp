@@ -1,4 +1,4 @@
-# GoBuildWP: WordPress MCP server and AI website builder for Claude, ChatGPT, Cursor and Codex
+# GoBuildWP: WordPress MCP server and AI website builder for Claude, ChatGPT, Antigravity and Cursor
 
 <!-- current-releases:start -->
 Current releases: **GoBuildWP Free 1.25.3 / Pro 1.19.1**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
