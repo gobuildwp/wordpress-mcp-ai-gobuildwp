@@ -31,13 +31,13 @@ function requested_providers(array $input): array|WP_Error|null
     if ($provider === null || $provider === '') {
         return null;
     }
-    if (!is_string($provider) || !in_array($provider, PROVIDERS, strict: true)) {
-        return new WP_Error('kit_backups_provider', sprintf('Unknown provider; use one of %s.', implode(', ', PROVIDERS)), ['status' => 400]);
+    if (!is_string($provider) || !in_array($provider, providers(), strict: true)) {
+        return new WP_Error('kit_backups_provider', sprintf('Unknown provider; use one of %s.', implode(', ', providers())), ['status' => 400]);
     }
     if (!in_array($provider, active_providers(), strict: true)) {
         return new WP_Error(
             'kit_backups_provider_inactive',
-            sprintf('%s is not active on this site. Active: %s.', LABELS[$provider], implode(', ', active_providers()) ?: 'none'),
+            sprintf('%s is not active on this site. Active: %s.', labels()[$provider], implode(', ', active_providers()) ?: 'none'),
             ['status' => 400],
         );
     }
@@ -72,7 +72,7 @@ function status(array $input = []): array|WP_Error
 
     return [
         'active_providers' => $result['active'],
-        'supported_providers' => array_values(LABELS),
+        'supported_providers' => array_values(labels()),
         'providers' => $result['providers'],
         'newest_successful_backup' => $freshest,
     ];
@@ -93,14 +93,15 @@ function list_backups(array $input = []): array|WP_Error
     $limit = isset($input['limit']) && is_int($input['limit']) ? $input['limit'] : DEFAULT_LIST_LIMIT;
     $limit = max(1, min(MAX_LIST_LIMIT, $limit));
 
+    $labels = labels();
     $out = [];
     foreach ($only ?? active_providers() as $provider) {
         try {
             /** @var list<array<string, mixed>> $backups */
             $backups = adapter($provider, 'list', $limit);
-            $out[] = ['provider' => $provider, 'label' => LABELS[$provider], 'readable' => true, 'backups' => $backups];
+            $out[] = ['provider' => $provider, 'label' => $labels[$provider], 'readable' => true, 'backups' => $backups];
         } catch (\Throwable $error) {
-            $out[] = ['provider' => $provider, 'label' => LABELS[$provider], 'readable' => false, 'error' => unreadable_reason($error), 'backups' => []];
+            $out[] = ['provider' => $provider, 'label' => $labels[$provider], 'readable' => false, 'error' => unreadable_reason($error), 'backups' => []];
         }
     }
 

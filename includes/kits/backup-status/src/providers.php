@@ -33,17 +33,50 @@ require_once __DIR__ . '/updraftplus.php';
 require_once __DIR__ . '/duplicator.php';
 require_once __DIR__ . '/backwpup.php';
 require_once __DIR__ . '/ai1wm.php';
-require_once __DIR__ . '/gobuildwp.php';
+require_once __DIR__ . '/host-backups.php';
 
-const PROVIDERS = ['gobuildwp', 'updraftplus', 'duplicator', 'backwpup', 'ai1wm'];
+/** The backup plugins this kit reads, in the order they are reported. */
+const VENDORS = ['updraftplus', 'duplicator', 'backwpup', 'ai1wm'];
 
-const LABELS = [
-    'gobuildwp' => 'GoBuildWP',
+const VENDOR_LABELS = [
     'updraftplus' => 'UpdraftPlus',
     'duplicator' => 'Duplicator',
     'backwpup' => 'BackWPup',
     'ai1wm' => 'All-in-One WP Migration',
 ];
+
+/**
+ * Every provider this kit can read: the host's own backups first when the host declares them
+ * (host-backups.php), then the vendors.
+ *
+ * @return list<string>
+ */
+function providers(): array
+{
+    $host = host_provider();
+
+    return $host !== null ? array_merge([$host['id']], VENDORS) : VENDORS;
+}
+
+/**
+ * Provider id => label, in the order of providers().
+ *
+ * @return array<string, string>
+ */
+function labels(): array
+{
+    $host = host_provider();
+
+    return $host !== null ? array_merge([$host['id'] => $host['label']], VENDOR_LABELS) : VENDOR_LABELS;
+}
+
+/**
+ * The prefix of a provider's adapter functions: the host's own backups are read by host_*().
+ */
+function adapter_prefix(string $provider): string
+{
+    return in_array($provider, VENDORS, strict: true) ? $provider : 'host';
+}
 
 /**
  * The providers whose plugin is active on this request, in a fixed order.
@@ -53,8 +86,8 @@ const LABELS = [
 function active_providers(): array
 {
     $active = [];
-    foreach (PROVIDERS as $provider) {
-        $is_active = __NAMESPACE__ . '\\' . $provider . '_active';
+    foreach (providers() as $provider) {
+        $is_active = __NAMESPACE__ . '\\' . adapter_prefix($provider) . '_active';
         if (is_callable($is_active) && $is_active() === true) {
             $active[] = $provider;
         }
@@ -71,8 +104,11 @@ function active_providers(): array
  */
 function adapter(string $provider, string $what, ...$args)
 {
-    $function = __NAMESPACE__ . '\\' . $provider . '_' . $what;
-    if (!in_array($provider, PROVIDERS, strict: true) || !is_callable($function)) {
+    if (!in_array($provider, providers(), strict: true)) {
+        throw new \RuntimeException(sprintf('No %s adapter for %s.', $what, $provider));
+    }
+    $function = __NAMESPACE__ . '\\' . adapter_prefix($provider) . '_' . $what;
+    if (!is_callable($function)) {
         throw new \RuntimeException(sprintf('No %s adapter for %s.', $what, $provider));
     }
 
@@ -164,6 +200,7 @@ function newest_first(array $records, int $limit): array
 function statuses(?array $only = null): array
 {
     $active = active_providers();
+    $labels = labels();
     $out = [];
     foreach ($active as $provider) {
         if ($only !== null && !in_array($provider, $only, strict: true)) {
@@ -172,11 +209,11 @@ function statuses(?array $only = null): array
         try {
             /** @var array<string, mixed> $status */
             $status = adapter($provider, 'status');
-            $out[] = array_merge(['provider' => $provider, 'label' => LABELS[$provider], 'readable' => true], $status);
+            $out[] = array_merge(['provider' => $provider, 'label' => $labels[$provider], 'readable' => true], $status);
         } catch (\Throwable $error) {
             $out[] = [
                 'provider' => $provider,
-                'label' => LABELS[$provider],
+                'label' => $labels[$provider],
                 'readable' => false,
                 'error' => unreadable_reason($error),
             ];

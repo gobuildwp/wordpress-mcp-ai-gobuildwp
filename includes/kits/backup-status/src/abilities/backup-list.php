@@ -17,16 +17,20 @@ if (!defined('ABSPATH')) {
 if (Runtime\unclaimed('wppilot/backup-list')) {
     wp_register_ability('wppilot/backup-list', [
         'label' => __('List Backups', domain: 'wppilot'),
-        'description' => __(
-            'Recent backups per active backup plugin, newest first: when (site timezone and UTC), result (success, failed, cancelled, running or unknown), contents, size in bytes, storage names, the label or job name, and error and warning counts where the plugin records them. GoBuildWP (provider "gobuildwp") lists the backups GoBuildWP Pro\'s Backup & Migrate made (kind is the backup mode), UpdraftPlus lists its backup sets (only the most recent has a recorded result), Duplicator its backups, BackWPup its job runs from its logs, All-in-One WP Migration (provider "ai1wm") the finished exports in its backups folder (time is when the export finished; contents are not recorded). limit applies per provider (default 20, at most 100). Never returns archive paths, file names, download links or storage credentials.',
-            domain: 'wppilot',
+        'description' => sprintf(
+            /* translators: %s: a sentence naming the host plugin's own backups, ending in ", ", or nothing. */
+            __(
+                'Recent backups per active backup plugin, newest first: when (site timezone and UTC), result (success, failed, cancelled, running or unknown), contents, size in bytes, storage names, the label or job name, and error and warning counts where the plugin records them. %sUpdraftPlus lists its backup sets (only the most recent has a recorded result), Duplicator its backups, BackWPup its job runs from its logs, All-in-One WP Migration (provider "ai1wm") the finished exports in its backups folder (time is when the export finished; contents are not recorded). limit applies per provider (default 20, at most 100). Never returns archive paths, file names, download links or storage credentials.',
+                domain: 'wppilot',
+            ),
+            host_provider()['list_description'] ?? '',
         ),
         'category' => 'backups',
         'input_schema' => [
             'type' => 'object',
             'default' => [],
             'properties' => [
-                'provider' => ['type' => 'string', 'enum' => PROVIDERS, 'description' => 'Only this provider (gobuildwp is GoBuildWP\'s own backups). Defaults to every active one.'],
+                'provider' => ['type' => 'string', 'enum' => providers(), 'description' => 'Only this provider' . (host_provider()['provider_description'] ?? '') . '. Defaults to every active one.'],
                 'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => MAX_LIST_LIMIT, 'default' => DEFAULT_LIST_LIMIT],
             ],
             'additionalProperties' => false,

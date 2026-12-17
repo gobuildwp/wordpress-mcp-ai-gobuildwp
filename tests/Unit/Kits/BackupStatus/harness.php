@@ -37,6 +37,9 @@ namespace WPPilot\Tests\Unit\Kits\BackupStatus {
 
         public bool $manage = true;
 
+        /** @var array<string, string>|null What the host answers at `backup-host-provider`. */
+        public ?array $backupProvider = null;
+
         public function id(): string
         {
             return 'test';
@@ -69,7 +72,7 @@ namespace WPPilot\Tests\Unit\Kits\BackupStatus {
 
         public function extension(string $point): mixed
         {
-            return null;
+            return $point === 'backup-host-provider' ? $this->backupProvider : null;
         }
 
         public function admin_parent_slug(): string

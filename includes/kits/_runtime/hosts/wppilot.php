@@ -187,6 +187,20 @@ final class WPPilotHost implements Host, ProfileGate
             // or a WP_Error. A dry run checks permission against what execute() would pass.
             return function_exists('wppilot_ability_permission_input') ? 'wppilot_ability_permission_input' : null;
         }
+        if ($point === 'backup-host-provider') {
+            // The backup-status kit's own provider: the .gbw.zip backups GoBuildWP Pro's Backup &
+            // Migrate makes (wppilot/site-backup-create, Pro 1.19.0+), one record per backup in this
+            // option. The id stays 'gobuildwp': GoBuildWP Cloud reads it.
+            return [
+                'id' => 'gobuildwp',
+                'label' => 'GoBuildWP',
+                'option' => 'wppilot_kit_migrate_backups',
+                'trigger_reason' => 'Start a GoBuildWP backup with wppilot/site-backup-create (GoBuildWP Pro), not wppilot/backup-trigger.',
+                'status_description' => 'GoBuildWP\'s own backups (provider "gobuildwp", made by GoBuildWP Pro\'s wppilot/site-backup-create) and ',
+                'list_description' => 'GoBuildWP (provider "gobuildwp") lists the backups GoBuildWP Pro\'s Backup & Migrate made (kind is the backup mode), ',
+                'provider_description' => ' (gobuildwp is GoBuildWP\'s own backups)',
+            ];
+        }
         if ($point === 'kit-switched-off') {
             // The Features screen (includes/features.php): kits the site owner switched off.
             return function_exists('wppilot_features_switched_off_reason') ? 'wppilot_features_switched_off_reason' : null;

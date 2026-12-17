@@ -43,6 +43,7 @@ final class BackupStatusTest extends TestCase
         Registrations::$args = [];
         Vendors::reset();
         self::$host->enabled = true;
+        self::$host->backupProvider = self::HOST_PROVIDER;
         Runtime\host(self::$host);
         $GLOBALS['updraftplus'] = new \UpdraftPlus();
         $this->savedWpdb = $GLOBALS['wpdb'] ?? null;
@@ -233,7 +234,7 @@ final class BackupStatusTest extends TestCase
         $status = B\status([]);
 
         self::assertSame(['updraftplus', 'duplicator', 'backwpup', 'ai1wm'], $status['active_providers']);
-        self::assertSame(['GoBuildWP', 'UpdraftPlus', 'Duplicator', 'BackWPup', 'All-in-One WP Migration'], $status['supported_providers']);
+        self::assertSame(['Site Backups', 'UpdraftPlus', 'Duplicator', 'BackWPup', 'All-in-One WP Migration'], $status['supported_providers']);
         self::assertSame(['provider' => 'duplicator', 'timestamp' => Vendors::$now - 7000], array_slice($status['newest_successful_backup'], 0, 2), 'Duplicator finished last');
         self::assertSame(['updraftplus'], array_column(B\status(['provider' => 'updraftplus'])['providers'], 'provider'));
 
@@ -247,9 +248,49 @@ final class BackupStatusTest extends TestCase
         }
     }
 
-    // GoBuildWP's own backups (Pro's Backup & Migrate).
+    // The host's own backups.
 
-    /** One of Pro's backup records, as wppilot/site-backup-create stores it. */
+    /** What a host that makes its own backups answers at `backup-host-provider`. */
+    private const HOST_PROVIDER = [
+        'id' => 'site',
+        'label' => 'Site Backups',
+        'option' => 'wppilot_kit_site_backups',
+        'trigger_reason' => 'Start one from the host plugin.',
+        'status_description' => 'the host\'s own backups (provider "site") and ',
+        'list_description' => 'Site Backups (provider "site") lists the host\'s own backups, ',
+        'provider_description' => ' (site is the host\'s own backups)',
+    ];
+
+    public function testTheHostProviderIsNamedInTheAbilitiesOnlyWhenTheHostDeclaresOne(): void
+    {
+        $this->registerAbilities();
+        $status = Registrations::$args['wppilot/backup-status'];
+        $list = Registrations::$args['wppilot/backup-list'];
+        self::assertStringStartsWith('Backup health for the host\'s own backups (provider "site") and each active backup plugin (', $status['description']);
+        self::assertStringContainsString('records them. Site Backups (provider "site") lists the host\'s own backups, UpdraftPlus lists', $list['description']);
+        self::assertSame(['site', 'updraftplus', 'duplicator', 'backwpup', 'ai1wm'], $status['input_schema']['properties']['provider']['enum']);
+        self::assertSame('Only this provider (site is the host\'s own backups). Defaults to every active one.', $list['input_schema']['properties']['provider']['description']);
+
+        self::$host->backupProvider = null;
+        Registrations::$args = [];
+        $this->registerAbilities();
+        $status = Registrations::$args['wppilot/backup-status'];
+        $list = Registrations::$args['wppilot/backup-list'];
+        self::assertStringStartsWith('Backup health for each active backup plugin (', $status['description']);
+        self::assertStringContainsString('records them. UpdraftPlus lists', $list['description']);
+        self::assertSame(['updraftplus', 'duplicator', 'backwpup', 'ai1wm'], $status['input_schema']['properties']['provider']['enum']);
+        self::assertSame('Only this provider. Defaults to every active one.', $list['input_schema']['properties']['provider']['description']);
+        self::assertSame(['UpdraftPlus', 'Duplicator', 'BackWPup', 'All-in-One WP Migration'], B\status([])['supported_providers']);
+        self::assertInstanceOf(WP_Error::class, B\status(['provider' => 'site']));
+    }
+
+    public function testAHostProviderThatReusesAVendorIdIsIgnored(): void
+    {
+        self::$host->backupProvider = ['id' => 'updraftplus'] + self::HOST_PROVIDER;
+        self::assertSame(['updraftplus', 'duplicator', 'backwpup', 'ai1wm'], B\providers());
+    }
+
+    /** One of the host's backup records. */
     private static function gbw(string $id, string $status, string $mode, int $created, int $completed = 0, string $error = '', int $updated = 0): array
     {
         return [
@@ -258,7 +299,7 @@ final class BackupStatusTest extends TestCase
             'staging_dir' => '/var/www/wp-content/protected/' . $id,
             'password_sealed' => 'sealed-secret',
             'mode' => $mode,
-            'label' => 'GoBuildWP Cloud',
+            'label' => 'Nightly',
             'status' => $status,
             'phase' => $status === 'running' ? 'files' : '',
             'bytes' => 5000,
@@ -269,35 +310,35 @@ final class BackupStatusTest extends TestCase
         ];
     }
 
-    public function testGoBuildWPIsInactiveUntilTheSiteHasABackup(): void
+    public function testTheHostProviderIsInactiveUntilTheSiteHasABackup(): void
     {
-        self::assertNotContains('gobuildwp', B\active_providers());
+        self::assertNotContains('site', B\active_providers());
 
-        Vendors::$options['wppilot_kit_migrate_backups'] = ['a' => self::gbw('aaaaaaaa', 'completed', 'full', Vendors::$now - 900, Vendors::$now - 600)];
+        Vendors::$options['wppilot_kit_site_backups'] = ['a' => self::gbw('aaaaaaaa', 'completed', 'full', Vendors::$now - 900, Vendors::$now - 600)];
 
-        self::assertSame('gobuildwp', B\active_providers()[0]);
+        self::assertSame('site', B\active_providers()[0]);
     }
 
-    public function testOnlyAFinishedWholeSiteGoBuildWPBackupIsTheLastSuccessfulOne(): void
+    public function testOnlyAFinishedWholeSiteHostBackupIsTheLastSuccessfulOne(): void
     {
-        Vendors::$options['wppilot_kit_migrate_backups'] = [
+        Vendors::$options['wppilot_kit_site_backups'] = [
             'full1' => self::gbw('full0001', 'completed', 'full', Vendors::$now - 9000, Vendors::$now - 8000),
             'db1' => self::gbw('dbonly01', 'completed', 'database', Vendors::$now - 500, Vendors::$now - 400),
             'bad' => ['backup_id' => 'broken'],
         ];
 
-        $status = B\status(['provider' => 'gobuildwp']);
+        $status = B\status(['provider' => 'site']);
         $provider = $status['providers'][0];
 
         self::assertTrue($provider['readable']);
-        self::assertSame('GoBuildWP', $provider['label']);
+        self::assertSame('Site Backups', $provider['label']);
         self::assertSame('dbonly01', $provider['last_backup']['id'], 'the newest record is the last backup');
         self::assertSame('full0001', $provider['last_successful_backup']['id'], 'a database-only archive cannot restore the site');
-        self::assertSame(['provider' => 'gobuildwp', 'timestamp' => Vendors::$now - 8000], array_slice($status['newest_successful_backup'], 0, 2), 'counted from when it finished');
+        self::assertSame(['provider' => 'site', 'timestamp' => Vendors::$now - 8000], array_slice($status['newest_successful_backup'], 0, 2), 'counted from when it finished');
         self::assertSame(['db', 'files'], $provider['last_successful_backup']['contents']);
         self::assertSame('finished', $provider['export']['state']);
-        self::assertFalse($provider['trigger']['supported']);
-        self::assertCount(2, B\list_backups(['provider' => 'gobuildwp'])['providers'][0]['backups'], 'a record without a start time is not listed');
+        self::assertSame([false, 'Start one from the host plugin.'], [$provider['trigger']['supported'], $provider['trigger']['reason']]);
+        self::assertCount(2, B\list_backups(['provider' => 'site'])['providers'][0]['backups'], 'a record without a start time is not listed');
 
         $json = (string) json_encode([$status, B\list_backups([])]);
         self::assertStringNotContainsString('.gbw.zip', $json);
@@ -305,18 +346,18 @@ final class BackupStatusTest extends TestCase
         self::assertStringNotContainsString('/protected/', $json);
     }
 
-    public function testARunningGoBuildWPBackupAndOneThatFailedOrStalled(): void
+    public function testARunningHostBackupAndOneThatFailedOrStalled(): void
     {
-        Vendors::$options['wppilot_kit_migrate_backups'] = ['r' => self::gbw('running1', 'running', 'full', Vendors::$now - 120, 0, '', Vendors::$now - 30)];
+        Vendors::$options['wppilot_kit_site_backups'] = ['r' => self::gbw('running1', 'running', 'full', Vendors::$now - 120, 0, '', Vendors::$now - 30)];
         $provider = B\status([])['providers'][0];
         self::assertTrue($provider['running']['running']);
         self::assertSame(['state' => 'running', 'step' => 'files'], ['state' => $provider['export']['state'], 'step' => $provider['export']['step']]);
         self::assertNull($provider['last_successful_backup']);
 
-        Vendors::$options['wppilot_kit_migrate_backups'] = ['r' => self::gbw('running1', 'running', 'full', Vendors::$now - 3600, 0, '', Vendors::$now - 1200)];
+        Vendors::$options['wppilot_kit_site_backups'] = ['r' => self::gbw('running1', 'running', 'full', Vendors::$now - 3600, 0, '', Vendors::$now - 1200)];
         self::assertSame('stalled', B\status([])['providers'][0]['export']['state']);
 
-        Vendors::$options['wppilot_kit_migrate_backups'] = ['f' => self::gbw('failed01', 'failed', 'full', Vendors::$now - 300, 0, 'Disk full', Vendors::$now - 200)];
+        Vendors::$options['wppilot_kit_site_backups'] = ['f' => self::gbw('failed01', 'failed', 'full', Vendors::$now - 300, 0, 'Disk full', Vendors::$now - 200)];
         $provider = B\status([])['providers'][0];
         self::assertFalse($provider['running']['running']);
         self::assertSame(['failed', 'Disk full'], [$provider['export']['state'], $provider['export']['reason']]);
@@ -324,16 +365,16 @@ final class BackupStatusTest extends TestCase
         self::assertNull(B\status([])['newest_successful_backup']);
     }
 
-    public function testANewerGoBuildWPBackupIsTheNewestAcrossProviders(): void
+    public function testANewerHostBackupIsTheNewestAcrossProviders(): void
     {
         $this->seedUpdraftPlus();
         $this->seedDuplicator();
-        Vendors::$options['wppilot_kit_migrate_backups'] = ['g' => self::gbw('newest01', 'completed', 'incremental', Vendors::$now - 200, Vendors::$now - 100)];
+        Vendors::$options['wppilot_kit_site_backups'] = ['g' => self::gbw('newest01', 'completed', 'incremental', Vendors::$now - 200, Vendors::$now - 100)];
 
         $status = B\status([]);
 
-        self::assertSame('gobuildwp', $status['active_providers'][0]);
-        self::assertSame(['provider' => 'gobuildwp', 'timestamp' => Vendors::$now - 100], array_slice($status['newest_successful_backup'], 0, 2));
+        self::assertSame('site', $status['active_providers'][0]);
+        self::assertSame(['provider' => 'site', 'timestamp' => Vendors::$now - 100], array_slice($status['newest_successful_backup'], 0, 2));
     }
 
     // All-in-One WP Migration.

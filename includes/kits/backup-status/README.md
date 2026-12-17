@@ -56,6 +56,11 @@ same name keeps it.
 
 `Runtime\can_run()` plus `manage_options`, and `Runtime\unclaimed()` (runtime 1.2).
 
+Optional: a host that makes backups of its own can list them as a provider by answering the
+`backup-host-provider` extension point with its provider id, label, the option holding its
+backup records and the phrases its ability descriptions use. `src/host-backups.php` documents the
+shape. A host that answers null (the standalone host does) gets the four vendors only.
+
 <!-- kit-export:omit -->
 Inside GoBuildWP this kit carries the two reads GoBuildWP Pro 1.10.0's `backups` kit registered;
 Pro keeps `wppilot/backup-trigger` and its fresh-backup gate. The output is kept identical to
