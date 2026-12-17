@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.25.2
+Stable tag: 1.25.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,13 @@ To rebuild it from source:
 The PHP dependencies under `vendor/` are installed with `composer install --no-dev` from the included `composer.json`.
 
 == Changelog ==
+
+= 1.25.3 =
+* New: a site connected to GoBuildWP Cloud can use four optional Cloud features: an off-site activity log of wp-admin changes, an on-demand profiler for autoloaded options, scheduled tasks and plugin load (Cloud can switch autoload off for a non-core option, put it back, or clear a stray scheduled task), a visitor chat concierge on the front end, and an agentic commerce catalog at /.well-known/ucp. Each needs a GoBuildWP Cloud account whose plan includes it, does nothing until it is turned on from Cloud, cannot be turned on while MCP access is off, read mode is on, agents are paused or the Cloud token is Read Only, and switches off when the site is disconnected.
+* Fixed: the public admin-access link endpoints stored a row for every made-up token sent to them. They now check the token exists before using it, and a made-up one gets an error without anything being written.
+* Fixed: the accessibility audit, rendered-page check and site header check failed with "Class DOMDocument not found" on hosts whose PHP has no DOM extension (php-xml). They now say the extension is missing and that nothing was checked.
+* Fixed: reading a post's Yoast SEO fields failed when the agent asked for scores, which GoBuildWP Pro offers. Free now accepts the request and returns Yoast's stored SEO, readability and inclusive-language scores.
+* Fixed: Elementor renamed some direction options between versions (left/right to start/end, button icon left/right to row/row-reverse), and an agent using the other spelling failed the whole page. GoBuildWP now uses the spelling the installed Elementor expects.
 
 = 1.25.2 =
 * New: backups made with GoBuildWP Pro's own Backup & Migrate now count as the site's backups: the backup status and list read them, safe updates that require a recent backup accept them, and GoBuildWP Cloud can back a site up with GoBuildWP before updating it.
@@ -381,6 +388,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.25.3 =
+Optional GoBuildWP Cloud features (activity log, profiler, concierge, agentic commerce catalog), fixes for hosts without PHP's DOM extension, and Elementor direction spellings.
 
 = 1.25.2 =
 GoBuildWP's own backups now count for safe updates and GoBuildWP Cloud; Cloud skips updates that need a newer PHP than the site has.
