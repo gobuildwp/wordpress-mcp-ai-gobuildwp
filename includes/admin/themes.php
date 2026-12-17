@@ -29,41 +29,252 @@ const WPPILOT_THEMES_PAGE = 'wppilot-themes';
 /**
  * The free themes, with every field checked and every URL limited to http(s).
  *
- * @return array<string, array{slug: string, name: string, description: string, summary: string, version: string, type: string, requires_wp: string, requires_php: string, tested_wp: string, screenshot: string, demo_url: string, download_url: string}>
+ * @return array<string, array{slug: string, name: string, package_name: string, description: string, summary: string, version: string, type: string, requires_wp: string, requires_php: string, tested_wp: string, screenshot: string, demo_url: string, download_url: string}>
  */
 function wppilot_free_themes(): array
 {
+    // Same themes, names, versions and links as gobuildwp.com/themes (website lib/free-themes.ts and
+    // its generated build data). Downloads go through GoBuildWP Cloud, which asks for a free
+    // account first; the zip installs into a folder named after the slug.
+    $asset = static fn(string $slug): string => (string) WPPILOT_PLUGIN_URL . 'assets/themes/' . $slug . '.webp';
     $themes = [
         'aetheris-saas' => [
-            'name' => 'Aetheris SaaS',
-            'summary' => __('Animated landing pages for software and AI startups.', domain: 'wppilot'),
-            'description' => __('Premium animated SaaS and AI Startup WordPress block theme powered by native FSE blocks, GSAP ScrollTrigger choreography, Interactivity API, and GoBuildWP MCP support.', domain: 'wppilot'),
+            'name' => __('AI Startup', domain: 'wppilot'),
+            'package_name' => 'Aetheris SaaS',
+            'summary' => __('AI startups and SaaS products launching a marketing site.', domain: 'wppilot'),
+            'description' => __('A dark, animated block theme for AI and SaaS startups: indigo and cyan on near-black, a product dashboard mockup, a billing switch on pricing and 30 starter pages.', domain: 'wppilot'),
             'version' => '1.0.0',
             'type' => 'block',
             'requires_wp' => '6.7',
             'requires_php' => '8.0',
             'tested_wp' => '7.2',
-            // No real screenshot yet: the theme's own screenshot.png is a wireframe, so the
-            // card shows the neutral tile instead.
-            'screenshot' => '',
-            // No demo page is published on gobuildwp.com yet (/themes/aetheris-saas is a
-            // 404), so the demo button and link stay hidden until one returns 200.
-            'demo_url' => '',
-            'download_url' => '',
+            'screenshot' => $asset('aetheris-saas'),
+            'demo_url' => 'https://demo.gobuildwp.com/aetheris-saas/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/aetheris-saas',
+        ],
+        'brightside-cleaning' => [
+            'name' => __('Cleaning Company', domain: 'wppilot'),
+            'package_name' => 'Brightside Cleaning',
+            'summary' => __('Home and office cleaning companies.', domain: 'wppilot'),
+            'description' => __('A bright blue, navy and citrus theme for home and office cleaners, with a price estimator in the hero, room-by-room checklists, a pricing table and a quote form.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('brightside-cleaning'),
+            'demo_url' => 'https://demo.gobuildwp.com/brightside-cleaning/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/brightside-cleaning',
+        ],
+        'ferrous-atelier' => [
+            'name' => __('Construction Firm', domain: 'wppilot'),
+            'package_name' => 'Ferrous Atelier',
+            'summary' => __('Construction, architecture and engineering firms.', domain: 'wppilot'),
+            'description' => __('A construction and architecture theme laid out as a drawing set: a sheet index rail, title blocks, a section-cut hero, live site progress and a project map.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('ferrous-atelier'),
+            'demo_url' => 'https://demo.gobuildwp.com/ferrous-atelier/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/ferrous-atelier',
+        ],
+        'halden-meridian' => [
+            'name' => __('Consulting Firm', domain: 'wppilot'),
+            'package_name' => 'Halden Meridian',
+            'summary' => __('Strategy, management consulting and advisory firms.', domain: 'wppilot'),
+            'description' => __('A white, navy and ultramarine consulting theme set out like an annual report, with an interactive value chart, board questions, a sector heatmap and case studies.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('halden-meridian'),
+            'demo_url' => 'https://demo.gobuildwp.com/halden-meridian/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/halden-meridian',
+        ],
+        'volta-studio' => [
+            'name' => __('Creative Agency', domain: 'wppilot'),
+            'package_name' => 'Volta Studio',
+            'summary' => __('Creative, branding and digital product agencies.', domain: 'wppilot'),
+            'description' => __('An ultramarine and hot magenta agency theme that opens on a draggable wall of projects, with a scroll-driven showcase, a sortable project index and a floating bottom menu.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('volta-studio'),
+            'demo_url' => 'https://demo.gobuildwp.com/volta-studio/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/volta-studio',
+        ],
+        'solace-clinic' => [
+            'name' => __('Dental & Skin Clinic', domain: 'wppilot'),
+            'package_name' => 'Solace Clinic',
+            'summary' => __('Private dental, medical and skin clinics.', domain: 'wppilot'),
+            'description' => __('A deep teal and saffron theme for private dental, medical and skin clinics, opening on a What brings you in? selector, with clinician tabs, a first-visit timeline and plain fees.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('solace-clinic'),
+            'demo_url' => 'https://demo.gobuildwp.com/solace-clinic/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/solace-clinic',
+        ],
+        'maya-okonkwo' => [
+            'name' => __('Designer Portfolio', domain: 'wppilot'),
+            'package_name' => 'Maya Okonkwo',
+            'summary' => __('Freelance product designers and front-end developers.', domain: 'wppilot'),
+            'description' => __('A white, ink and signal-green portfolio theme laid out like a README, with a typing headline, a filterable work grid, case study pages and a printable CV.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('maya-okonkwo'),
+            'demo_url' => 'https://demo.gobuildwp.com/maya-okonkwo/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/maya-okonkwo',
+        ],
+        'tessel' => [
+            'name' => __('Digital Agency', domain: 'wppilot'),
+            'package_name' => 'Tessel',
+            'summary' => __('Independent digital, design and branding agencies.', domain: 'wppilot'),
+            'description' => __('A white and ink agency theme with blue, orange, yellow and green tiles, an interactive three.js tile-wall hero and 36 starter pages.', domain: 'wppilot'),
+            'version' => '1.0.1',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.1',
+            'screenshot' => $asset('tessel'),
+            'demo_url' => 'https://demo.gobuildwp.com/tessel/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/tessel',
+        ],
+        'petal-stem' => [
+            'name' => __('Florist', domain: 'wppilot'),
+            'package_name' => 'Petal & Stem',
+            'summary' => __('Independent florists, flower shops and wedding florists.', domain: 'wppilot'),
+            'description' => __('A bright florist theme in forest green, fuchsia and marigold, with arched bouquet photos, bouquet size pickers, a delivery-day checker and swing-tag subscriptions.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('petal-stem'),
+            'demo_url' => 'https://demo.gobuildwp.com/petal-stem/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/petal-stem',
+        ],
+        'tempo-athletic' => [
+            'name' => __('Gym & Fitness', domain: 'wppilot'),
+            'package_name' => 'Tempo Athletic Club',
+            'summary' => __('Gyms, boutique fitness studios and training clubs.', domain: 'wppilot'),
+            'description' => __('A black, white and red theme for gyms and boutique studios, with a next-class countdown, an intensity slider, a filterable weekly timetable, a coach rail and membership plans.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('tempo-athletic'),
+            'demo_url' => 'https://demo.gobuildwp.com/tempo-athletic/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/tempo-athletic',
+        ],
+        'ashcombe-rowe' => [
+            'name' => __('Law Firm', domain: 'wppilot'),
+            'package_name' => 'Ashcombe & Rowe',
+            'summary' => __('Solicitors, law firms and small legal practices.', domain: 'wppilot'),
+            'description' => __('An editorial law firm theme in paper, ink and oxblood: a specimen client letter with margin notes, tabbed case files and a fees table that switches VAT on and off.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('ashcombe-rowe'),
+            'demo_url' => 'https://demo.gobuildwp.com/ashcombe-rowe/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/ashcombe-rowe',
+        ],
+        'noa-lindqvist' => [
+            'name' => __('Photographer', domain: 'wppilot'),
+            'package_name' => 'Noa Lindqvist',
+            'summary' => __('Wedding, portrait and travel photographers.', domain: 'wppilot'),
+            'description' => __('A white, ink and cobalt violet portfolio for wedding, portrait and travel photographers, with a filterable contact sheet, a full-screen lightbox, photo stories and a date-check form.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('noa-lindqvist'),
+            'demo_url' => 'https://demo.gobuildwp.com/noa-lindqvist/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/noa-lindqvist',
+        ],
+        'voltline-trades' => [
+            'name' => __('Plumber & Electrician', domain: 'wppilot'),
+            'package_name' => 'Voltline Trades',
+            'summary' => __('Plumbers, electricians, heating engineers and emergency trade services.', domain: 'wppilot'),
+            'description' => __('A high-contrast white, black and safety-orange theme for plumbers, electricians and heating engineers, with a problem picker, call-out fees, a coverage map and job booking.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('voltline-trades'),
+            'demo_url' => 'https://demo.gobuildwp.com/voltline-trades/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/voltline-trades',
+        ],
+        'corvane' => [
+            'name' => __('Renovation Studio', domain: 'wppilot'),
+            'package_name' => 'Corvane',
+            'summary' => __('Architects, renovation and home-improvement studios.', domain: 'wppilot'),
+            'description' => __('A deep green, ivory and brass theme for architects and renovation studios, with arched image frames, serif display type and before/after comparisons.', domain: 'wppilot'),
+            'version' => '1.0.1',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.1',
+            'screenshot' => $asset('corvane'),
+            'demo_url' => 'https://demo.gobuildwp.com/corvane/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/corvane',
         ],
         'barograph' => [
-            'name' => 'Barograph',
-            'summary' => __('A dark and light B2B SaaS theme drawn like a weather chart.', domain: 'wppilot'),
-            'description' => __('High-craft dark and light B2B SaaS block theme inspired by synoptic weather charts, with interactive isobar canvases, SVG forecast charts, GSAP scroll choreography, custom editable Gutenberg blocks, and a unified admin panel.', domain: 'wppilot'),
+            'name' => __('SaaS Analytics', domain: 'wppilot'),
+            'package_name' => 'Barograph',
+            'summary' => __('B2B SaaS and revenue or analytics software sites.', domain: 'wppilot'),
+            'description' => __('A dark-first SaaS theme drawn like a synoptic weather chart: isobar lines, pressure readings and a forecast chart, with a light mode toggle in the header.', domain: 'wppilot'),
+            'version' => '1.0.1',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.1',
+            'screenshot' => $asset('barograph'),
+            'demo_url' => 'https://demo.gobuildwp.com/barograph/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/barograph',
+        ],
+        'kindred-therapy' => [
+            'name' => __('Therapist', domain: 'wppilot'),
+            'package_name' => 'Kindred Therapy',
+            'summary' => __('Therapists, counsellors and small psychotherapy practices.', domain: 'wppilot'),
+            'description' => __('A quiet aubergine and lilac theme for counselling practices, with a breathing orb, a feelings word field, a three-question therapist matcher and a sliding-scale fee slider.', domain: 'wppilot'),
             'version' => '1.0.0',
             'type' => 'block',
             'requires_wp' => '6.7',
             'requires_php' => '8.0',
             'tested_wp' => '7.2',
-            'screenshot' => (string) WPPILOT_PLUGIN_URL . 'assets/themes/barograph.jpg',
-            // No demo page is published on gobuildwp.com yet (/themes/barograph is a 404).
-            'demo_url' => '',
-            'download_url' => '',
+            'screenshot' => $asset('kindred-therapy'),
+            'demo_url' => 'https://demo.gobuildwp.com/kindred-therapy/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/kindred-therapy',
+        ],
+        'wagtail-vet' => [
+            'name' => __('Vet Clinic', domain: 'wppilot'),
+            'package_name' => 'Wagtail Veterinary',
+            'summary' => __('Veterinary clinics, animal hospitals and independent vet practices.', domain: 'wppilot'),
+            'description' => __('A green and pink vet clinic theme with illustrated pets peeking into the hero, a 24/7 emergency strip, species tabs, a health plan builder and a drag rail of vet polaroids.', domain: 'wppilot'),
+            'version' => '1.0.0',
+            'type' => 'block',
+            'requires_wp' => '6.7',
+            'requires_php' => '8.0',
+            'tested_wp' => '7.2',
+            'screenshot' => $asset('wagtail-vet'),
+            'demo_url' => 'https://demo.gobuildwp.com/wagtail-vet/',
+            'download_url' => 'https://app.gobuildwp.com/themes/download/wagtail-vet',
         ],
     ];
 
@@ -71,7 +282,8 @@ function wppilot_free_themes(): array
      * Filter the free themes shown under Build > Themes and on Home.
      *
      * Keys are theme slugs (the folder name the theme installs into). Each entry may set
-     * name, summary, description, version, type ('block' or 'classic'), requires_wp,
+     * name, package_name (the name WordPress shows once it is installed), summary, description,
+     * version, type ('block' or 'classic'), requires_wp,
      * requires_php, tested_wp, screenshot, demo_url and download_url. URLs other than
      * http(s) are dropped; an empty download_url shows "Download link coming soon".
      *
@@ -98,6 +310,7 @@ function wppilot_free_themes(): array
         $clean[$slug] = [
             'slug' => $slug,
             'name' => $name,
+            'package_name' => $text('package_name'),
             'summary' => $text('summary'),
             'description' => $text('description'),
             'version' => $text('version'),
@@ -245,6 +458,8 @@ function wppilot_themes_actions(array $theme, bool $with_hint = false): void
     </div>
     <?php if ($with_hint && $state === '' && $theme['download_url'] !== '') { ?>
         <p class="gbw-theme-hint"><?php
+            esc_html_e('Downloading needs a free GoBuildWP account: sign in or register and the download starts.', domain: 'wppilot');
+            echo ' ';
             if (current_user_can('upload_themes')) {
                 printf(
                     /* translators: %s: link to the theme upload screen */
@@ -388,6 +603,9 @@ function wppilot_themes_render_detail(?array $theme): void
                     <p class="wppilot-muted"><?php echo esc_html($theme['description']); ?></p>
                 <?php } ?>
                 <dl class="gbw-facts">
+                    <?php if ($theme['package_name'] !== '' && $theme['package_name'] !== $theme['name']) { ?>
+                        <div><dt><?php esc_html_e('Installs as', domain: 'wppilot'); ?></dt><dd><?php echo esc_html($theme['package_name']); ?></dd></div>
+                    <?php } ?>
                     <div><dt><?php esc_html_e('Kind', domain: 'wppilot'); ?></dt><dd><?php echo esc_html($theme['type'] === 'block' ? __('Block theme', domain: 'wppilot') : __('Classic theme', domain: 'wppilot')); ?></dd></div>
                     <?php if ($theme['version'] !== '') { ?>
                         <div><dt><?php esc_html_e('Version', domain: 'wppilot'); ?></dt><dd class="gbw-num"><?php echo esc_html($theme['version']); ?></dd></div>

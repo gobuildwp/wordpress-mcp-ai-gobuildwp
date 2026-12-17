@@ -74,6 +74,8 @@ function register(): void
         add_filter('wppilot_nav_map', __NAMESPACE__ . '\\register_nav');
         add_action('admin_post_' . RUN_NOW_ACTION, __NAMESPACE__ . '\\handle_run_now');
         add_action('admin_page_access_denied', __NAMESPACE__ . '\\redirect_legacy_page');
+        // WordPress 7.2+ reports an unregistered slug as "does not exist" before any access check.
+        add_action('wp_admin_page_not_found', __NAMESPACE__ . '\\redirect_legacy_page');
     }
 }
 

@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.25.3
+Stable tag: 1.25.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,10 @@ To rebuild it from source:
 The PHP dependencies under `vendor/` are installed with `composer install --no-dev` from the included `composer.json`.
 
 == Changelog ==
+
+= 1.25.4 =
+* New: GoBuildWP > Build > Themes lists all 17 free GoBuildWP themes, each with its screenshot, live demo and download link, under the same names as on gobuildwp.com/themes. Before, it showed two themes with no demo or download. Downloading needs a free GoBuildWP account.
+* Fixed: on WordPress 7.2, opening the old Routines page address ended on "The requested page does not exist." instead of moving to the new page.
 
 = 1.25.3 =
 * New: a site connected to GoBuildWP Cloud can use four optional Cloud features: an off-site activity log of wp-admin changes, an on-demand profiler for autoloaded options, scheduled tasks and plugin load (Cloud can switch autoload off for a non-core option, put it back, or clear a stray scheduled task), a visitor chat concierge on the front end, and an agentic commerce catalog at /.well-known/ucp. Each needs a GoBuildWP Cloud account whose plan includes it, does nothing until it is turned on from Cloud, cannot be turned on while MCP access is off, read mode is on, agents are paused or the Cloud token is Read Only, and switches off when the site is disconnected.
@@ -388,6 +392,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.25.4 =
+All 17 free GoBuildWP themes on the Themes screen, with demos and downloads, and a fix for an old page address on WordPress 7.2.
 
 = 1.25.3 =
 Optional GoBuildWP Cloud features (activity log, profiler, concierge, agentic commerce catalog), fixes for hosts without PHP's DOM extension, and Elementor direction spellings.
