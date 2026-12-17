@@ -7,8 +7,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T20:56:13+00:00\n"
-"Project-Id-Version: GoBuildWP 1.25.3\n"
+"POT-Creation-Date: 2026-12-17T20:55:49+00:00\n"
+"Project-Id-Version: GoBuildWP 1.25.4\n"
 "Report-Msgid-Bugs-To: https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/issues\n"
 "X-Domain: wppilot\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -438,7 +438,7 @@ msgstr ""
 #: includes/admin/request-log.php:53
 #: includes/admin/request-log.php:85
 #: includes/admin/screens.php:934
-#: includes/admin/themes.php:292
+#: includes/admin/themes.php:507
 #: includes/design/admin.php:169
 #: includes/ledger-chain.php:419
 #: includes/ledger-chain.php:436
@@ -1470,7 +1470,7 @@ msgid "None found"
 msgstr ""
 
 #: includes/admin/backups.php:167
-#: includes/admin/routines.php:251
+#: includes/admin/routines.php:253
 msgid "Running now"
 msgstr ""
 
@@ -1738,7 +1738,7 @@ msgid "Any"
 msgstr ""
 
 #: includes/admin/changes/templates/list.php:94
-#: includes/admin/themes.php:391
+#: includes/admin/themes.php:609
 msgid "Kind"
 msgstr ""
 
@@ -1849,7 +1849,7 @@ msgstr ""
 #: includes/admin/changes/templates/list.php:293
 #: includes/admin/connect/passwords.php:413
 #: includes/admin/connect/tokens-panel.php:492
-#: includes/admin/routines.php:205
+#: includes/admin/routines.php:207
 msgid "Actions"
 msgstr ""
 
@@ -4271,8 +4271,8 @@ msgid "Block notes"
 msgstr ""
 
 #: includes/admin/features.php:64
-#: includes/admin/themes.php:277
-#: includes/admin/themes.php:391
+#: includes/admin/themes.php:492
+#: includes/admin/themes.php:609
 msgid "Block theme"
 msgstr ""
 
@@ -4457,7 +4457,7 @@ msgstr ""
 
 #: includes/admin/features.php:194
 #: includes/admin/home.php:801
-#: includes/admin/themes.php:278
+#: includes/admin/themes.php:493
 msgid "Free"
 msgstr ""
 
@@ -5086,7 +5086,7 @@ msgid "Free themes"
 msgstr ""
 
 #: includes/admin/home.php:1000
-#: includes/admin/themes.php:342
+#: includes/admin/themes.php:557
 msgid "All themes"
 msgstr ""
 
@@ -5298,9 +5298,9 @@ msgid "Chat"
 msgstr ""
 
 #: includes/admin/nav.php:196
-#: includes/admin/themes.php:173
-#: includes/admin/themes.php:174
-#: includes/admin/themes.php:306
+#: includes/admin/themes.php:386
+#: includes/admin/themes.php:387
+#: includes/admin/themes.php:521
 msgid "Themes"
 msgstr ""
 
@@ -5542,139 +5542,139 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: includes/admin/routines.php:92
-#: includes/admin/routines.php:93
-#: includes/admin/routines.php:109
-#: includes/admin/routines.php:182
+#: includes/admin/routines.php:94
+#: includes/admin/routines.php:95
+#: includes/admin/routines.php:111
+#: includes/admin/routines.php:184
 msgid "Routines"
 msgstr ""
 
-#: includes/admin/routines.php:137
+#: includes/admin/routines.php:139
 msgid "You are not allowed to run GoBuildWP routines."
 msgstr ""
 
-#: includes/admin/routines.php:159
+#: includes/admin/routines.php:161
 msgid "A run of this routine is already in progress."
 msgstr ""
 
-#: includes/admin/routines.php:160
+#: includes/admin/routines.php:162
 msgid "A run of this routine is already queued."
 msgstr ""
 
-#: includes/admin/routines.php:161
+#: includes/admin/routines.php:163
 msgid "This routine was run by hand less than 10 minutes ago. Try again later."
 msgstr ""
 
-#: includes/admin/routines.php:162
+#: includes/admin/routines.php:164
 msgid "That routine no longer exists."
 msgstr ""
 
-#: includes/admin/routines.php:163
+#: includes/admin/routines.php:165
 msgid "The run could not be queued."
 msgstr ""
 
-#: includes/admin/routines.php:170
+#: includes/admin/routines.php:172
 msgid "You are not allowed to view GoBuildWP routines."
 msgstr ""
 
-#: includes/admin/routines.php:183
+#: includes/admin/routines.php:185
 msgid "Audits this site runs by itself on a schedule, with no agent connected. They only read the site. An agent creates and edits them with wppilot/routines-save."
 msgstr ""
 
-#: includes/admin/routines.php:188
+#: includes/admin/routines.php:190
 msgid "Run queued. It starts on the next WP-Cron tick; reload this page to see it finish."
 msgstr ""
 
-#: includes/admin/routines.php:195
+#: includes/admin/routines.php:197
 msgid "No routines yet. Ask your agent to set one up, for example a weekly accessibility and content audit."
 msgstr ""
 
-#: includes/admin/routines.php:200
+#: includes/admin/routines.php:202
 msgid "Routine"
 msgstr ""
 
-#: includes/admin/routines.php:201
+#: includes/admin/routines.php:203
 msgid "Audits"
 msgstr ""
 
-#: includes/admin/routines.php:202
+#: includes/admin/routines.php:204
 msgid "Schedule"
 msgstr ""
 
-#: includes/admin/routines.php:203
+#: includes/admin/routines.php:205
 msgid "Next run"
 msgstr ""
 
-#: includes/admin/routines.php:204
+#: includes/admin/routines.php:206
 msgid "Last result"
 msgstr ""
 
-#: includes/admin/routines.php:215
+#: includes/admin/routines.php:217
 msgid "Paused"
 msgstr ""
 
-#: includes/admin/routines.php:229
+#: includes/admin/routines.php:231
 msgid "Run now"
 msgstr ""
 
-#: includes/admin/routines.php:254
+#: includes/admin/routines.php:256
 msgid "Queued"
 msgstr ""
 
-#: includes/admin/routines.php:258
+#: includes/admin/routines.php:260
 msgid "Not run yet"
 msgstr ""
 
 #. translators: 1: run status, 2: time, 3: number of open issues
-#: includes/admin/routines.php:262
+#: includes/admin/routines.php:264
 #, php-format
 msgid "%1$s %2$s: %3$d open"
 msgstr ""
 
 #. translators: 1: new issues, 2: resolved issues
-#: includes/admin/routines.php:270
+#: includes/admin/routines.php:272
 #, php-format
 msgid ", %1$d new, %2$d resolved"
 msgstr ""
 
 #. translators: %s: routine label
-#: includes/admin/routines.php:287
+#: includes/admin/routines.php:289
 #, php-format
 msgid "Recent runs of %s"
 msgstr ""
 
-#: includes/admin/routines.php:291
+#: includes/admin/routines.php:293
 msgid "No runs yet."
 msgstr ""
 
-#: includes/admin/routines.php:299
+#: includes/admin/routines.php:301
 msgid "run on request"
 msgstr ""
 
-#: includes/admin/routines.php:299
+#: includes/admin/routines.php:301
 msgid "scheduled"
 msgstr ""
 
 #. translators: 1: new, 2: resolved, 3: changed
-#: includes/admin/routines.php:311
+#: includes/admin/routines.php:313
 #, php-format
 msgid "Since the run before: %1$d new, %2$d resolved, %3$d changed in count."
 msgstr ""
 
-#: includes/admin/routines.php:315
+#: includes/admin/routines.php:317
 msgid "(approximate)"
 msgstr ""
 
-#: includes/admin/routines.php:316
+#: includes/admin/routines.php:318
 #: includes/chat/editor-drawer.php:138
 msgid "New"
 msgstr ""
 
-#: includes/admin/routines.php:316
+#: includes/admin/routines.php:318
 msgid "Resolved"
 msgstr ""
 
-#: includes/admin/routines.php:329
+#: includes/admin/routines.php:331
 msgid "First run: the next one will be compared with it."
 msgstr ""
 
@@ -6536,182 +6536,378 @@ msgstr ""
 msgid "Remove the saved key"
 msgstr ""
 
-#: includes/admin/themes.php:39
-msgid "Animated landing pages for software and AI startups."
+#: includes/admin/themes.php:42
+msgid "AI Startup"
 msgstr ""
 
-#: includes/admin/themes.php:40
-msgid "Premium animated SaaS and AI Startup WordPress block theme powered by native FSE blocks, GSAP ScrollTrigger choreography, Interactivity API, and GoBuildWP MCP support."
+#: includes/admin/themes.php:44
+msgid "AI startups and SaaS products launching a marketing site."
+msgstr ""
+
+#: includes/admin/themes.php:45
+msgid "A dark, animated block theme for AI and SaaS startups: indigo and cyan on near-black, a product dashboard mockup, a billing switch on pricing and 30 starter pages."
 msgstr ""
 
 #: includes/admin/themes.php:56
-msgid "A dark and light B2B SaaS theme drawn like a weather chart."
+msgid "Cleaning Company"
 msgstr ""
 
-#: includes/admin/themes.php:57
-msgid "High-craft dark and light B2B SaaS block theme inspired by synoptic weather charts, with interactive isobar canvases, SVG forecast charts, GSAP scroll choreography, custom editable Gutenberg blocks, and a unified admin panel."
+#: includes/admin/themes.php:58
+msgid "Home and office cleaning companies."
+msgstr ""
+
+#: includes/admin/themes.php:59
+msgid "A bright blue, navy and citrus theme for home and office cleaners, with a price estimator in the hero, room-by-room checklists, a pricing table and a quote form."
+msgstr ""
+
+#: includes/admin/themes.php:70
+msgid "Construction Firm"
+msgstr ""
+
+#: includes/admin/themes.php:72
+msgid "Construction, architecture and engineering firms."
+msgstr ""
+
+#: includes/admin/themes.php:73
+msgid "A construction and architecture theme laid out as a drawing set: a sheet index rail, title blocks, a section-cut hero, live site progress and a project map."
+msgstr ""
+
+#: includes/admin/themes.php:84
+msgid "Consulting Firm"
+msgstr ""
+
+#: includes/admin/themes.php:86
+msgid "Strategy, management consulting and advisory firms."
+msgstr ""
+
+#: includes/admin/themes.php:87
+msgid "A white, navy and ultramarine consulting theme set out like an annual report, with an interactive value chart, board questions, a sector heatmap and case studies."
+msgstr ""
+
+#: includes/admin/themes.php:98
+msgid "Creative Agency"
+msgstr ""
+
+#: includes/admin/themes.php:100
+msgid "Creative, branding and digital product agencies."
+msgstr ""
+
+#: includes/admin/themes.php:101
+msgid "An ultramarine and hot magenta agency theme that opens on a draggable wall of projects, with a scroll-driven showcase, a sortable project index and a floating bottom menu."
+msgstr ""
+
+#: includes/admin/themes.php:112
+msgid "Dental & Skin Clinic"
+msgstr ""
+
+#: includes/admin/themes.php:114
+msgid "Private dental, medical and skin clinics."
+msgstr ""
+
+#: includes/admin/themes.php:115
+msgid "A deep teal and saffron theme for private dental, medical and skin clinics, opening on a What brings you in? selector, with clinician tabs, a first-visit timeline and plain fees."
+msgstr ""
+
+#: includes/admin/themes.php:126
+msgid "Designer Portfolio"
+msgstr ""
+
+#: includes/admin/themes.php:128
+msgid "Freelance product designers and front-end developers."
+msgstr ""
+
+#: includes/admin/themes.php:129
+msgid "A white, ink and signal-green portfolio theme laid out like a README, with a typing headline, a filterable work grid, case study pages and a printable CV."
+msgstr ""
+
+#: includes/admin/themes.php:140
+msgid "Digital Agency"
+msgstr ""
+
+#: includes/admin/themes.php:142
+msgid "Independent digital, design and branding agencies."
+msgstr ""
+
+#: includes/admin/themes.php:143
+msgid "A white and ink agency theme with blue, orange, yellow and green tiles, an interactive three.js tile-wall hero and 36 starter pages."
+msgstr ""
+
+#: includes/admin/themes.php:154
+msgid "Florist"
+msgstr ""
+
+#: includes/admin/themes.php:156
+msgid "Independent florists, flower shops and wedding florists."
+msgstr ""
+
+#: includes/admin/themes.php:157
+msgid "A bright florist theme in forest green, fuchsia and marigold, with arched bouquet photos, bouquet size pickers, a delivery-day checker and swing-tag subscriptions."
+msgstr ""
+
+#: includes/admin/themes.php:168
+msgid "Gym & Fitness"
+msgstr ""
+
+#: includes/admin/themes.php:170
+msgid "Gyms, boutique fitness studios and training clubs."
+msgstr ""
+
+#: includes/admin/themes.php:171
+msgid "A black, white and red theme for gyms and boutique studios, with a next-class countdown, an intensity slider, a filterable weekly timetable, a coach rail and membership plans."
+msgstr ""
+
+#: includes/admin/themes.php:182
+msgid "Law Firm"
+msgstr ""
+
+#: includes/admin/themes.php:184
+msgid "Solicitors, law firms and small legal practices."
+msgstr ""
+
+#: includes/admin/themes.php:185
+msgid "An editorial law firm theme in paper, ink and oxblood: a specimen client letter with margin notes, tabbed case files and a fees table that switches VAT on and off."
+msgstr ""
+
+#: includes/admin/themes.php:196
+msgid "Photographer"
+msgstr ""
+
+#: includes/admin/themes.php:198
+msgid "Wedding, portrait and travel photographers."
+msgstr ""
+
+#: includes/admin/themes.php:199
+msgid "A white, ink and cobalt violet portfolio for wedding, portrait and travel photographers, with a filterable contact sheet, a full-screen lightbox, photo stories and a date-check form."
+msgstr ""
+
+#: includes/admin/themes.php:210
+msgid "Plumber & Electrician"
+msgstr ""
+
+#: includes/admin/themes.php:212
+msgid "Plumbers, electricians, heating engineers and emergency trade services."
+msgstr ""
+
+#: includes/admin/themes.php:213
+msgid "A high-contrast white, black and safety-orange theme for plumbers, electricians and heating engineers, with a problem picker, call-out fees, a coverage map and job booking."
+msgstr ""
+
+#: includes/admin/themes.php:224
+msgid "Renovation Studio"
+msgstr ""
+
+#: includes/admin/themes.php:226
+msgid "Architects, renovation and home-improvement studios."
+msgstr ""
+
+#: includes/admin/themes.php:227
+msgid "A deep green, ivory and brass theme for architects and renovation studios, with arched image frames, serif display type and before/after comparisons."
+msgstr ""
+
+#: includes/admin/themes.php:238
+msgid "SaaS Analytics"
+msgstr ""
+
+#: includes/admin/themes.php:240
+msgid "B2B SaaS and revenue or analytics software sites."
+msgstr ""
+
+#: includes/admin/themes.php:241
+msgid "A dark-first SaaS theme drawn like a synoptic weather chart: isobar lines, pressure readings and a forecast chart, with a light mode toggle in the header."
+msgstr ""
+
+#: includes/admin/themes.php:252
+msgid "Therapist"
+msgstr ""
+
+#: includes/admin/themes.php:254
+msgid "Therapists, counsellors and small psychotherapy practices."
+msgstr ""
+
+#: includes/admin/themes.php:255
+msgid "A quiet aubergine and lilac theme for counselling practices, with a breathing orb, a feelings word field, a three-question therapist matcher and a sliding-scale fee slider."
+msgstr ""
+
+#: includes/admin/themes.php:266
+msgid "Vet Clinic"
+msgstr ""
+
+#: includes/admin/themes.php:268
+msgid "Veterinary clinics, animal hospitals and independent vet practices."
+msgstr ""
+
+#: includes/admin/themes.php:269
+msgid "A green and pink vet clinic theme with illustrated pets peeking into the hero, a 24/7 emergency strip, species tabs, a health plan builder and a drag rail of vet polaroids."
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:193
+#: includes/admin/themes.php:406
 #, php-format
 msgid "Screenshot of the %s theme"
 msgstr ""
 
-#: includes/admin/themes.php:215
+#: includes/admin/themes.php:428
 msgid "View demo"
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:218
+#: includes/admin/themes.php:431
 #, php-format
 msgid "of %s (opens in a new tab)"
 msgstr ""
 
-#: includes/admin/themes.php:225
+#: includes/admin/themes.php:438
 msgid "Active on this site"
 msgstr ""
 
-#: includes/admin/themes.php:226
+#: includes/admin/themes.php:439
 msgid "Installed on this site"
 msgstr ""
 
-#: includes/admin/themes.php:230
+#: includes/admin/themes.php:443
 msgid "Open in Appearance"
 msgstr ""
 
-#: includes/admin/themes.php:235
-#: includes/admin/themes.php:239
+#: includes/admin/themes.php:448
+#: includes/admin/themes.php:452
 #: includes/skills/templates/list.php:288
 msgid "Download"
 msgstr ""
 
-#: includes/admin/themes.php:242
+#: includes/admin/themes.php:455
 msgid "Download link coming soon"
 msgstr ""
 
+#: includes/admin/themes.php:461
+msgid "Downloading needs a free GoBuildWP account: sign in or register and the download starts."
+msgstr ""
+
 #. translators: %s: link to the theme upload screen
-#: includes/admin/themes.php:251
+#: includes/admin/themes.php:466
 #, php-format
 msgid "Then upload the zip in %s."
 msgstr ""
 
-#: includes/admin/themes.php:252
+#: includes/admin/themes.php:467
 msgid "Appearance → Themes → Add theme → Upload"
 msgstr ""
 
-#: includes/admin/themes.php:255
+#: includes/admin/themes.php:470
 msgid "Then upload the zip in Appearance → Themes → Add theme → Upload."
 msgstr ""
 
-#: includes/admin/themes.php:277
-#: includes/admin/themes.php:391
+#: includes/admin/themes.php:492
+#: includes/admin/themes.php:609
 msgid "Classic theme"
 msgstr ""
 
-#: includes/admin/themes.php:308
+#: includes/admin/themes.php:523
 msgid "No free themes are listed yet."
 msgstr ""
 
 #. translators: %d: number of themes
-#: includes/admin/themes.php:311
+#: includes/admin/themes.php:526
 #, php-format
 msgid "%d free theme for the block editor, made by GoBuildWP."
 msgid_plural "%d free themes for the block editor, made by GoBuildWP."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/themes.php:314
+#: includes/admin/themes.php:529
 msgid "Block themes are edited with the WordPress Site Editor you already have: headers, footers and templates are made of blocks, so your AI app can change them with the block abilities. No extra plugin is needed."
 msgstr ""
 
-#: includes/admin/themes.php:319
+#: includes/admin/themes.php:534
 msgid "Gallery"
 msgstr ""
 
-#: includes/admin/themes.php:344
+#: includes/admin/themes.php:559
 msgid "This theme is not in the list"
 msgstr ""
 
-#: includes/admin/themes.php:345
+#: includes/admin/themes.php:560
 msgid "Back to Themes"
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:358
+#: includes/admin/themes.php:573
 #, php-format
 msgid "%s is the active theme on this site."
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:363
+#: includes/admin/themes.php:578
 #, php-format
 msgid "%s is installed on this site but not active."
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:369
+#: includes/admin/themes.php:584
 #, php-format
 msgid "%s is a free block theme. Download it, then upload it to this site."
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:374
+#: includes/admin/themes.php:589
 #, php-format
 msgid "%s is a free block theme. Its download link is not published yet."
 msgstr ""
 
-#: includes/admin/themes.php:383
+#: includes/admin/themes.php:598
 msgid "About this theme"
 msgstr ""
 
-#: includes/admin/themes.php:393
+#: includes/admin/themes.php:607
+msgid "Installs as"
+msgstr ""
+
+#: includes/admin/themes.php:611
 msgid "Version"
 msgstr ""
 
-#: includes/admin/themes.php:396
+#: includes/admin/themes.php:614
 msgid "What it needs"
 msgstr ""
 
 #. translators: %s: version
-#: includes/admin/themes.php:398
+#: includes/admin/themes.php:616
 #, php-format
 msgid "WordPress %s or later"
 msgstr ""
 
 #. translators: %s: version
-#: includes/admin/themes.php:399
+#: includes/admin/themes.php:617
 #, php-format
 msgid "PHP %s or later"
 msgstr ""
 
-#: includes/admin/themes.php:402
+#: includes/admin/themes.php:620
 msgid "This site meets it"
 msgstr ""
 
-#: includes/admin/themes.php:402
+#: includes/admin/themes.php:620
 msgid "This site does not meet it"
 msgstr ""
 
-#: includes/admin/themes.php:406
+#: includes/admin/themes.php:624
 msgid "Tested up to"
 msgstr ""
 
 #. translators: %s: WordPress version number
-#: includes/admin/themes.php:408
+#: includes/admin/themes.php:626
 #, php-format
 msgid "WordPress %s"
 msgstr ""
 
-#: includes/admin/themes.php:412
+#: includes/admin/themes.php:630
 msgid "Price"
 msgstr ""
 
-#: includes/admin/themes.php:412
+#: includes/admin/themes.php:630
 msgid "Free, GPL licensed"
 msgstr ""
 
-#: includes/admin/themes.php:414
+#: includes/admin/themes.php:632
 msgid "Demo"
 msgstr ""
 
