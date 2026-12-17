@@ -1004,6 +1004,215 @@ function wppilot_hub_card(string $slug, string $label): void
 /* ------------------------------------------------------- screen headers -- */
 
 /**
+ * Per screen: one or two plain sentences on what it does and what it leaves alone, and the
+ * gobuildwp.com docs page that explains it. Shown at the top of the screen.
+ *
+ * Every URL is a page that exists on gobuildwp.com; a screen with no page of its own links
+ * the closest one. Pro registers its own screens' entries through the filter.
+ *
+ * @return array<string, array{text: string, url: string}>
+ */
+function wppilot_screen_explainers(): array
+{
+    static $explainers = null;
+    if ($explainers !== null) {
+        return $explainers;
+    }
+
+    $docs = 'https://gobuildwp.com/docs/';
+    $explainers = [
+        'wppilot-connect' => [
+            'text' => __('Your starting point: whether agents can act on this site, what they did recently and anything waiting for you. Nothing on this screen changes the site by itself.', domain: 'wppilot'),
+            'url' => $docs . 'getting-started',
+        ],
+        'wppilot-setup' => [
+            'text' => __('Connect an AI app such as Claude, ChatGPT or Cursor to this site over MCP, and see every app that has connected. An app can only do what agent access, the safety profile and its own sign-in allow; Cloud is optional.', domain: 'wppilot'),
+            'url' => $docs . 'connect-ai-client',
+        ],
+        'wppilot-troubleshoot' => [
+            'text' => __('Checks why an AI app cannot connect and says what to fix. The checks only read; a repair runs only when you press its button.', domain: 'wppilot'),
+            'url' => $docs . 'troubleshooting',
+        ],
+        'wppilot-connected-apps' => [
+            'text' => __('The apps you allowed to connect with your account through OAuth. Revoke an app here and it loses access.', domain: 'wppilot'),
+            'url' => $docs . 'oauth-setup',
+        ],
+        'wppilot-oauth-consent' => [
+            'text' => __('An app is asking to connect to this site with your account. Allow it only if you started this connection yourself; you can revoke it later under Connected Apps.', domain: 'wppilot'),
+            'url' => $docs . 'oauth-setup',
+        ],
+        'wppilot-device' => [
+            'text' => __('An AI app or command-line tool showed you a sign-in code. Approve it only if you started that sign-in yourself; opening this page approves nothing.', domain: 'wppilot'),
+            'url' => $docs . 'connect-ai-client',
+        ],
+
+        'wppilot-changes' => [
+            'text' => __('Every change an agent made on this site, newest first, so you can see what happened and undo it. Changes marked not reversible, such as an email that was sent, cannot be undone.', domain: 'wppilot'),
+            'url' => $docs . 'change-ledger-and-rollback',
+        ],
+        'wppilot-approvals' => [
+            'text' => __('Choose which actions always stop to ask a person, see the approvals given in live sessions, and read the log of every decision.', domain: 'wppilot'),
+            'url' => $docs . 'approvals-memory-and-skills',
+        ],
+        'wppilot-confirm' => [
+            'text' => __('An agent wants to run an action that needs a person to approve it. Check exactly what it will do, then approve or deny; nothing runs until you decide.', domain: 'wppilot'),
+            'url' => $docs . 'approvals-memory-and-skills',
+        ],
+        'wppilot-preview' => [
+            'text' => __('Changes an agent proposed instead of making them. Nothing on the site changes until you apply one, and applying is refused if the target changed since.', domain: 'wppilot'),
+            'url' => $docs . 'change-ledger-and-rollback',
+        ],
+        'wppilot-held-mail' => [
+            'text' => __('Email WordPress tried to send while an agent was working is held here instead of going out. Nothing is sent until you press Send; held email is discarded after 7 days.', domain: 'wppilot'),
+            'url' => $docs . 'safety-profiles',
+        ],
+        'wppilot-routines' => [
+            'text' => __('Accessibility, content and image alt-text audits that run on a schedule with no agent connected, and email the results to the administrators you choose. Routines only read the site.', domain: 'wppilot'),
+            'url' => $docs . 'reference/routines',
+        ],
+        'wppilot-request-log' => [
+            'text' => __('Each request an AI app sent to this site, newest first, with filters and a CSV download. Useful when an agent did something unexpected; this screen only reads.', domain: 'wppilot'),
+            'url' => $docs . 'troubleshooting',
+        ],
+
+        'wppilot-features' => [
+            'text' => __('Switch off whole tool groups this site does not need. A group that is off does not load, so agents cannot see or call its tools.', domain: 'wppilot'),
+            'url' => $docs . 'reference',
+        ],
+        'wppilot-abilities' => [
+            'text' => __('Every ability agents can call on this site. Switch one off and no agent can call it, whatever the safety profile allows.', domain: 'wppilot'),
+            'url' => $docs . 'reference',
+        ],
+        'wppilot-context' => [
+            'text' => __('Standing instructions every agent reads before it starts, such as house style or pages not to touch. They guide agents but enforce nothing; the safety profile and approvals do that.', domain: 'wppilot'),
+            'url' => $docs . 'approvals-memory-and-skills',
+        ],
+        'wppilot-skills' => [
+            'text' => __('Step-by-step guides agents follow for common jobs on this site. Add or edit your own so agents do the work the way you want.', domain: 'wppilot'),
+            'url' => $docs . 'approvals-memory-and-skills',
+        ],
+        'wppilot-sandbox' => [
+            'text' => __('PHP plugins an agent wrote load only from this sandbox folder, where you can enable, disable or delete each one. If one crashes the site, the sandbox stops loading files until you exit safe mode.', domain: 'wppilot'),
+            'url' => $docs . 'reference/platform',
+        ],
+
+        'wppilot-prompts' => [
+            'text' => __('Ready-made briefs by industry and page builder, to copy into your AI app and start a build. Briefs marked Pro need GoBuildWP Pro.', domain: 'wppilot'),
+            'url' => $docs . 'page-builder-workflows',
+        ],
+        'wppilot-design' => [
+            'text' => __('The design agents build with: colours, type and spacing. Pick a starter kit, edit your own or import a DESIGN.md.', domain: 'wppilot'),
+            'url' => $docs . 'reference/design',
+        ],
+        'wppilot-themes' => [
+            'text' => __('Free GoBuildWP block themes with a demo and a download. Install a theme yourself under Appearance > Themes > Add theme > Upload; this screen installs nothing.', domain: 'wppilot'),
+            'url' => $docs . 'reference/block-themes',
+        ],
+        'wppilot-chat' => [
+            'text' => __('Talk to an agent without leaving WordPress. It uses the AI provider set up in WordPress 7 or newer and the same abilities and safety rules as any other AI app.', domain: 'wppilot'),
+            'url' => $docs . 'wordpress-chat',
+        ],
+        'wppilot-gutenberg-finalize' => [
+            'text' => __('A helper page: it uses the block editor to save blocks an agent sent as post content. Leave this tab open while an agent works; closing it only pauses that work.', domain: 'wppilot'),
+            'url' => $docs . 'reference/gutenberg',
+        ],
+        'wppilot-visual-runtime' => [
+            'text' => __('A helper page that takes the page screenshots an agent asked for. Keep the tab open while captures run; it changes nothing on the site.', domain: 'wppilot'),
+            'url' => $docs . 'reference/design',
+        ],
+
+        'wppilot-backups' => [
+            'text' => __('What your backup plugin reports about your latest backups. The free plugin makes no backups itself; Pro adds Backup & Migrate.', domain: 'wppilot'),
+            'url' => $docs . 'reference/site-migrate',
+        ],
+
+        'wppilot-settings' => [
+            'text' => __('Turn agent access on or off, choose the safety profile that limits what agents may do, and set how the plugin behaves. These settings apply to every connected AI app.', domain: 'wppilot'),
+            'url' => $docs . 'safety-profiles',
+        ],
+
+        WPPILOT_HUB_PREFIX . 'connect' => [
+            'text' => __('Connect an AI app to this site, and fix one that cannot get through. Each card opens its screen; this overview changes nothing.', domain: 'wppilot'),
+            'url' => $docs . 'connect-ai-client',
+        ],
+        WPPILOT_HUB_PREFIX . 'review' => [
+            'text' => __('What agents did and what is waiting for your decision: changes you can undo, approval rules, proposed changes, held email, routines and the request log. This overview changes nothing.', domain: 'wppilot'),
+            'url' => $docs . 'change-ledger-and-rollback',
+        ],
+        WPPILOT_HUB_PREFIX . 'agent' => [
+            'text' => __('Limit what agents may call (features, abilities) and shape how they work (instructions, skills, sandbox). Each card opens its screen; this overview changes nothing.', domain: 'wppilot'),
+            'url' => $docs . 'approvals-memory-and-skills',
+        ],
+        WPPILOT_HUB_PREFIX . 'build' => [
+            'text' => __('Tools for building with an agent: briefs to copy, the design it builds with, free themes and chat inside WordPress. This overview changes nothing.', domain: 'wppilot'),
+            'url' => $docs . 'page-builder-workflows',
+        ],
+        WPPILOT_HUB_PREFIX . 'backups' => [
+            'text' => __('Check that a recent backup exists before an agent changes the site. Each card opens its screen; this overview changes nothing.', domain: 'wppilot'),
+            'url' => $docs . 'reference/site-migrate',
+        ],
+        WPPILOT_HUB_PREFIX . 'care' => [
+            'text' => __('Copies of the site and checks that make a change safer to try. Each card opens its screen; this overview changes nothing.', domain: 'wppilot'),
+            'url' => $docs . 'reference/staging',
+        ],
+        WPPILOT_HUB_PREFIX . 'settings' => [
+            'text' => __('How the plugin is set up for every connected AI app: agent access, the safety profile and, with Pro, your licence. This overview changes nothing.', domain: 'wppilot'),
+            'url' => $docs . 'safety-profiles',
+        ],
+    ];
+
+    /**
+     * Filter the explainer shown at the top of each screen.
+     *
+     * @param array<string, array{text: string, url: string}> $explainers Page slug to text and docs URL.
+     */
+    /** @var mixed $filtered */
+    $filtered = apply_filters('wppilot_screen_explainers', $explainers);
+    if (is_array($filtered)) {
+        $safe = [];
+        /** @var mixed $entry */
+        foreach ($filtered as $slug => $entry) {
+            if (is_array($entry) && is_string($entry['text'] ?? null) && $entry['text'] !== '') {
+                $safe[(string) $slug] = ['text' => $entry['text'], 'url' => is_string($entry['url'] ?? null) ? $entry['url'] : ''];
+            }
+        }
+        $explainers = $safe;
+    }
+
+    return $explainers;
+}
+
+/**
+ * The explainer at the top of a screen: what it does and a "Learn more" link to its docs page.
+ *
+ * Printed once per request, so a screen that also calls it directly does not show it twice.
+ * The link is left out where the brand's links are hidden (white label).
+ *
+ * @param string $slug Page slug; the current page when empty.
+ */
+function wppilot_render_screen_explainer(string $slug = ''): void
+{
+    static $done = false;
+    $slug = $slug !== '' ? $slug : wppilot_screens_current_page();
+    $entry = wppilot_screen_explainers()[$slug] ?? null;
+    if ($done || $entry === null) {
+        return;
+    }
+    $done = true;
+    $show_link = $entry['url'] !== '' && !(function_exists('wppilot_hide_brand_links') && wppilot_hide_brand_links());
+    ?>
+    <div class="gbw-notice gbw-explainer" role="note">
+        <p class="gbw-notice__text"><?php echo esc_html($entry['text']); ?></p>
+        <?php if ($show_link) { ?>
+            <a class="button button-small" href="<?php echo esc_url($entry['url']); ?>" target="_blank" rel="noopener noreferrer"><?php
+                esc_html_e('Learn more', domain: 'wppilot');
+            ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', domain: 'wppilot'); ?></span></a>
+        <?php } ?>
+    </div>
+    <?php
+}
+
+/**
  * The block placed under a screen's title: its area tag, a situation sentence and a figures row.
  *
  * It is printed with the top bar and moved under the screen's own h1 by a small script at

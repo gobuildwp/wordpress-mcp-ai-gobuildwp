@@ -109,6 +109,9 @@ function render_page(): void
     }
 
     echo '<div class="wrap"><h1>' . esc_html__('GoBuildWP Visual Runtime', domain: 'wppilot') . '</h1>';
+    if (function_exists('wppilot_render_screen_explainer')) {
+        \wppilot_render_screen_explainer(PAGE_SLUG);
+    }
     echo '<p>' . esc_html__(
         'Leave this tab open. It takes the screenshots an agent asked for, one page at a time, by loading each page and rendering what it sees. Closing the tab stops the captures; nothing else on the site is affected.',
         domain: 'wppilot',

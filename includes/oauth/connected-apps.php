@@ -188,6 +188,9 @@ function render_page(int $user_id): void
 
     echo '<div class="wrap">';
     echo '<h1>' . esc_html__('Connected Apps', domain: 'wppilot') . '</h1>';
+    if (function_exists('wppilot_render_screen_explainer')) {
+        \wppilot_render_screen_explainer('wppilot-connected-apps');
+    }
     echo
         '<p>'
             . esc_html__(

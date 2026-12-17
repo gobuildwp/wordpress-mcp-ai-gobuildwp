@@ -222,6 +222,9 @@ function wppilot_render_admin_header(string $legend = ''): void
             </div>
         <?php endif; ?>
         <?php
+        if (function_exists('wppilot_render_screen_explainer')) {
+            wppilot_render_screen_explainer();
+        }
         if (function_exists('wppilot_render_foreign_notices')) {
             wppilot_render_foreign_notices();
         }

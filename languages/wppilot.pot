@@ -7,8 +7,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T20:44:48+00:00\n"
-"Project-Id-Version: GoBuildWP 1.25.4\n"
+"POT-Creation-Date: 2026-12-17T20:56:13+00:00\n"
+"Project-Id-Version: GoBuildWP 1.25.3\n"
 "Report-Msgid-Bugs-To: https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/issues\n"
 "X-Domain: wppilot\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -438,7 +438,7 @@ msgstr ""
 #: includes/admin/request-log.php:53
 #: includes/admin/request-log.php:85
 #: includes/admin/screens.php:934
-#: includes/admin/themes.php:507
+#: includes/admin/themes.php:292
 #: includes/design/admin.php:169
 #: includes/ledger-chain.php:419
 #: includes/ledger-chain.php:436
@@ -652,7 +652,7 @@ msgid "Are you sure you want to delete this file?"
 msgstr ""
 
 #: includes/admin/abilities-hub.php:744
-#: includes/oauth/connected-apps.php:317
+#: includes/oauth/connected-apps.php:320
 #: includes/skills/templates/list.php:301
 #: includes/assets/chat/index.js:7
 msgid "Delete"
@@ -1470,7 +1470,7 @@ msgid "None found"
 msgstr ""
 
 #: includes/admin/backups.php:167
-#: includes/admin/routines.php:253
+#: includes/admin/routines.php:251
 msgid "Running now"
 msgstr ""
 
@@ -1495,7 +1495,7 @@ msgstr ""
 #: includes/admin/home.php:1197
 #: includes/admin/pro-upsell.php:455
 #: includes/admin/screens.php:987
-#: includes/admin/screens.php:1035
+#: includes/admin/screens.php:1244
 #: includes/prompt-library/admin.php:230
 msgid "Pro"
 msgstr ""
@@ -1738,7 +1738,7 @@ msgid "Any"
 msgstr ""
 
 #: includes/admin/changes/templates/list.php:94
-#: includes/admin/themes.php:609
+#: includes/admin/themes.php:391
 msgid "Kind"
 msgstr ""
 
@@ -1849,7 +1849,7 @@ msgstr ""
 #: includes/admin/changes/templates/list.php:293
 #: includes/admin/connect/passwords.php:413
 #: includes/admin/connect/tokens-panel.php:492
-#: includes/admin/routines.php:207
+#: includes/admin/routines.php:205
 msgid "Actions"
 msgstr ""
 
@@ -2548,7 +2548,7 @@ msgstr ""
 
 #: includes/admin/connect/agent-prompt.php:135
 #: includes/admin/connect/agent-prompt.php:229
-#: includes/admin/screens.php:1253
+#: includes/admin/screens.php:1462
 msgid "Hide"
 msgstr ""
 
@@ -2652,7 +2652,7 @@ msgid "Copied!"
 msgstr ""
 
 #: includes/admin/connect/agent-prompt.php:228
-#: includes/admin/screens.php:1253
+#: includes/admin/screens.php:1462
 msgid "Show"
 msgstr ""
 
@@ -3327,7 +3327,7 @@ msgstr ""
 #: includes/admin/connect/tokens-panel.php:686
 #: includes/admin/dashboard.php:424
 #: includes/admin/screens.php:377
-#: includes/oauth/connected-apps.php:311
+#: includes/oauth/connected-apps.php:314
 msgid "Never"
 msgstr ""
 
@@ -3413,7 +3413,7 @@ msgstr ""
 
 #: includes/admin/connect/passwords.php:411
 #: includes/admin/connect/tokens-panel.php:488
-#: includes/oauth/connected-apps.php:297
+#: includes/oauth/connected-apps.php:300
 #: includes/preview/templates/detail.php:83
 msgid "Created"
 msgstr ""
@@ -3951,7 +3951,7 @@ msgstr ""
 #: includes/admin/home.php:1088
 #: includes/admin/notifications.php:149
 #: includes/admin/screens.php:375
-#: includes/admin/ui.php:400
+#: includes/admin/ui.php:403
 #: includes/preview/admin.php:221
 #, php-format
 msgid "%s ago"
@@ -4090,7 +4090,7 @@ msgstr ""
 
 #: includes/admin/dashboard.php:841
 #: includes/oauth/app-approval.php:251
-#: includes/oauth/connected-apps.php:296
+#: includes/oauth/connected-apps.php:299
 msgid "Client ID"
 msgstr ""
 
@@ -4271,8 +4271,8 @@ msgid "Block notes"
 msgstr ""
 
 #: includes/admin/features.php:64
-#: includes/admin/themes.php:492
-#: includes/admin/themes.php:609
+#: includes/admin/themes.php:277
+#: includes/admin/themes.php:391
 msgid "Block theme"
 msgstr ""
 
@@ -4457,7 +4457,7 @@ msgstr ""
 
 #: includes/admin/features.php:194
 #: includes/admin/home.php:801
-#: includes/admin/themes.php:493
+#: includes/admin/themes.php:278
 msgid "Free"
 msgstr ""
 
@@ -4674,7 +4674,7 @@ msgid "Allow or keep off"
 msgstr ""
 
 #: includes/admin/home.php:227
-#: includes/admin/ui.php:309
+#: includes/admin/ui.php:312
 msgid "Cloud needs attention"
 msgstr ""
 
@@ -4717,13 +4717,13 @@ msgid "%1$s, %2$s."
 msgstr ""
 
 #: includes/admin/home.php:310
-#: includes/admin/ui.php:429
+#: includes/admin/ui.php:432
 msgid "Nothing needs you right now."
 msgstr ""
 
 #. translators: %d: number of things waiting
 #: includes/admin/home.php:313
-#: includes/admin/ui.php:432
+#: includes/admin/ui.php:435
 #, php-format
 msgid "%d thing needs you."
 msgid_plural "%d things need you."
@@ -5086,7 +5086,7 @@ msgid "Free themes"
 msgstr ""
 
 #: includes/admin/home.php:1000
-#: includes/admin/themes.php:557
+#: includes/admin/themes.php:342
 msgid "All themes"
 msgstr ""
 
@@ -5298,9 +5298,9 @@ msgid "Chat"
 msgstr ""
 
 #: includes/admin/nav.php:196
-#: includes/admin/themes.php:386
-#: includes/admin/themes.php:387
-#: includes/admin/themes.php:521
+#: includes/admin/themes.php:173
+#: includes/admin/themes.php:174
+#: includes/admin/themes.php:306
 msgid "Themes"
 msgstr ""
 
@@ -5542,139 +5542,139 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: includes/admin/routines.php:94
-#: includes/admin/routines.php:95
-#: includes/admin/routines.php:111
-#: includes/admin/routines.php:184
+#: includes/admin/routines.php:92
+#: includes/admin/routines.php:93
+#: includes/admin/routines.php:109
+#: includes/admin/routines.php:182
 msgid "Routines"
 msgstr ""
 
-#: includes/admin/routines.php:139
+#: includes/admin/routines.php:137
 msgid "You are not allowed to run GoBuildWP routines."
 msgstr ""
 
-#: includes/admin/routines.php:161
+#: includes/admin/routines.php:159
 msgid "A run of this routine is already in progress."
 msgstr ""
 
-#: includes/admin/routines.php:162
+#: includes/admin/routines.php:160
 msgid "A run of this routine is already queued."
 msgstr ""
 
-#: includes/admin/routines.php:163
+#: includes/admin/routines.php:161
 msgid "This routine was run by hand less than 10 minutes ago. Try again later."
 msgstr ""
 
-#: includes/admin/routines.php:164
+#: includes/admin/routines.php:162
 msgid "That routine no longer exists."
 msgstr ""
 
-#: includes/admin/routines.php:165
+#: includes/admin/routines.php:163
 msgid "The run could not be queued."
 msgstr ""
 
-#: includes/admin/routines.php:172
+#: includes/admin/routines.php:170
 msgid "You are not allowed to view GoBuildWP routines."
 msgstr ""
 
-#: includes/admin/routines.php:185
+#: includes/admin/routines.php:183
 msgid "Audits this site runs by itself on a schedule, with no agent connected. They only read the site. An agent creates and edits them with wppilot/routines-save."
 msgstr ""
 
-#: includes/admin/routines.php:190
+#: includes/admin/routines.php:188
 msgid "Run queued. It starts on the next WP-Cron tick; reload this page to see it finish."
 msgstr ""
 
-#: includes/admin/routines.php:197
+#: includes/admin/routines.php:195
 msgid "No routines yet. Ask your agent to set one up, for example a weekly accessibility and content audit."
 msgstr ""
 
-#: includes/admin/routines.php:202
+#: includes/admin/routines.php:200
 msgid "Routine"
 msgstr ""
 
-#: includes/admin/routines.php:203
+#: includes/admin/routines.php:201
 msgid "Audits"
 msgstr ""
 
-#: includes/admin/routines.php:204
+#: includes/admin/routines.php:202
 msgid "Schedule"
 msgstr ""
 
-#: includes/admin/routines.php:205
+#: includes/admin/routines.php:203
 msgid "Next run"
 msgstr ""
 
-#: includes/admin/routines.php:206
+#: includes/admin/routines.php:204
 msgid "Last result"
 msgstr ""
 
-#: includes/admin/routines.php:217
+#: includes/admin/routines.php:215
 msgid "Paused"
 msgstr ""
 
-#: includes/admin/routines.php:231
+#: includes/admin/routines.php:229
 msgid "Run now"
 msgstr ""
 
-#: includes/admin/routines.php:256
+#: includes/admin/routines.php:254
 msgid "Queued"
 msgstr ""
 
-#: includes/admin/routines.php:260
+#: includes/admin/routines.php:258
 msgid "Not run yet"
 msgstr ""
 
 #. translators: 1: run status, 2: time, 3: number of open issues
-#: includes/admin/routines.php:264
+#: includes/admin/routines.php:262
 #, php-format
 msgid "%1$s %2$s: %3$d open"
 msgstr ""
 
 #. translators: 1: new issues, 2: resolved issues
-#: includes/admin/routines.php:272
+#: includes/admin/routines.php:270
 #, php-format
 msgid ", %1$d new, %2$d resolved"
 msgstr ""
 
 #. translators: %s: routine label
-#: includes/admin/routines.php:289
+#: includes/admin/routines.php:287
 #, php-format
 msgid "Recent runs of %s"
 msgstr ""
 
-#: includes/admin/routines.php:293
+#: includes/admin/routines.php:291
 msgid "No runs yet."
 msgstr ""
 
-#: includes/admin/routines.php:301
+#: includes/admin/routines.php:299
 msgid "run on request"
 msgstr ""
 
-#: includes/admin/routines.php:301
+#: includes/admin/routines.php:299
 msgid "scheduled"
 msgstr ""
 
 #. translators: 1: new, 2: resolved, 3: changed
-#: includes/admin/routines.php:313
+#: includes/admin/routines.php:311
 #, php-format
 msgid "Since the run before: %1$d new, %2$d resolved, %3$d changed in count."
 msgstr ""
 
-#: includes/admin/routines.php:317
+#: includes/admin/routines.php:315
 msgid "(approximate)"
 msgstr ""
 
-#: includes/admin/routines.php:318
+#: includes/admin/routines.php:316
 #: includes/chat/editor-drawer.php:138
 msgid "New"
 msgstr ""
 
-#: includes/admin/routines.php:318
+#: includes/admin/routines.php:316
 msgid "Resolved"
 msgstr ""
 
-#: includes/admin/routines.php:331
+#: includes/admin/routines.php:329
 msgid "First run: the next one will be compared with it."
 msgstr ""
 
@@ -6208,8 +6208,149 @@ msgstr ""
 msgid "Needs an active Pro licence"
 msgstr ""
 
+#: includes/admin/screens.php:1025
+msgid "Your starting point: whether agents can act on this site, what they did recently and anything waiting for you. Nothing on this screen changes the site by itself."
+msgstr ""
+
+#: includes/admin/screens.php:1029
+msgid "Connect an AI app such as Claude, ChatGPT or Cursor to this site over MCP, and see every app that has connected. An app can only do what agent access, the safety profile and its own sign-in allow; Cloud is optional."
+msgstr ""
+
+#: includes/admin/screens.php:1033
+msgid "Checks why an AI app cannot connect and says what to fix. The checks only read; a repair runs only when you press its button."
+msgstr ""
+
+#: includes/admin/screens.php:1037
+msgid "The apps you allowed to connect with your account through OAuth. Revoke an app here and it loses access."
+msgstr ""
+
+#: includes/admin/screens.php:1041
+msgid "An app is asking to connect to this site with your account. Allow it only if you started this connection yourself; you can revoke it later under Connected Apps."
+msgstr ""
+
+#: includes/admin/screens.php:1045
+msgid "An AI app or command-line tool showed you a sign-in code. Approve it only if you started that sign-in yourself; opening this page approves nothing."
+msgstr ""
+
+#: includes/admin/screens.php:1050
+msgid "Every change an agent made on this site, newest first, so you can see what happened and undo it. Changes marked not reversible, such as an email that was sent, cannot be undone."
+msgstr ""
+
+#: includes/admin/screens.php:1054
+msgid "Choose which actions always stop to ask a person, see the approvals given in live sessions, and read the log of every decision."
+msgstr ""
+
+#: includes/admin/screens.php:1058
+msgid "An agent wants to run an action that needs a person to approve it. Check exactly what it will do, then approve or deny; nothing runs until you decide."
+msgstr ""
+
+#: includes/admin/screens.php:1062
+msgid "Changes an agent proposed instead of making them. Nothing on the site changes until you apply one, and applying is refused if the target changed since."
+msgstr ""
+
+#: includes/admin/screens.php:1066
+msgid "Email WordPress tried to send while an agent was working is held here instead of going out. Nothing is sent until you press Send; held email is discarded after 7 days."
+msgstr ""
+
+#: includes/admin/screens.php:1070
+msgid "Accessibility, content and image alt-text audits that run on a schedule with no agent connected, and email the results to the administrators you choose. Routines only read the site."
+msgstr ""
+
+#: includes/admin/screens.php:1074
+msgid "Each request an AI app sent to this site, newest first, with filters and a CSV download. Useful when an agent did something unexpected; this screen only reads."
+msgstr ""
+
+#: includes/admin/screens.php:1079
+msgid "Switch off whole tool groups this site does not need. A group that is off does not load, so agents cannot see or call its tools."
+msgstr ""
+
+#: includes/admin/screens.php:1083
+msgid "Every ability agents can call on this site. Switch one off and no agent can call it, whatever the safety profile allows."
+msgstr ""
+
+#: includes/admin/screens.php:1087
+msgid "Standing instructions every agent reads before it starts, such as house style or pages not to touch. They guide agents but enforce nothing; the safety profile and approvals do that."
+msgstr ""
+
+#: includes/admin/screens.php:1091
+msgid "Step-by-step guides agents follow for common jobs on this site. Add or edit your own so agents do the work the way you want."
+msgstr ""
+
+#: includes/admin/screens.php:1095
+msgid "PHP plugins an agent wrote load only from this sandbox folder, where you can enable, disable or delete each one. If one crashes the site, the sandbox stops loading files until you exit safe mode."
+msgstr ""
+
+#: includes/admin/screens.php:1100
+msgid "Ready-made briefs by industry and page builder, to copy into your AI app and start a build. Briefs marked Pro need GoBuildWP Pro."
+msgstr ""
+
+#: includes/admin/screens.php:1104
+msgid "The design agents build with: colours, type and spacing. Pick a starter kit, edit your own or import a DESIGN.md."
+msgstr ""
+
+#: includes/admin/screens.php:1108
+msgid "Free GoBuildWP block themes with a demo and a download. Install a theme yourself under Appearance > Themes > Add theme > Upload; this screen installs nothing."
+msgstr ""
+
+#: includes/admin/screens.php:1112
+msgid "Talk to an agent without leaving WordPress. It uses the AI provider set up in WordPress 7 or newer and the same abilities and safety rules as any other AI app."
+msgstr ""
+
+#: includes/admin/screens.php:1116
+msgid "A helper page: it uses the block editor to save blocks an agent sent as post content. Leave this tab open while an agent works; closing it only pauses that work."
+msgstr ""
+
+#: includes/admin/screens.php:1120
+msgid "A helper page that takes the page screenshots an agent asked for. Keep the tab open while captures run; it changes nothing on the site."
+msgstr ""
+
+#: includes/admin/screens.php:1125
+msgid "What your backup plugin reports about your latest backups. The free plugin makes no backups itself; Pro adds Backup & Migrate."
+msgstr ""
+
+#: includes/admin/screens.php:1130
+msgid "Turn agent access on or off, choose the safety profile that limits what agents may do, and set how the plugin behaves. These settings apply to every connected AI app."
+msgstr ""
+
+#: includes/admin/screens.php:1135
+msgid "Connect an AI app to this site, and fix one that cannot get through. Each card opens its screen; this overview changes nothing."
+msgstr ""
+
+#: includes/admin/screens.php:1139
+msgid "What agents did and what is waiting for your decision: changes you can undo, approval rules, proposed changes, held email, routines and the request log. This overview changes nothing."
+msgstr ""
+
+#: includes/admin/screens.php:1143
+msgid "Limit what agents may call (features, abilities) and shape how they work (instructions, skills, sandbox). Each card opens its screen; this overview changes nothing."
+msgstr ""
+
+#: includes/admin/screens.php:1147
+msgid "Tools for building with an agent: briefs to copy, the design it builds with, free themes and chat inside WordPress. This overview changes nothing."
+msgstr ""
+
+#: includes/admin/screens.php:1151
+msgid "Check that a recent backup exists before an agent changes the site. Each card opens its screen; this overview changes nothing."
+msgstr ""
+
+#: includes/admin/screens.php:1155
+msgid "Copies of the site and checks that make a change safer to try. Each card opens its screen; this overview changes nothing."
+msgstr ""
+
+#: includes/admin/screens.php:1159
+msgid "How the plugin is set up for every connected AI app: agent access, the safety profile and, with Pro, your licence. This overview changes nothing."
+msgstr ""
+
+#: includes/admin/screens.php:1208
+#: includes/design/templates/preview.php:46
+msgid "Learn more"
+msgstr ""
+
+#: includes/admin/screens.php:1209
+msgid "(opens in a new tab)"
+msgstr ""
+
 #. translators: %s: number of notices
-#: includes/admin/screens.php:1244
+#: includes/admin/screens.php:1453
 #, php-format
 msgid "%s notice from other plugins"
 msgid_plural "%s notices from other plugins"
@@ -6395,378 +6536,182 @@ msgstr ""
 msgid "Remove the saved key"
 msgstr ""
 
-#: includes/admin/themes.php:42
-msgid "AI Startup"
+#: includes/admin/themes.php:39
+msgid "Animated landing pages for software and AI startups."
 msgstr ""
 
-#: includes/admin/themes.php:44
-msgid "AI startups and SaaS products launching a marketing site."
-msgstr ""
-
-#: includes/admin/themes.php:45
-msgid "A dark, animated block theme for AI and SaaS startups: indigo and cyan on near-black, a product dashboard mockup, a billing switch on pricing and 30 starter pages."
+#: includes/admin/themes.php:40
+msgid "Premium animated SaaS and AI Startup WordPress block theme powered by native FSE blocks, GSAP ScrollTrigger choreography, Interactivity API, and GoBuildWP MCP support."
 msgstr ""
 
 #: includes/admin/themes.php:56
-msgid "Cleaning Company"
+msgid "A dark and light B2B SaaS theme drawn like a weather chart."
 msgstr ""
 
-#: includes/admin/themes.php:58
-msgid "Home and office cleaning companies."
-msgstr ""
-
-#: includes/admin/themes.php:59
-msgid "A bright blue, navy and citrus theme for home and office cleaners, with a price estimator in the hero, room-by-room checklists, a pricing table and a quote form."
-msgstr ""
-
-#: includes/admin/themes.php:70
-msgid "Construction Firm"
-msgstr ""
-
-#: includes/admin/themes.php:72
-msgid "Construction, architecture and engineering firms."
-msgstr ""
-
-#: includes/admin/themes.php:73
-msgid "A construction and architecture theme laid out as a drawing set: a sheet index rail, title blocks, a section-cut hero, live site progress and a project map."
-msgstr ""
-
-#: includes/admin/themes.php:84
-msgid "Consulting Firm"
-msgstr ""
-
-#: includes/admin/themes.php:86
-msgid "Strategy, management consulting and advisory firms."
-msgstr ""
-
-#: includes/admin/themes.php:87
-msgid "A white, navy and ultramarine consulting theme set out like an annual report, with an interactive value chart, board questions, a sector heatmap and case studies."
-msgstr ""
-
-#: includes/admin/themes.php:98
-msgid "Creative Agency"
-msgstr ""
-
-#: includes/admin/themes.php:100
-msgid "Creative, branding and digital product agencies."
-msgstr ""
-
-#: includes/admin/themes.php:101
-msgid "An ultramarine and hot magenta agency theme that opens on a draggable wall of projects, with a scroll-driven showcase, a sortable project index and a floating bottom menu."
-msgstr ""
-
-#: includes/admin/themes.php:112
-msgid "Dental & Skin Clinic"
-msgstr ""
-
-#: includes/admin/themes.php:114
-msgid "Private dental, medical and skin clinics."
-msgstr ""
-
-#: includes/admin/themes.php:115
-msgid "A deep teal and saffron theme for private dental, medical and skin clinics, opening on a What brings you in? selector, with clinician tabs, a first-visit timeline and plain fees."
-msgstr ""
-
-#: includes/admin/themes.php:126
-msgid "Designer Portfolio"
-msgstr ""
-
-#: includes/admin/themes.php:128
-msgid "Freelance product designers and front-end developers."
-msgstr ""
-
-#: includes/admin/themes.php:129
-msgid "A white, ink and signal-green portfolio theme laid out like a README, with a typing headline, a filterable work grid, case study pages and a printable CV."
-msgstr ""
-
-#: includes/admin/themes.php:140
-msgid "Digital Agency"
-msgstr ""
-
-#: includes/admin/themes.php:142
-msgid "Independent digital, design and branding agencies."
-msgstr ""
-
-#: includes/admin/themes.php:143
-msgid "A white and ink agency theme with blue, orange, yellow and green tiles, an interactive three.js tile-wall hero and 36 starter pages."
-msgstr ""
-
-#: includes/admin/themes.php:154
-msgid "Florist"
-msgstr ""
-
-#: includes/admin/themes.php:156
-msgid "Independent florists, flower shops and wedding florists."
-msgstr ""
-
-#: includes/admin/themes.php:157
-msgid "A bright florist theme in forest green, fuchsia and marigold, with arched bouquet photos, bouquet size pickers, a delivery-day checker and swing-tag subscriptions."
-msgstr ""
-
-#: includes/admin/themes.php:168
-msgid "Gym & Fitness"
-msgstr ""
-
-#: includes/admin/themes.php:170
-msgid "Gyms, boutique fitness studios and training clubs."
-msgstr ""
-
-#: includes/admin/themes.php:171
-msgid "A black, white and red theme for gyms and boutique studios, with a next-class countdown, an intensity slider, a filterable weekly timetable, a coach rail and membership plans."
-msgstr ""
-
-#: includes/admin/themes.php:182
-msgid "Law Firm"
-msgstr ""
-
-#: includes/admin/themes.php:184
-msgid "Solicitors, law firms and small legal practices."
-msgstr ""
-
-#: includes/admin/themes.php:185
-msgid "An editorial law firm theme in paper, ink and oxblood: a specimen client letter with margin notes, tabbed case files and a fees table that switches VAT on and off."
-msgstr ""
-
-#: includes/admin/themes.php:196
-msgid "Photographer"
-msgstr ""
-
-#: includes/admin/themes.php:198
-msgid "Wedding, portrait and travel photographers."
-msgstr ""
-
-#: includes/admin/themes.php:199
-msgid "A white, ink and cobalt violet portfolio for wedding, portrait and travel photographers, with a filterable contact sheet, a full-screen lightbox, photo stories and a date-check form."
-msgstr ""
-
-#: includes/admin/themes.php:210
-msgid "Plumber & Electrician"
-msgstr ""
-
-#: includes/admin/themes.php:212
-msgid "Plumbers, electricians, heating engineers and emergency trade services."
-msgstr ""
-
-#: includes/admin/themes.php:213
-msgid "A high-contrast white, black and safety-orange theme for plumbers, electricians and heating engineers, with a problem picker, call-out fees, a coverage map and job booking."
-msgstr ""
-
-#: includes/admin/themes.php:224
-msgid "Renovation Studio"
-msgstr ""
-
-#: includes/admin/themes.php:226
-msgid "Architects, renovation and home-improvement studios."
-msgstr ""
-
-#: includes/admin/themes.php:227
-msgid "A deep green, ivory and brass theme for architects and renovation studios, with arched image frames, serif display type and before/after comparisons."
-msgstr ""
-
-#: includes/admin/themes.php:238
-msgid "SaaS Analytics"
-msgstr ""
-
-#: includes/admin/themes.php:240
-msgid "B2B SaaS and revenue or analytics software sites."
-msgstr ""
-
-#: includes/admin/themes.php:241
-msgid "A dark-first SaaS theme drawn like a synoptic weather chart: isobar lines, pressure readings and a forecast chart, with a light mode toggle in the header."
-msgstr ""
-
-#: includes/admin/themes.php:252
-msgid "Therapist"
-msgstr ""
-
-#: includes/admin/themes.php:254
-msgid "Therapists, counsellors and small psychotherapy practices."
-msgstr ""
-
-#: includes/admin/themes.php:255
-msgid "A quiet aubergine and lilac theme for counselling practices, with a breathing orb, a feelings word field, a three-question therapist matcher and a sliding-scale fee slider."
-msgstr ""
-
-#: includes/admin/themes.php:266
-msgid "Vet Clinic"
-msgstr ""
-
-#: includes/admin/themes.php:268
-msgid "Veterinary clinics, animal hospitals and independent vet practices."
-msgstr ""
-
-#: includes/admin/themes.php:269
-msgid "A green and pink vet clinic theme with illustrated pets peeking into the hero, a 24/7 emergency strip, species tabs, a health plan builder and a drag rail of vet polaroids."
+#: includes/admin/themes.php:57
+msgid "High-craft dark and light B2B SaaS block theme inspired by synoptic weather charts, with interactive isobar canvases, SVG forecast charts, GSAP scroll choreography, custom editable Gutenberg blocks, and a unified admin panel."
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:406
+#: includes/admin/themes.php:193
 #, php-format
 msgid "Screenshot of the %s theme"
 msgstr ""
 
-#: includes/admin/themes.php:428
+#: includes/admin/themes.php:215
 msgid "View demo"
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:431
+#: includes/admin/themes.php:218
 #, php-format
 msgid "of %s (opens in a new tab)"
 msgstr ""
 
-#: includes/admin/themes.php:438
+#: includes/admin/themes.php:225
 msgid "Active on this site"
 msgstr ""
 
-#: includes/admin/themes.php:439
+#: includes/admin/themes.php:226
 msgid "Installed on this site"
 msgstr ""
 
-#: includes/admin/themes.php:443
+#: includes/admin/themes.php:230
 msgid "Open in Appearance"
 msgstr ""
 
-#: includes/admin/themes.php:448
-#: includes/admin/themes.php:452
+#: includes/admin/themes.php:235
+#: includes/admin/themes.php:239
 #: includes/skills/templates/list.php:288
 msgid "Download"
 msgstr ""
 
-#: includes/admin/themes.php:455
+#: includes/admin/themes.php:242
 msgid "Download link coming soon"
 msgstr ""
 
-#: includes/admin/themes.php:461
-msgid "Downloading needs a free GoBuildWP account: sign in or register and the download starts."
-msgstr ""
-
 #. translators: %s: link to the theme upload screen
-#: includes/admin/themes.php:466
+#: includes/admin/themes.php:251
 #, php-format
 msgid "Then upload the zip in %s."
 msgstr ""
 
-#: includes/admin/themes.php:467
+#: includes/admin/themes.php:252
 msgid "Appearance → Themes → Add theme → Upload"
 msgstr ""
 
-#: includes/admin/themes.php:470
+#: includes/admin/themes.php:255
 msgid "Then upload the zip in Appearance → Themes → Add theme → Upload."
 msgstr ""
 
-#: includes/admin/themes.php:492
-#: includes/admin/themes.php:609
+#: includes/admin/themes.php:277
+#: includes/admin/themes.php:391
 msgid "Classic theme"
 msgstr ""
 
-#: includes/admin/themes.php:523
+#: includes/admin/themes.php:308
 msgid "No free themes are listed yet."
 msgstr ""
 
 #. translators: %d: number of themes
-#: includes/admin/themes.php:526
+#: includes/admin/themes.php:311
 #, php-format
 msgid "%d free theme for the block editor, made by GoBuildWP."
 msgid_plural "%d free themes for the block editor, made by GoBuildWP."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/themes.php:529
+#: includes/admin/themes.php:314
 msgid "Block themes are edited with the WordPress Site Editor you already have: headers, footers and templates are made of blocks, so your AI app can change them with the block abilities. No extra plugin is needed."
 msgstr ""
 
-#: includes/admin/themes.php:534
+#: includes/admin/themes.php:319
 msgid "Gallery"
 msgstr ""
 
-#: includes/admin/themes.php:559
+#: includes/admin/themes.php:344
 msgid "This theme is not in the list"
 msgstr ""
 
-#: includes/admin/themes.php:560
+#: includes/admin/themes.php:345
 msgid "Back to Themes"
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:573
+#: includes/admin/themes.php:358
 #, php-format
 msgid "%s is the active theme on this site."
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:578
+#: includes/admin/themes.php:363
 #, php-format
 msgid "%s is installed on this site but not active."
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:584
+#: includes/admin/themes.php:369
 #, php-format
 msgid "%s is a free block theme. Download it, then upload it to this site."
 msgstr ""
 
 #. translators: %s: theme name
-#: includes/admin/themes.php:589
+#: includes/admin/themes.php:374
 #, php-format
 msgid "%s is a free block theme. Its download link is not published yet."
 msgstr ""
 
-#: includes/admin/themes.php:598
+#: includes/admin/themes.php:383
 msgid "About this theme"
 msgstr ""
 
-#: includes/admin/themes.php:607
-msgid "Installs as"
-msgstr ""
-
-#: includes/admin/themes.php:611
+#: includes/admin/themes.php:393
 msgid "Version"
 msgstr ""
 
-#: includes/admin/themes.php:614
+#: includes/admin/themes.php:396
 msgid "What it needs"
 msgstr ""
 
 #. translators: %s: version
-#: includes/admin/themes.php:616
+#: includes/admin/themes.php:398
 #, php-format
 msgid "WordPress %s or later"
 msgstr ""
 
 #. translators: %s: version
-#: includes/admin/themes.php:617
+#: includes/admin/themes.php:399
 #, php-format
 msgid "PHP %s or later"
 msgstr ""
 
-#: includes/admin/themes.php:620
+#: includes/admin/themes.php:402
 msgid "This site meets it"
 msgstr ""
 
-#: includes/admin/themes.php:620
+#: includes/admin/themes.php:402
 msgid "This site does not meet it"
 msgstr ""
 
-#: includes/admin/themes.php:624
+#: includes/admin/themes.php:406
 msgid "Tested up to"
 msgstr ""
 
 #. translators: %s: WordPress version number
-#: includes/admin/themes.php:626
+#: includes/admin/themes.php:408
 #, php-format
 msgid "WordPress %s"
 msgstr ""
 
-#: includes/admin/themes.php:630
+#: includes/admin/themes.php:412
 msgid "Price"
 msgstr ""
 
-#: includes/admin/themes.php:630
+#: includes/admin/themes.php:412
 msgid "Free, GPL licensed"
 msgstr ""
 
-#: includes/admin/themes.php:632
+#: includes/admin/themes.php:414
 msgid "Demo"
 msgstr ""
 
@@ -6808,60 +6753,60 @@ msgstr ""
 msgid "View Cloud connection"
 msgstr ""
 
-#: includes/admin/ui.php:282
+#: includes/admin/ui.php:285
 msgid "Cloud not connected"
 msgstr ""
 
-#: includes/admin/ui.php:316
+#: includes/admin/ui.php:319
 msgid "Cloud connected"
 msgstr ""
 
-#: includes/admin/ui.php:405
+#: includes/admin/ui.php:408
 #: includes/preview/templates/detail.php:124
 msgid "Now"
 msgstr ""
 
 #. translators: %s: brand name
-#: includes/admin/ui.php:416
+#: includes/admin/ui.php:419
 #, php-format
 msgid "%s Notifications"
 msgstr ""
 
-#: includes/admin/ui.php:420
+#: includes/admin/ui.php:423
 msgid "Notifications"
 msgstr ""
 
-#: includes/admin/ui.php:424
+#: includes/admin/ui.php:427
 msgid "Close notifications"
 msgstr ""
 
-#: includes/admin/ui.php:439
+#: includes/admin/ui.php:442
 msgid "Latest changes"
 msgstr ""
 
-#: includes/admin/ui.php:444
+#: includes/admin/ui.php:447
 msgid "View all changes"
 msgstr ""
 
-#: includes/admin/ui.php:446
+#: includes/admin/ui.php:449
 msgid "Mark changes seen"
 msgstr ""
 
 #. translators: %s: brand name
-#: includes/admin/ui.php:500
+#: includes/admin/ui.php:503
 #, php-format
 msgid "%s areas"
 msgstr ""
 
-#: includes/admin/ui.php:514
+#: includes/admin/ui.php:517
 msgid "Waiting for a decision"
 msgstr ""
 
-#: includes/admin/ui.php:541
+#: includes/admin/ui.php:544
 msgid "Overview"
 msgstr ""
 
-#: includes/admin/ui.php:544
+#: includes/admin/ui.php:547
 msgid "Screens in this area"
 msgstr ""
 
@@ -8518,10 +8463,6 @@ msgstr ""
 msgid "Sample body copy: type, colour, spacing and shape applied to real content."
 msgstr ""
 
-#: includes/design/templates/preview.php:46
-msgid "Learn more"
-msgstr ""
-
 #: includes/design/templates/preview.php:57
 msgid "Scale & weight"
 msgstr ""
@@ -8590,45 +8531,45 @@ msgstr ""
 msgid "You cannot capture pages on this site."
 msgstr ""
 
-#: includes/design/visual-runtime.php:112
+#: includes/design/visual-runtime.php:115
 msgid "Leave this tab open. It takes the screenshots an agent asked for, one page at a time, by loading each page and rendering what it sees. Closing the tab stops the captures; nothing else on the site is affected."
 msgstr ""
 
-#: includes/design/visual-runtime.php:116
+#: includes/design/visual-runtime.php:119
 msgid "Status:"
 msgstr ""
 
-#: includes/design/visual-runtime.php:117
+#: includes/design/visual-runtime.php:120
 msgid "starting…"
 msgstr ""
 
-#: includes/design/visual-runtime.php:290
+#: includes/design/visual-runtime.php:293
 msgid "A capture tab is open and will pick this up within a few seconds."
 msgstr ""
 
-#: includes/design/visual-runtime.php:291
+#: includes/design/visual-runtime.php:294
 msgid "No capture tab is open, so this job will sit queued. Ask the person you are working with to open the Visual Runtime page in wp-admin and leave it open; the URL is in page_url."
-msgstr ""
-
-#: includes/design/visual-runtime.php:357
-#: includes/design/visual-runtime.php:401
-msgid "No such capture job."
 msgstr ""
 
 #: includes/design/visual-runtime.php:360
 #: includes/design/visual-runtime.php:404
+msgid "No such capture job."
+msgstr ""
+
+#: includes/design/visual-runtime.php:363
+#: includes/design/visual-runtime.php:407
 msgid "That capture job is not running for you."
 msgstr ""
 
-#: includes/design/visual-runtime.php:425
+#: includes/design/visual-runtime.php:428
 msgid "The capture was not a PNG data URL."
 msgstr ""
 
-#: includes/design/visual-runtime.php:434
+#: includes/design/visual-runtime.php:437
 msgid "The capture could not be decoded."
 msgstr ""
 
-#: includes/design/visual-runtime.php:448
+#: includes/design/visual-runtime.php:451
 msgid "The capture could not be written to uploads."
 msgstr ""
 
@@ -9274,8 +9215,8 @@ msgid "No app is waiting. New-app approval is on: an app this site has not appro
 msgstr ""
 
 #: includes/oauth/app-approval.php:250
-#: includes/oauth/connected-apps.php:221
-#: includes/oauth/connected-apps.php:295
+#: includes/oauth/connected-apps.php:224
+#: includes/oauth/connected-apps.php:298
 msgid "Application"
 msgstr ""
 
@@ -9321,47 +9262,47 @@ msgstr ""
 msgid "You are not allowed to manage GoBuildWP connected apps."
 msgstr ""
 
-#: includes/oauth/connected-apps.php:193
+#: includes/oauth/connected-apps.php:196
 msgid "These applications have been granted access to your WordPress account via GoBuildWP. The connection renews automatically while in use; the expiry shown is when it lapses if the app stops connecting."
 msgstr ""
 
-#: includes/oauth/connected-apps.php:203
+#: includes/oauth/connected-apps.php:206
 msgid "Access revoked successfully."
 msgstr ""
 
-#: includes/oauth/connected-apps.php:213
+#: includes/oauth/connected-apps.php:216
 msgid "No apps are currently connected to your account."
 msgstr ""
 
-#: includes/oauth/connected-apps.php:222
+#: includes/oauth/connected-apps.php:225
 msgid "Scope"
 msgstr ""
 
-#: includes/oauth/connected-apps.php:223
+#: includes/oauth/connected-apps.php:226
 msgid "Connection expires"
 msgstr ""
 
-#: includes/oauth/connected-apps.php:252
+#: includes/oauth/connected-apps.php:255
 msgid "Revoke Access"
 msgstr ""
 
-#: includes/oauth/connected-apps.php:275
+#: includes/oauth/connected-apps.php:278
 msgid "Client ID deleted."
 msgstr ""
 
-#: includes/oauth/connected-apps.php:284
+#: includes/oauth/connected-apps.php:287
 msgid "Manually created client IDs"
 msgstr ""
 
-#: includes/oauth/connected-apps.php:287
+#: includes/oauth/connected-apps.php:290
 msgid "Created from the connection troubleshooter to bypass a failing automatic registration. Each stays valid until used or deleted here."
 msgstr ""
 
-#: includes/oauth/connected-apps.php:298
+#: includes/oauth/connected-apps.php:301
 msgid "First used"
 msgstr ""
 
-#: includes/oauth/connected-apps.php:306
+#: includes/oauth/connected-apps.php:309
 msgid "manually created"
 msgstr ""
 
