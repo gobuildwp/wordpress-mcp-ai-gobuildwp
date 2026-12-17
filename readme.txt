@@ -187,6 +187,7 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 
 = 1.25.4 =
 * New: GoBuildWP > Build > Themes lists all 17 free GoBuildWP themes, each with its screenshot, live demo and download link, under the same names as on gobuildwp.com/themes. Before, it showed two themes with no demo or download. Downloading needs a free GoBuildWP account.
+* New: every GoBuildWP screen opens with a sentence or two on what it does and what it leaves alone, and a Learn more button to the matching gobuildwp.com docs page.
 * Fixed: on WordPress 7.2, opening the old Routines page address ended on "The requested page does not exist." instead of moving to the new page.
 
 = 1.25.3 =
@@ -394,7 +395,7 @@ Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 == Upgrade Notice ==
 
 = 1.25.4 =
-All 17 free GoBuildWP themes on the Themes screen, with demos and downloads, and a fix for an old page address on WordPress 7.2.
+All 17 free GoBuildWP themes on the Themes screen, with demos and downloads, a short explanation with a docs link on every screen, and a fix for an old page address on WordPress 7.2.
 
 = 1.25.3 =
 Optional GoBuildWP Cloud features (activity log, profiler, concierge, agentic commerce catalog), fixes for hosts without PHP's DOM extension, and Elementor direction spellings.
