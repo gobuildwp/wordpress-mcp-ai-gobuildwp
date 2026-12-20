@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.25.4
+Stable tag: 1.25.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,11 @@ To rebuild it from source:
 The PHP dependencies under `vendor/` are installed with `composer install --no-dev` from the included `composer.json`.
 
 == Changelog ==
+
+= 1.25.5 =
+* Fixed: when a PageSpeed test failed everywhere, the message was Google's shared "Queries per day" limit, which hid the real reason. It now gives the first real failure and lists what each PageSpeed source did.
+* Changed: image previews for writing alt text are 768 px by default instead of 1024 px, which is about twice as fast on slow hosts. Larger previews can still be asked for.
+* Fixed: asking for one Elementor widget's settings failed unless the widget was given as a list. A single widget_type now works too.
 
 = 1.25.4 =
 * New: GoBuildWP > Build > Themes lists all 17 free GoBuildWP themes, each with its screenshot, live demo and download link, under the same names as on gobuildwp.com/themes. Before, it showed two themes with no demo or download. Downloading needs a free GoBuildWP account.
@@ -393,6 +398,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.25.5 =
+Clearer PageSpeed error messages, faster image previews and an easier Elementor widget lookup.
 
 = 1.25.4 =
 All 17 free GoBuildWP themes on the Themes screen, with demos and downloads, a short explanation with a docs link on every screen, and a fix for an old page address on WordPress 7.2.
