@@ -115,7 +115,12 @@ wp_register_ability('wppilot/elementor-get-widget-params', [
                 'items' => ['type' => 'string'],
                 'minItems' => 1,
                 'maxItems' => 20,
-                'description' => 'Widget types to describe, e.g. ["heading", "button"]. Names come from wppilot/elementor-get-schema with action "list".',
+                'description' => 'Widget types to describe, e.g. ["heading", "button"]. Names come from wppilot/elementor-get-schema with action "list". Give this or widget_type.',
+            ],
+            'widget_type' => [
+                'type' => 'string',
+                'minLength' => 1,
+                'description' => 'One widget type, e.g. "heading". Same as widget_types with one entry.',
             ],
             'include_styles' => [
                 'type' => 'boolean',
@@ -123,7 +128,6 @@ wp_register_ability('wppilot/elementor-get-widget-params', [
                 'description' => 'Also include style-tab controls that survive the noise rules. Off by default — styling should come from the design system and global classes, not per-widget values.',
             ],
         ],
-        'required' => ['widget_types'],
         'additionalProperties' => false,
     ],
     'output_schema' => [
@@ -166,10 +170,14 @@ function elementor_get_widget_params(array $input): array|WP_Error
 
     /** @var mixed $raw_types */
     $raw_types = $input['widget_types'] ?? [];
+    // Agents often name one widget: widget_type is accepted alongside widget_types.
+    if (is_array($raw_types) && is_string($input['widget_type'] ?? null) && trim($input['widget_type']) !== '') {
+        $raw_types[] = $input['widget_type'];
+    }
     if (!is_array($raw_types) || $raw_types === []) {
         return new WP_Error(
             'elementor_missing_widget_types',
-            __('widget_types must list at least one widget type.', domain: 'wppilot'),
+            __('Give widget_types, a list such as ["heading", "button"], or widget_type for one widget. Names come from wppilot/elementor-get-schema with action "list".', domain: 'wppilot'),
             ['status' => 422],
         );
     }

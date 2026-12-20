@@ -303,7 +303,7 @@ final class MediaAltTest extends TestCase
         $result = A11yAudit\media_image(['attachment_id' => 81]);
 
         self::assertIsArray($result);
-        self::assertSame([1024, 768], [$result['width'], $result['height']]);
+        self::assertSame([768, 576], [$result['width'], $result['height']]);
         self::assertSame('image/webp', $result['mime_type']);
         self::assertSame('Old alt', $result['alt']);
         self::assertCount(1, $result['_mcp_content']);

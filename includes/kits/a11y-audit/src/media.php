@@ -25,8 +25,8 @@ const MAX_ALT_LENGTH = 1000;
 
 const MAX_SCAN_PAGE = 100;
 
-/** Longest side of a preview, by default and at most. Vision models downscale past ~1568. */
-const PREVIEW_DEFAULT = 1024;
+/** Longest side of a preview, by default and at most. 768 px is enough to describe an image and half the encode work of 1024 on a slow host; vision models downscale past ~1568. */
+const PREVIEW_DEFAULT = 768;
 
 const PREVIEW_MAX = 1568;
 

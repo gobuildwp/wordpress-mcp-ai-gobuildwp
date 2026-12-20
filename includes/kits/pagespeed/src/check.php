@@ -119,6 +119,7 @@ function run(string $url, string $strategy, string $only, bool $refresh): array|
     $started = microtime(true);
     $attempts = [];
     $last_error = null;
+    $first_error = null;
     foreach (SOURCES as $source) {
         if ($only !== 'auto' && $source !== $only) {
             continue;
@@ -135,6 +136,9 @@ function run(string $url, string $strategy, string $only, bool $refresh): array|
         if ($answer instanceof WP_Error) {
             $attempts[] = ['source' => $source, 'outcome' => 'failed', 'code' => (string) $answer->get_error_code(), 'message' => (string) $answer->get_error_message()];
             $last_error = $answer;
+            if ($first_error === null && $source !== 'google-keyless') {
+                $first_error = $answer;
+            }
             $data = $answer->get_error_data();
             if (is_array($data) && ($data['page'] ?? false) === true) {
                 break;
@@ -166,19 +170,45 @@ function run(string $url, string $strategy, string $only, bool $refresh): array|
     }
 
     if ($last_error instanceof WP_Error) {
-        $data = $last_error->get_error_data();
+        // Keyless Google is the fallback of last resort and its shared quota is often used up, so
+        // its error hides why an earlier source (usually the Cloud proxy) failed. Report the first
+        // real failure, and name every source's outcome in the message: MCP clients see only text.
+        $primary = $first_error ?? $last_error;
+        $data = $primary->get_error_data();
+        $message = $primary->get_error_message();
+        $trail = attempts_summary($attempts);
+        if (count($attempts) > 1 && $trail !== '') {
+            $message = rtrim($message);
+            $message .= (preg_match('/[.!?]$/', $message) === 1 ? '' : '.') . ' Sources tried: ' . $trail . '.';
+        }
         return new WP_Error(
-            $last_error->get_error_code(),
-            $last_error->get_error_message(),
+            $primary->get_error_code(),
+            $message,
             array_merge(is_array($data) ? $data : [], ['attempts' => $attempts]),
         );
     }
 
     return new WP_Error(
         'kit_pagespeed_no_source',
-        'No PageSpeed source could be used for this request.',
+        'No PageSpeed source could be used for this request.' . ($attempts !== [] ? ' Sources tried: ' . attempts_summary($attempts) . '. With source set to one source, only that source is tried; leave it at auto to try all of them.' : ''),
         ['status' => 503, 'attempts' => $attempts],
     );
+}
+
+/**
+ * "site-kit skipped (site_kit_not_active); cloud failed (rate_limited)" for an error message.
+ *
+ * @param list<array<string, string>> $attempts
+ */
+function attempts_summary(array $attempts): string
+{
+    $parts = [];
+    foreach ($attempts as $attempt) {
+        $why = $attempt['reason'] ?? $attempt['code'] ?? '';
+        $parts[] = ($attempt['source'] ?? '?') . ' ' . ($attempt['outcome'] ?? '?') . ($why !== '' ? ' (' . $why . ')' : '');
+    }
+
+    return implode('; ', $parts);
 }
 
 /**

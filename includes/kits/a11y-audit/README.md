@@ -7,7 +7,7 @@ looking at the images.
 |---|---|---|
 | `wppilot/audit-accessibility` | read | Fetches one same-site page as a logged-out visitor and checks language, title, heading order, image alt, form labels, link and button names, duplicate IDs, ARIA references, main landmark or skip link, positive tabindex, zoom lock, iframe titles and table headers. Every finding names a WCAG 2.2 criterion and level. Returns a 0-100 score, and lists contrast, focus visibility, target size, keyboard operation and script-rendered content under `not_checked`. |
 | `wppilot/audit-media-alt` | read | Pages through the media library's images and classifies each alt as missing, filename or ok, with a decorative guess. |
-| `wppilot/get-media-image` | read | A downscaled preview (1024 px by default, WebP or JPEG, under 750 KB) returned under `_mcp_content` so an MCP client shows it to the model as an image. Temporary files are deleted before returning. |
+| `wppilot/get-media-image` | read | A downscaled preview (768 px by default, WebP or JPEG, under 750 KB) returned under `_mcp_content` so an MCP client shows it to the model as an image. Temporary files are deleted before returning. |
 | `wppilot/update-image-alt` | write | Sets `_wp_attachment_image_alt` on up to 100 images, one ledger row per image under one group, so one image or the batch can be undone. |
 
 ## The `_mcp_content` convention

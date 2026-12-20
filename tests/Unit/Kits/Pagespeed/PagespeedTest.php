@@ -332,7 +332,11 @@ final class PagespeedTest extends TestCase
         $error = P\check([]);
 
         self::assertInstanceOf(WP_Error::class, $error);
-        self::assertSame('kit_pagespeed_quota', $error->get_error_code());
+        // The first real failure (the Cloud) is reported, not keyless Google's shared quota, and the
+        // message names every source's outcome because MCP clients see only the text.
+        self::assertSame('kit_pagespeed_failed', $error->get_error_code());
+        self::assertStringContainsString('Try later. Sources tried: site-kit skipped (site_kit_not_readable_by_user); cloud failed (kit_pagespeed_failed); google-api-key failed (kit_pagespeed_bad_key); google-keyless failed (kit_pagespeed_quota).', $error->get_error_message());
+        self::assertStringNotContainsString('AIzaSyBadKey', $error->get_error_message());
         self::assertSame(['site-kit', 'cloud', 'google-api-key', 'google-keyless'], array_column($error->get_error_data()['attempts'], 'source'));
         self::assertSame('kit_pagespeed_bad_key', $error->get_error_data()['attempts'][2]['code']);
         self::assertStringNotContainsString('key=', Net::$requests[2]['url']);
