@@ -1,3 +1,10 @@
+v1.25.6
+* Fixed: undoing a menu reorder called wp_update_nav_menu_item() with only the position and parent, which reset every other field, so each item lost its URL, title, classes and target. The undo now writes menu_order and the parent alone, and refuses before changing anything (wppilot_rollback_menu_items_missing) when an item was deleted since.
+* Fixed: undoing a trash put the post back but left its comments in the post-trashed status, because the snapshot restore removed the meta WordPress keeps their old statuses in. The comments are now untrashed first.
+* Fixed: undoing the first edit of a theme-file template, or a new pattern or navigation menu (block-theme/delete-created-post), deleted the post permanently and did not check for later edits. It now moves the post to the trash and is refused with wppilot_change_changed_since when the post was edited after the change; force=true still undoes it.
+* Fixed: undoing wppilot/revert-template (block-theme/recreate-template) wrote the old customisation over a template edited again after the revert. It now makes the same later-edit check.
+* Changed: check-kit-boundaries.php accepts a "// kit-lint: host-name" marker on a string that has to stay GoBuildWP's own; test-kit-coexistence.php and export-kit.php no longer report core options, constants and standalone test scripts as clashes.
+
 v1.25.5
 * Fixed: wppilot/pagespeed-check reported keyless Google's shared-quota error ("Queries per day", consumer project 583797351490) whenever every source failed, hiding why the Cloud proxy or the saved key failed first. It now returns the first failure from a source other than keyless Google, and the message names every source's outcome ("Sources tried: site-kit skipped (...); cloud failed (...); ..."), since MCP clients see only the text. "No PageSpeed source could be used" lists the sources too and says that a single requested source is the only one tried.
 * Changed: wppilot/get-media-image defaults to a 768 px preview (was 1024 px): about half the decode and encode work, which on a slow host was 17 s or more per image. max_size up to 1568 is unchanged.

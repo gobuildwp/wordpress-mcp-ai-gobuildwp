@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.25.5
+Stable tag: 1.25.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,12 @@ To rebuild it from source:
 The PHP dependencies under `vendor/` are installed with `composer install --no-dev` from the included `composer.json`.
 
 == Changelog ==
+
+= 1.25.6 =
+* Fixed: undoing a menu reorder emptied the links, titles and other settings of the menu items. It now restores only their order and nesting, and changes nothing if an item was deleted since.
+* Fixed: undoing a move to the trash left the post's comments hidden. They come back with the post.
+* Fixed: undoing the first edit of a site editor template, or a new pattern, deleted it for good along with any later edits. It now goes to the trash, and the undo is refused if someone edited it since.
+* Fixed: undoing "revert template to the theme file" overwrote edits made to the template after the revert. It is now refused, with a force option.
 
 = 1.25.5 =
 * Fixed: when a PageSpeed test failed everywhere, the message was Google's shared "Queries per day" limit, which hid the real reason. It now gives the first real failure and lists what each PageSpeed source did.
@@ -398,6 +404,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.25.6 =
+Safer undo: menu reorders, trashed posts, templates and patterns can be undone without losing links, comments or later edits.
 
 = 1.25.5 =
 Clearer PageSpeed error messages, faster image previews and an easier Elementor widget lookup.
