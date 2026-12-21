@@ -18,7 +18,12 @@ declare(strict_types=1);
  *
  *   - calls to wppilot_* functions, WPPILOT_* constants, and strings naming a wppilot_* or
  *     wppilot-* hook, option or handle other than the kit's own wppilot_kit_* / wppilot-kit*
- *     (the exporter renames only those);
+ *     (the exporter renames only those). A string that has to be GoBuildWP's own name, because it
+ *     names data or files GoBuildWP itself keeps (a credential table a staging copy must leave
+ *     empty), is marked `// kit-lint: host-name` on its line or the line above; for a heredoc,
+ *     on the line above the statement's opening line. export-kit.php still refuses
+ *     such a line, so a kit that needs the marker stays in GoBuildWP. Functions and constants
+ *     cannot be marked;
  *   - names under WPPilot\ or GoBuildWP\ other than the kit's own namespace, WPPilot\Kits\Runtime
  *     and the namespaces of the kits its kit.json requires.kits names (exported with it);
  *   - global-namespace functions or classes, Composer autoloading and spl_autoload_register(),
@@ -359,10 +364,12 @@ function check_portable(array $tokens, array $lines, string $where, ?string $own
             // A piece of an interpolated string, which is where SQL usually is.
             $value = $text;
         }
+        $previous = prev_significant($tokens, $i);
+        $opened = $previous !== -1 && $tokens[$previous][0] === T_START_HEREDOC ? $tokens[$previous][2] : $line;
         if ($value !== null) {
             // 'wppilot-pro' alone is Pro's text domain, which the exporter rewrites.
-            if ($value !== 'wppilot-pro' && preg_match('/(?<![A-Za-z0-9])wppilot(?:_(?!kit_)|-(?!kit))[a-z0-9_-]*/i', $value, $m) === 1) {
-                $report->add($where, $line, "'{$m[0]}' names GoBuildWP's own hook, option or handle; kits may only use wppilot_kit_* and wppilot-kit* names");
+            if ($value !== 'wppilot-pro' && preg_match('/(?<![A-Za-z0-9])wppilot(?:_(?!kit_)|-(?!kit))[a-z0-9_-]*/i', $value, $m) === 1 && !marked($lines, $opened, $line, 'host-name')) {
+                $report->add($where, $line, "'{$m[0]}' names GoBuildWP's own hook, option or handle; kits may only use wppilot_kit_* and wppilot-kit* names, or mark data GoBuildWP keeps with `// kit-lint: host-name`");
             }
             if (preg_match('/WPPilot\\\\{1,2}(?!Kits\\\\)[A-Za-z]/', $value) === 1) {
                 $report->add($where, $line, "a string names a GoBuildWP class outside the kits: {$value}");

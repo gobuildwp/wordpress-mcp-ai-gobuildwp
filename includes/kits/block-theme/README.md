@@ -27,8 +27,8 @@ Every write's block markup must parse into at least one block and stays under 51
 | Write | Strategy | What undo does |
 |---|---|---|
 | Global styles, pattern, navigation menu, an already customised template | `kits/post-partial` | Restores the post's content, title and status, verified by fingerprint. |
-| First edit of a theme-file template, a new pattern | `block-theme/delete-created-post` | Deletes exactly the post the write created (refused if that ID now holds another kind of post), which for a template means back to the theme file. |
-| Revert to the theme file | `block-theme/recreate-template` | Saves the customised markup and title back through the templates controller. |
+| First edit of a theme-file template, a new pattern | `block-theme/delete-created-post` | Moves exactly the post the write created to the trash (refused if that ID now holds another kind of post, or, on a host that checks for later edits, if the post was edited since), which for a template means back to the theme file. |
+| Revert to the theme file | `block-theme/recreate-template` | Saves the customised markup and title back through the templates controller (on a host that checks for later edits, refused if the template was edited again since). |
 
 Strategies and captures are registered at boot, so a rollback on a later request finds them.
 

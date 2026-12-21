@@ -555,9 +555,12 @@ function validate(array $emitted, Rewriter $rewriter, array $abilities, array $c
             $problems[] = "{$path}: php -l: {$error}";
         }
 
+        // A Pro kit's test (tests/kits/<slug>.php) is a script run in a process of its own, so it
+        // may stand in another plugin's classes, and two of them may each define the same stub.
+        $standalone = preg_match('#^tests/kits/[^/]+\.php$#', $path) === 1;
         $tokens = tokens($contents);
         foreach ($tokens as $i => $token) {
-            if ($token[0] === T_NAMESPACE) {
+            if ($token[0] === T_NAMESPACE && !$standalone) {
                 $name = next_significant($tokens, $i);
                 $namespace = $name === -1 ? '' : $tokens[$name][1];
                 if (in_array($tokens[$name][0] ?? 0, [T_STRING, T_NAME_QUALIFIED], true)
@@ -566,7 +569,7 @@ function validate(array $emitted, Rewriter $rewriter, array $abilities, array $c
                 }
             }
         }
-        foreach (top_level_declarations($contents) as $declaration) {
+        foreach ($standalone ? [] : top_level_declarations($contents) as $declaration) {
             $declared[$declaration['name']][] = $path . ':' . $declaration['line'];
         }
 

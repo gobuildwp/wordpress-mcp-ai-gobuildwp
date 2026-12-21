@@ -99,7 +99,7 @@ const NAMING_CALLS = [
  * WordPress's own options. Every plugin reads them (which page is the front page, the site name),
  * so two copies of a kit both naming one is the site being read, not a clash between the copies.
  */
-const CORE_OPTIONS = ['show_on_front', 'page_on_front', 'page_for_posts', 'blogname', 'blogdescription', 'home', 'siteurl', 'permalink_structure', 'blog_public', 'gmt_offset', 'users_can_register', 'default_role', 'active_plugins', 'wp_page_for_privacy_policy'];
+const CORE_OPTIONS = ['show_on_front', 'page_on_front', 'page_for_posts', 'blogname', 'blogdescription', 'home', 'siteurl', 'permalink_structure', 'blog_public', 'gmt_offset', 'users_can_register', 'default_role', 'timezone_string', 'admin_email', 'default_comment_status', 'active_plugins', 'wp_page_for_privacy_policy'];
 
 /**
  * Storage kinds a kit.json `vendor_storage` may declare, and the kind this gate files each under.
@@ -139,6 +139,10 @@ function vendor_names(array $kit_jsons): array
             foreach (is_array($declared[$key] ?? null) ? $declared[$key] : [] as $name) {
                 if (is_string($name) && $name !== '') {
                     $names[$kind][$name] = true;
+                    if ($key === 'transient') {
+                        // The static read files a constant named *TRANSIENT* under `option`.
+                        $names['option'][$name] = true;
+                    }
                 }
             }
         }
@@ -179,8 +183,9 @@ function static_names(array $files): array
             if (str_starts_with($value, '_wp_')) {
                 continue;
             }
-            // A ledger strategy name (OPTION_STRATEGY = 'kits/search-replace-option') is not storage.
-            if (str_contains($name, 'STRATEGY')) {
+            // A ledger strategy name (OPTION_STRATEGY = 'kits/search-replace-option') is not storage,
+            // nor is a capability (EVENT_CAPABILITY) or a regular expression (KEY_PATTERN).
+            if (preg_match('/STRATEGY|CAPABILITY|PATTERN/', $name) === 1) {
                 continue;
             }
             if (preg_match('/OPTION|TRANSIENT|META|KEY/', $name) === 1) {
@@ -416,6 +421,7 @@ function load_both(string $free, string $pro, string $export, string $installed 
         'wp_safe_remote_get' => static fn(string $url, array $args = []): \WP_Error => new \WP_Error('http_request_failed', 'no network in the coexistence gate'),
     ];
     $GLOBALS['kit_coexistence_stubs'] = $stubs;
+    defined('ARRAY_A') || define('ARRAY_A', 'ARRAY_A');
     foreach (array_keys($stubs) as $function) {
         if (!function_exists($function)) {
             eval("function {$function}(...\$args) { return (\$GLOBALS['kit_coexistence_stubs']['{$function}'])(...\$args); }");
@@ -457,7 +463,7 @@ function load_both(string $free, string $pro, string $export, string $installed 
             }
         }
         foreach ($functions as $function) {
-            if (preg_match('/^[a-z_][a-z0-9_]*$/', $function) === 1 && !function_exists($function)) {
+            if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $function) === 1 && !function_exists($function)) {
                 eval("function {$function}(...\$args) { return null; }");
             }
         }

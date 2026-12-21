@@ -1914,13 +1914,31 @@ function wppilot_restore_menu_order_snapshot(array $snapshot): array|WP_Error
         );
     }
 
+    $entries = wppilot_string_list_of_arrays($snapshot['values'] ?? null);
+    $missing = [];
+    foreach ($entries as $entry) {
+        $item_id = (int) ($entry['item_id'] ?? 0);
+        if ($item_id <= 0 || get_post_type($item_id) !== 'nav_menu_item') {
+            $missing[] = $item_id;
+        }
+    }
+    if ($missing !== []) {
+        return new WP_Error('wppilot_rollback_menu_items_missing', sprintf(
+            /* translators: %s: comma-separated menu item IDs */
+            __('These menu items were deleted since the reorder, so the earlier order cannot be restored: %s. Nothing was changed.', domain: 'wppilot'),
+            implode(', ', array_map('strval', $missing)),
+        ), ['status' => 409, 'missing' => $missing]);
+    }
+
     $restored = 0;
-    /** @var mixed $entry */
-    foreach (wppilot_string_list_of_arrays($snapshot['values'] ?? null) as $entry) {
-        $result = wp_update_nav_menu_item($menu_id, (int) ($entry['item_id'] ?? 0), [
-            'menu-item-position' => (int) ($entry['position'] ?? 0),
-            'menu-item-parent-id' => (int) ($entry['parent_id'] ?? 0),
-        ]);
+    foreach ($entries as $entry) {
+        $item_id = (int) ($entry['item_id'] ?? 0);
+        // Not wp_update_nav_menu_item(): it resets every field it is not given, so passing only the
+        // position and parent blanked each item's link, title, classes and target.
+        $result = wp_update_post(['ID' => $item_id, 'menu_order' => (int) ($entry['position'] ?? 0)], wp_error: true);
+        if (!is_wp_error($result)) {
+            update_post_meta($item_id, '_menu_item_menu_item_parent', (string) (int) ($entry['parent_id'] ?? 0));
+        }
         if (is_wp_error($result)) {
             return new WP_Error('wppilot_rollback_partial', sprintf(
                 /* translators: 1: number of items restored, 2: the underlying error */
@@ -1988,7 +2006,7 @@ function wppilot_string_list_of_arrays(mixed $value): array
  * undo compares it with the post as it is now, the same check files, security fixes and
  * search-replace already make through changed_since.
  */
-const WPPILOT_CHANGE_CONFLICT_TYPES = ['restore-post', 'delete-created-post', 'kits/post-partial'];
+const WPPILOT_CHANGE_CONFLICT_TYPES = ['restore-post', 'delete-created-post', 'kits/post-partial', 'block-theme/delete-created-post', 'block-theme/recreate-template'];
 
 /**
  * The refusal for undoing a post or post-meta change that something changed since, or null.
@@ -2021,7 +2039,7 @@ function wppilot_change_changed_since_error(array $entry, array $rollback): ?WP_
         return null;
     }
     $target = wppilot_change_payload_target($rollback);
-    $label = preg_match('/^post(?:-partial)?:(\d+)/', $target, $match) === 1 ? sprintf('Post %d', (int) $match[1]) : 'The post';
+    $label = preg_match('/^post(?:-partial)?:(\d+)/', $target, $match) === 1 ? sprintf('Post %d', (int) $match[1]) : (str_starts_with($target, 'template:') ? 'The template' : 'The post');
 
     return new WP_Error(
         'wppilot_change_changed_since',
@@ -2198,7 +2216,8 @@ function wppilot_restore_post_snapshot(array $snapshot): array|WP_Error
 {
     $post = wppilot_string_keyed_array($snapshot['post'] ?? null);
     $post_id = (int) ($post['ID'] ?? 0);
-    if ($post_id <= 0 || !get_post($post_id)) {
+    $current = $post_id > 0 ? get_post($post_id) : null;
+    if (!$current) {
         return new WP_Error('wppilot_rollback_target_missing', __(
             'The post required for rollback no longer exists.',
             domain: 'wppilot',
@@ -2235,10 +2254,16 @@ function wppilot_restore_post_snapshot(array $snapshot): array|WP_Error
     if (array_key_exists('post_date', $postarr)) {
         $postarr['edit_date'] = true;
     }
+    $was_trashed = $current instanceof WP_Post && $current->post_status === 'trash';
     // @mago-expect analysis:possibly-invalid-argument -- Keys are restricted to WP's post update allowlist above.
     $updated = wp_update_post($postarr, wp_error: true);
     if (is_wp_error($updated)) {
         return $updated;
+    }
+    if ($was_trashed && ($post['post_status'] ?? '') !== 'trash' && function_exists('wp_untrash_post_comments')) {
+        // Trashing a post hides its comments and keeps their old statuses in the post meta that the
+        // loop below removes, so they have to come back first or they stay hidden for good.
+        wp_untrash_post_comments($post_id);
     }
     $excluded_meta_keys = wppilot_string_list($snapshot['excluded_meta_keys'] ?? []);
     // A value holding an object of a class other than stdClass was read back as

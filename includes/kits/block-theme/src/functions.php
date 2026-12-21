@@ -27,7 +27,7 @@ if (!defined('ABSPATH')) {
 /** Largest block markup one write accepts. A full page template is rarely a tenth of this. */
 const MAX_CONTENT_BYTES = 512_000;
 
-/** Undo of a write that created a post (first edit of a theme template, a new pattern): delete it. */
+/** Undo of a write that created a post (first edit of a theme template, a new pattern): trash it. */
 const STRATEGY_CREATED = 'block-theme/delete-created-post';
 
 /** Undo of a revert to the theme file: save the customised version back. */
@@ -188,7 +188,10 @@ function capture_post(int $post_id): ?array
 }
 
 /**
- * Undo a write that created a post: delete exactly that post, if it is still the one created.
+ * Undo a write that created a post: trash exactly that post, if it is still the one created.
+ *
+ * Trashed, not deleted: the post may hold edits people made after the write, and WordPress ignores
+ * a trashed template, so the theme file is used again either way.
  *
  * @param array<string, mixed> $payload
  * @return array<string, mixed>|WP_Error
@@ -204,10 +207,14 @@ function undo_created(array $payload): array|WP_Error
     if ($post->post_type !== $type || !in_array($type, ['wp_template', 'wp_template_part', 'wp_block', 'wp_navigation'], strict: true)) {
         return new WP_Error('kit_block_theme_undo_changed', 'The post this change created is no longer the same kind of post, so it was left alone.');
     }
-    wp_delete_post($id, true);
-    $gone = !get_post($id) instanceof \WP_Post;
+    if ($post->post_status !== 'trash') {
+        wp_trash_post($id);
+    }
+    $now = get_post($id);
+    // Gone altogether on a site that turned the trash off (EMPTY_TRASH_DAYS 0).
+    $gone = !$now instanceof \WP_Post || $now->post_status === 'trash';
 
-    return ['post_id' => $id, 'deleted' => $gone, 'verified' => $gone];
+    return ['post_id' => $id, 'trashed' => $now instanceof \WP_Post && $gone, 'verified' => $gone];
 }
 
 /**

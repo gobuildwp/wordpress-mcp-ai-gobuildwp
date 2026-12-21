@@ -141,9 +141,11 @@ function wppilot_change_payload_target(array $rollback): string
     $snapshot = wppilot_string_keyed_array($rollback['snapshot'] ?? null);
     $values = wppilot_string_keyed_array($snapshot['values'] ?? null);
 
+    $template = $type === WPPILOT_SESSION_TEMPLATE_REVERTED_TYPE ? wppilot_change_reverted_template($rollback) : ['type' => '', 'id' => ''];
     $target = match ($type) {
+        WPPILOT_SESSION_TEMPLATE_REVERTED_TYPE => $template['id'] !== '' ? 'template:' . $template['type'] . ':' . $template['id'] : '',
         'restore-post' => 'post:' . (int) (wppilot_string_keyed_array($snapshot['post'] ?? null)['ID'] ?? 0),
-        'delete-created-post' => 'post:' . (int) ($rollback['post_id'] ?? 0),
+        'delete-created-post', WPPILOT_SESSION_TEMPLATE_CREATED_TYPE => 'post:' . (int) ($rollback['post_id'] ?? 0),
         'restore-settings' => 'options:' . wppilot_change_key_list(array_keys($values)),
         'restore-order-status' => 'order-status:' . (int) ($values['order_id'] ?? 0),
         'restore-comment-status' => 'comment-status:' . (int) ($values['comment_id'] ?? 0),
@@ -186,6 +188,25 @@ function wppilot_change_payload_target(array $rollback): string
  */
 const WPPILOT_SESSION_POST_PARTIAL_TYPE = 'kits/post-partial';
 const WPPILOT_SESSION_OPTION_SET_TYPE = 'ledger-map/option';
+const WPPILOT_SESSION_TEMPLATE_CREATED_TYPE = 'block-theme/delete-created-post';
+const WPPILOT_SESSION_TEMPLATE_REVERTED_TYPE = 'block-theme/recreate-template';
+
+/**
+ * The template a "revert to the theme file" row names. Its id is `theme//slug`, not a post id: the
+ * customised post is gone after the revert, and a later edit makes a new one.
+ *
+ * @param array<string, mixed> $rollback
+ * @return array{type: string, id: string}
+ */
+function wppilot_change_reverted_template(array $rollback): array
+{
+    $payload = is_array($rollback['snapshot'] ?? null) ? $rollback['snapshot'] : $rollback;
+
+    return [
+        'type' => ($payload['template_type'] ?? '') === 'wp_template_part' ? 'wp_template_part' : 'wp_template',
+        'id' => is_string($payload['template_id'] ?? null) ? $payload['template_id'] : '',
+    ];
+}
 
 /**
  * A short stable key for a set of names: the names themselves when short, else their hash.
@@ -224,7 +245,18 @@ function wppilot_change_current_state(array $rollback, bool $bounded = true): ?a
         case 'restore-post':
             return wppilot_snapshot_post((int) (wppilot_string_keyed_array($snapshot['post'] ?? null)['ID'] ?? 0), $bounded) ?? $absent;
         case 'delete-created-post':
+        case WPPILOT_SESSION_TEMPLATE_CREATED_TYPE:
             return wppilot_snapshot_post((int) ($rollback['post_id'] ?? 0), $bounded) ?? $absent;
+        case WPPILOT_SESSION_TEMPLATE_REVERTED_TYPE:
+            // No customised copy, the state the revert leaves, is "absent": the theme file shows.
+            $reverted = wppilot_change_reverted_template($rollback);
+            if ($reverted['id'] === '' || !function_exists('get_block_template')) {
+                return null;
+            }
+            $template = get_block_template($reverted['id'], $reverted['type']);
+            $wp_id = is_object($template) ? (int) ($template->wp_id ?? 0) : 0;
+
+            return $wp_id > 0 ? wppilot_snapshot_post($wp_id, $bounded) ?? $absent : $absent;
         case 'restore-settings':
             $current = [];
             foreach (array_keys($values) as $key) {
