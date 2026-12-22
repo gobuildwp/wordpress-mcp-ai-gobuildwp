@@ -87,6 +87,7 @@ const NAMING_CALLS = [
     'wp_schedule_single_event' => ['cron', 1, 'hook'], 'wp_schedule_event' => ['cron', 2, 'hook'],
     'register_rest_route' => ['rest_namespace', 0, 'route_namespace'],
     'register_post_type' => ['post_type', 0, 'post_type'],
+    'add_shortcode' => ['shortcode', 0, 'tag'],
     'wp_register_script' => ['handle', 0, 'handle'], 'wp_enqueue_script' => ['handle', 0, 'handle'],
     'wp_register_style' => ['handle', 0, 'handle'], 'wp_enqueue_style' => ['handle', 0, 'handle'],
     'wp_create_nonce' => ['nonce', 0, 'action'], 'wp_verify_nonce' => ['nonce', 1, 'action'],
@@ -636,7 +637,7 @@ function load_both(string $free, string $pro, string $export, string $installed 
     }
 
     $fired = ($sides['wppilot']['fired'] ?? []) + ($sides['export']['fired'] ?? []);
-    foreach (['ability', 'category', 'option', 'transient', 'cron', 'rest_namespace', 'rest_route', 'post_type', 'handle', 'nonce', 'admin_page', 'hook'] as $kind) {
+    foreach (['ability', 'category', 'option', 'transient', 'cron', 'rest_namespace', 'rest_route', 'post_type', 'shortcode', 'block', 'handle', 'nonce', 'admin_page', 'hook'] as $kind) {
         $ours = $sides['wppilot'][$kind] ?? [];
         $theirs = $sides['export'][$kind] ?? [];
         foreach (array_keys($ours) as $name) {

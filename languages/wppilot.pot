@@ -7,7 +7,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-21T22:43:36+00:00\n"
+"POT-Creation-Date: 2026-12-22T15:46:20+00:00\n"
 "Project-Id-Version: GoBuildWP 1.25.6\n"
 "Report-Msgid-Bugs-To: https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/issues\n"
 "X-Domain: wppilot\n"
@@ -856,20 +856,24 @@ msgid "Admin IP lock"
 msgstr ""
 
 #: includes/admin/ability-category-labels.php:40
-msgid "Animation"
+msgid "Ad conversions"
 msgstr ""
 
 #: includes/admin/ability-category-labels.php:41
-msgid "Appearance"
+msgid "Animation"
 msgstr ""
 
 #: includes/admin/ability-category-labels.php:42
+msgid "Appearance"
+msgstr ""
+
+#: includes/admin/ability-category-labels.php:43
 #: includes/admin/approvals.php:27
 #: includes/admin/approvals.php:28
 msgid "Approvals"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:43
+#: includes/admin/ability-category-labels.php:44
 #: includes/admin/backups.php:38
 #: includes/admin/backups.php:39
 #: includes/admin/backups.php:144
@@ -877,23 +881,27 @@ msgstr ""
 msgid "Backups"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:44
+#: includes/admin/ability-category-labels.php:45
 msgid "Brand guard"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:45
+#: includes/admin/ability-category-labels.php:46
 msgid "Brand Kit"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:46
+#: includes/admin/ability-category-labels.php:47
 msgid "Breakpoint Review"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:47
+#: includes/admin/ability-category-labels.php:48
 msgid "Cache"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:48
+#: includes/admin/ability-category-labels.php:49
+msgid "Campaign links"
+msgstr ""
+
+#: includes/admin/ability-category-labels.php:50
 #: includes/admin/changes/changes.php:48
 #: includes/admin/changes/changes.php:49
 #: includes/admin/changes/changes.php:65
@@ -903,35 +911,35 @@ msgstr ""
 msgid "Changes"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:49
+#: includes/admin/ability-category-labels.php:51
 msgid "Client Preview"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:50
+#: includes/admin/ability-category-labels.php:52
 msgid "Code Execution"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:51
+#: includes/admin/ability-category-labels.php:53
 msgid "Code Builder"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:52
+#: includes/admin/ability-category-labels.php:54
 msgid "Content fixes"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:53
+#: includes/admin/ability-category-labels.php:55
 msgid "Content sync"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:54
+#: includes/admin/ability-category-labels.php:56
 msgid "Convert"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:55
+#: includes/admin/ability-category-labels.php:57
 msgid "CRM email sends"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:56
+#: includes/admin/ability-category-labels.php:58
 #: includes/admin/nav.php:195
 #: includes/design/templates/detail.php:74
 #: includes/design/templates/detail.php:83
@@ -942,60 +950,68 @@ msgstr ""
 msgid "Design"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:57
+#: includes/admin/ability-category-labels.php:59
 msgid "Diagnostics"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:58
+#: includes/admin/ability-category-labels.php:60
 msgid "Word Import"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:59
+#: includes/admin/ability-category-labels.php:61
 msgid "Element Visibility"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:60
+#: includes/admin/ability-category-labels.php:62
 msgid "Filesystem"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:61
+#: includes/admin/ability-category-labels.php:63
 msgid "Form notifications"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:62
+#: includes/admin/ability-category-labels.php:64
 msgid "Form tests"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:63
+#: includes/admin/ability-category-labels.php:65
 msgid "Ghost Mode"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:64
+#: includes/admin/ability-category-labels.php:66
 msgid "Site handoff"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:65
+#: includes/admin/ability-category-labels.php:67
+msgid "Headline check"
+msgstr ""
+
+#: includes/admin/ability-category-labels.php:68
+msgid "Insights"
+msgstr ""
+
+#: includes/admin/ability-category-labels.php:69
 msgid "Media"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:66
+#: includes/admin/ability-category-labels.php:70
 #: includes/admin/nav.php:191
 msgid "Memory"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:67
+#: includes/admin/ability-category-labels.php:71
 msgid "Native websites"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:68
+#: includes/admin/ability-category-labels.php:72
 msgid "Page designs"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:69
+#: includes/admin/ability-category-labels.php:73
 msgid "Performance"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:70
+#: includes/admin/ability-category-labels.php:74
 #: includes/design/templates/preview.php:32
 #: includes/preview/admin.php:51
 #: includes/preview/admin.php:61
@@ -1003,111 +1019,115 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:71
+#: includes/admin/ability-category-labels.php:75
 msgid "Recipes"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:72
+#: includes/admin/ability-category-labels.php:76
 #: includes/admin/features.php:85
 msgid "Redirects"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:73
+#: includes/admin/ability-category-labels.php:77
 msgid "Scheduled routines"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:74
+#: includes/admin/ability-category-labels.php:78
 msgid "Safe updates"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:75
+#: includes/admin/ability-category-labels.php:79
 msgid "Security"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:76
+#: includes/admin/ability-category-labels.php:80
 #: includes/kits/security-2fa/src/login.php:325
 #: includes/kits/security-2fa/src/profile.php:38
 msgid "Two-factor login"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:77
+#: includes/admin/ability-category-labels.php:81
 msgid "Security Connectors"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:78
+#: includes/admin/ability-category-labels.php:82
 msgid "Security integrity"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:79
+#: includes/admin/ability-category-labels.php:83
 msgid "Live security"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:80
+#: includes/admin/ability-category-labels.php:84
 msgid "Website protection"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:81
+#: includes/admin/ability-category-labels.php:85
 msgid "Security recovery"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:82
+#: includes/admin/ability-category-labels.php:86
 msgid "SEO (any plugin)"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:87
+#: includes/admin/ability-category-labels.php:91
 #: includes/admin/nav.php:207
 msgid "Backup & Migrate"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:88
+#: includes/admin/ability-category-labels.php:92
 msgid "Site Parts"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:89
+#: includes/admin/ability-category-labels.php:93
 #: includes/admin/nav.php:190
 #: includes/skills/cpt.php:25
 #: includes/skills/templates/edit.php:64
 msgid "Skills"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:90
+#: includes/admin/ability-category-labels.php:94
 msgid "Split Test"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:91
+#: includes/admin/ability-category-labels.php:95
 #: includes/admin/home.php:821
 msgid "Staging"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:92
+#: includes/admin/ability-category-labels.php:96
 msgid "Static export"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:93
+#: includes/admin/ability-category-labels.php:97
 msgid "Stock images"
 msgstr ""
 
-#: includes/admin/ability-category-labels.php:94
-msgid "Structured Data"
-msgstr ""
-
-#: includes/admin/ability-category-labels.php:95
-msgid "Theme Bridge"
-msgstr ""
-
-#: includes/admin/ability-category-labels.php:96
-msgid "Draft theme"
-msgstr ""
-
-#: includes/admin/ability-category-labels.php:97
-msgid "Theme Templates"
-msgstr ""
-
 #: includes/admin/ability-category-labels.php:98
-msgid "WooCommerce reports"
+msgid "Store insights"
 msgstr ""
 
 #: includes/admin/ability-category-labels.php:99
+msgid "Structured Data"
+msgstr ""
+
+#: includes/admin/ability-category-labels.php:100
+msgid "Theme Bridge"
+msgstr ""
+
+#: includes/admin/ability-category-labels.php:101
+msgid "Draft theme"
+msgstr ""
+
+#: includes/admin/ability-category-labels.php:102
+msgid "Theme Templates"
+msgstr ""
+
+#: includes/admin/ability-category-labels.php:103
+msgid "WooCommerce reports"
+msgstr ""
+
+#: includes/admin/ability-category-labels.php:104
 msgid "Working Copy"
 msgstr ""
 

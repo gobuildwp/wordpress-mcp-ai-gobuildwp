@@ -12387,3 +12387,23 @@ msgstr "Warte auf eine Erfassungsanfrage"
 #: includes/assets/visual-runtime.js:225
 msgid "Could not reach the site. Retrying."
 msgstr "Die Website war nicht erreichbar. Neuer Versuch."
+
+#: includes/admin/ability-category-labels.php
+msgid "Ad conversions"
+msgstr "Anzeigen-Conversions"
+
+#: includes/admin/ability-category-labels.php
+msgid "Campaign links"
+msgstr "Kampagnenlinks"
+
+#: includes/admin/ability-category-labels.php
+msgid "Headline check"
+msgstr "Überschriften-Check"
+
+#: includes/admin/ability-category-labels.php
+msgid "Insights"
+msgstr "Website-Statistiken"
+
+#: includes/admin/ability-category-labels.php
+msgid "Store insights"
+msgstr "Shop-Statistiken"

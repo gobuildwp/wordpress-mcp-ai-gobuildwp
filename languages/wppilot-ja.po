@@ -12308,3 +12308,23 @@ msgstr "キャプチャのリクエストを待機中"
 #: includes/assets/visual-runtime.js:225
 msgid "Could not reach the site. Retrying."
 msgstr "サイトにアクセスできませんでした。再試行しています。"
+
+#: includes/admin/ability-category-labels.php
+msgid "Ad conversions"
+msgstr "広告コンバージョン"
+
+#: includes/admin/ability-category-labels.php
+msgid "Campaign links"
+msgstr "キャンペーンリンク"
+
+#: includes/admin/ability-category-labels.php
+msgid "Headline check"
+msgstr "見出しチェック"
+
+#: includes/admin/ability-category-labels.php
+msgid "Insights"
+msgstr "サイト分析"
+
+#: includes/admin/ability-category-labels.php
+msgid "Store insights"
+msgstr "ストア分析"

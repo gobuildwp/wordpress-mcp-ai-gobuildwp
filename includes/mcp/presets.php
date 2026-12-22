@@ -291,6 +291,11 @@ function wppilot_mcp_preset_tokens(): array
             'canonical',
             'robots',
             'opengraph',
+            'insights',
+            'popular-content',
+            'headline',
+            'campaign',
+            'ad-conversions',
         ],
         'woocommerce' => [
             'woocommerce',
@@ -321,6 +326,7 @@ function wppilot_mcp_preset_tokens(): array
             'customer',
             'customers',
             'store',
+            'ad-conversions',
         ],
         'design' => [
             'elementor',

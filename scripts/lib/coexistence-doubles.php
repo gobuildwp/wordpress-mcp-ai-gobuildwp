@@ -436,6 +436,23 @@ function register_post_type(string $post_type, array $args = []): object
     return (object) ['name' => $post_type];
 }
 
+function add_shortcode(string $tag, mixed $callback): void
+{
+    Kit_Coexistence::record('shortcode', $tag);
+}
+
+function register_block_type(mixed $block, array $args = []): object
+{
+    $name = is_string($block) ? (is_dir($block) ? basename($block) : $block) : 'block';
+    Kit_Coexistence::record('block', $name);
+    return (object) ['name' => $name];
+}
+
+function plugins_url(string $path = '', string $plugin = ''): string
+{
+    return 'https://example.test/wp-content/plugins/' . ltrim($path, '/');
+}
+
 function wp_register_script(string $handle, mixed ...$rest): bool
 {
     Kit_Coexistence::record('handle', 'script:' . $handle);

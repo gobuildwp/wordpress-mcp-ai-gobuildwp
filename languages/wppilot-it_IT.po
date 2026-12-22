@@ -12387,3 +12387,23 @@ msgstr "In attesa di una richiesta di cattura"
 #: includes/assets/visual-runtime.js:225
 msgid "Could not reach the site. Retrying."
 msgstr "Impossibile raggiungere il sito. Nuovo tentativo in corso."
+
+#: includes/admin/ability-category-labels.php
+msgid "Ad conversions"
+msgstr "Conversioni degli annunci"
+
+#: includes/admin/ability-category-labels.php
+msgid "Campaign links"
+msgstr "Link delle campagne"
+
+#: includes/admin/ability-category-labels.php
+msgid "Headline check"
+msgstr "Controllo dei titoli"
+
+#: includes/admin/ability-category-labels.php
+msgid "Insights"
+msgstr "Statistiche del sito"
+
+#: includes/admin/ability-category-labels.php
+msgid "Store insights"
+msgstr "Statistiche del negozio"
