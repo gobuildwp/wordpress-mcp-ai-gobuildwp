@@ -97,10 +97,10 @@ const NAMING_CALLS = [
 ];
 
 /**
- * WordPress's own options. Every plugin reads them (which page is the front page, the site name),
+ * WordPress's and WooCommerce's own options. Every plugin reads them (which page is the front page, the site name),
  * so two copies of a kit both naming one is the site being read, not a clash between the copies.
  */
-const CORE_OPTIONS = ['show_on_front', 'page_on_front', 'page_for_posts', 'blogname', 'blogdescription', 'home', 'siteurl', 'permalink_structure', 'blog_public', 'gmt_offset', 'users_can_register', 'default_role', 'timezone_string', 'admin_email', 'default_comment_status', 'active_plugins', 'wp_page_for_privacy_policy'];
+const CORE_OPTIONS = ['show_on_front', 'page_on_front', 'page_for_posts', 'blogname', 'blogdescription', 'home', 'siteurl', 'permalink_structure', 'blog_public', 'gmt_offset', 'users_can_register', 'default_role', 'timezone_string', 'admin_email', 'default_comment_status', 'active_plugins', 'wp_page_for_privacy_policy', 'date_format', 'woocommerce_currency'];
 
 /**
  * Storage kinds a kit.json `vendor_storage` may declare, and the kind this gate files each under.
