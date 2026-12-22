@@ -3013,6 +3013,12 @@ body[class*='wppilot'] .wrap .gbw-card__actions {
 		max-width: 100%;
 		overflow-x: auto;
 	}
+
+	/* The table is its own scroll box here, so a header offset would push it over the first row. */
+	body[class*='wppilot'] .wrap table.widefat:not(.wp-list-table) thead th,
+	body[class*='wppilot'] .wrap table.widefat:not(.wp-list-table) thead td {
+		top: 0;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3495,7 +3501,7 @@ body[class*='wppilot'] #wpbody-content .gbw-bm-card .gbw-empty h3 {
 body[class*='wppilot'] #wpbody-content .gbw-bm-card table.widefat {
 	border: 1px solid var(--gbw-line);
 	border-radius: 10px;
-	overflow: hidden;
+	overflow: clip;
 	box-shadow: none;
 }
 

@@ -760,7 +760,8 @@ body[class*='wppilot'] table.widefat {
 	box-shadow: var(--wpp-shadow-sm);
 	border-collapse: separate;
 	border-spacing: 0;
-	overflow: hidden;
+	/* clip, not hidden: hidden makes the table its own scroll box, and the sticky header then covers the first row. */
+	overflow: clip;
 	background: var(--wpp-surface);
 }
 
