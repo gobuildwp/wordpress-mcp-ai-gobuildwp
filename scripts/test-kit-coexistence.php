@@ -100,7 +100,7 @@ const NAMING_CALLS = [
  * WordPress's and WooCommerce's own options. Every plugin reads them (which page is the front page, the site name),
  * so two copies of a kit both naming one is the site being read, not a clash between the copies.
  */
-const CORE_OPTIONS = ['show_on_front', 'page_on_front', 'page_for_posts', 'blogname', 'blogdescription', 'home', 'siteurl', 'permalink_structure', 'blog_public', 'gmt_offset', 'users_can_register', 'default_role', 'timezone_string', 'admin_email', 'default_comment_status', 'active_plugins', 'wp_page_for_privacy_policy', 'date_format', 'woocommerce_currency'];
+const CORE_OPTIONS = ['show_on_front', 'page_on_front', 'page_for_posts', 'blogname', 'blogdescription', 'home', 'siteurl', 'permalink_structure', 'blog_public', 'gmt_offset', 'users_can_register', 'default_role', 'timezone_string', 'admin_email', 'default_comment_status', 'active_plugins', 'wp_page_for_privacy_policy', 'date_format', 'time_format', 'active_sitewide_plugins', 'woocommerce_currency'];
 
 /**
  * Storage kinds a kit.json `vendor_storage` may declare, and the kind this gate files each under.
@@ -185,8 +185,9 @@ function static_names(array $files): array
                 continue;
             }
             // A ledger strategy name (OPTION_STRATEGY = 'kits/search-replace-option') is not storage,
-            // nor is a capability (EVENT_CAPABILITY) or a regular expression (KEY_PATTERN).
-            if (preg_match('/STRATEGY|CAPABILITY|PATTERN/', $name) === 1) {
+            // nor is a capability (EVENT_CAPABILITY), a regular expression (KEY_PATTERN)
+            // or a web address (META_API is Meta's, not post meta).
+            if (preg_match('/STRATEGY|CAPABILITY|PATTERN/', $name) === 1 || str_starts_with($value, 'https://')) {
                 continue;
             }
             if (preg_match('/OPTION|TRANSIENT|META|KEY/', $name) === 1) {
