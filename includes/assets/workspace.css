@@ -3155,6 +3155,13 @@ body[class*='wppilot'] [data-area='backups'] { --gbw-area-t: var(--gbw-t-backups
 body.gbw-area-backups[class*='wppilot'] { --gbw-area-t: var(--gbw-t-backups); --gbw-area-i: var(--gbw-i-backups); }
 body[class*='wppilot'] .gbw-app__tile[data-tint='backups'] { background: var(--gbw-t-backups); color: var(--gbw-i-backups); }
 
+/* Growth area: its own tint. */
+body[class*='wppilot'] { --gbw-t-growth: #c9e6ec; --gbw-i-growth: #0b4d5c; }
+body[class*='wppilot'] [data-area='growth'] .gbw-area.is-current .gbw-area__tile { background: var(--gbw-t-growth); color: var(--gbw-i-growth); }
+body[class*='wppilot'] [data-area='growth'] { --gbw-area-t: var(--gbw-t-growth); --gbw-area-i: var(--gbw-i-growth); }
+body.gbw-area-growth[class*='wppilot'] { --gbw-area-t: var(--gbw-t-growth); --gbw-area-i: var(--gbw-i-growth); }
+body[class*='wppilot'] .gbw-app__tile[data-tint='growth'] { background: var(--gbw-t-growth); color: var(--gbw-i-growth); }
+
 /* ------------------------------------------------------------------ forms -- */
 /*
  * One form language for every screen: a label above its control, help under it,

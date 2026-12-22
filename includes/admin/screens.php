@@ -68,6 +68,11 @@ function wppilot_screen_catalog(): array
         'wppilot-client-preview' => ['icon' => 'share', 'pro' => true, 'desc' => __('Links that show one unpublished post to someone without an account.', domain: 'wppilot')],
         'wppilot-breakpoints' => ['icon' => 'smartphone', 'pro' => true, 'desc' => __('Check how a page changes across screen sizes before you publish it.', domain: 'wppilot')],
 
+        'wppilot-pro-insights' => ['icon' => 'chart-area', 'pro' => true, 'desc' => __('Visitors, where they came from and what they did, counted on this site.', domain: 'wppilot')],
+        'wppilot-pro-store-insights' => ['icon' => 'store', 'pro' => true, 'desc' => __('Sales, customers, refunds and where shoppers stop before they buy.', domain: 'wppilot')],
+        'wppilot-pro-campaign-links' => ['icon' => 'megaphone', 'pro' => true, 'desc' => __('Tagged links for newsletters, ads and posts, so you see which one worked.', domain: 'wppilot')],
+        'wppilot-pro-ad-conversions' => ['icon' => 'money-alt', 'pro' => true, 'desc' => __('Tell ad platforms about purchases and leads from visitors who agreed.', domain: 'wppilot')],
+
         'wppilot-pro-migrate' => ['icon' => 'migrate', 'pro' => true, 'desc' => __('Encrypted backups, test restores and site-to-site moves.', domain: 'wppilot')],
         'wppilot-pro-staging' => ['icon' => 'admin-multisite', 'pro' => true, 'desc' => __('Copies of this site to try changes on, merged back when ready.', domain: 'wppilot')],
 
@@ -1146,6 +1151,10 @@ function wppilot_screen_explainers(): array
         WPPILOT_HUB_PREFIX . 'build' => [
             'text' => __('Tools for building with an agent: briefs to copy, the design it builds with, free themes and chat inside WordPress. This overview changes nothing.', domain: 'wppilot'),
             'url' => $docs . 'page-builder-workflows',
+        ],
+        WPPILOT_HUB_PREFIX . 'growth' => [
+            'text' => __('Who visits this site, what they buy and which campaign brought them. Each card opens its screen; this overview changes nothing.', domain: 'wppilot'),
+            'url' => $docs . 'reference/insights',
         ],
         WPPILOT_HUB_PREFIX . 'backups' => [
             'text' => __('Check that a recent backup exists before an agent changes the site. Each card opens its screen; this overview changes nothing.', domain: 'wppilot'),

@@ -7,7 +7,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T15:46:20+00:00\n"
+"POT-Creation-Date: 2026-12-22T17:38:59+00:00\n"
 "Project-Id-Version: GoBuildWP 1.25.6\n"
 "Report-Msgid-Bugs-To: https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/issues\n"
 "X-Domain: wppilot\n"
@@ -437,7 +437,7 @@ msgstr ""
 #: includes/admin/held-mail.php:105
 #: includes/admin/request-log.php:53
 #: includes/admin/request-log.php:85
-#: includes/admin/screens.php:934
+#: includes/admin/screens.php:939
 #: includes/admin/themes.php:507
 #: includes/design/admin.php:169
 #: includes/ledger-chain.php:419
@@ -877,7 +877,7 @@ msgstr ""
 #: includes/admin/backups.php:38
 #: includes/admin/backups.php:39
 #: includes/admin/backups.php:144
-#: includes/admin/nav.php:52
+#: includes/admin/nav.php:53
 msgid "Backups"
 msgstr ""
 
@@ -940,7 +940,7 @@ msgid "CRM email sends"
 msgstr ""
 
 #: includes/admin/ability-category-labels.php:58
-#: includes/admin/nav.php:195
+#: includes/admin/nav.php:202
 #: includes/design/templates/detail.php:74
 #: includes/design/templates/detail.php:83
 #: includes/design/templates/edit.php:39
@@ -995,7 +995,7 @@ msgid "Media"
 msgstr ""
 
 #: includes/admin/ability-category-labels.php:70
-#: includes/admin/nav.php:191
+#: includes/admin/nav.php:198
 msgid "Memory"
 msgstr ""
 
@@ -1071,7 +1071,7 @@ msgid "SEO (any plugin)"
 msgstr ""
 
 #: includes/admin/ability-category-labels.php:91
-#: includes/admin/nav.php:207
+#: includes/admin/nav.php:214
 msgid "Backup & Migrate"
 msgstr ""
 
@@ -1080,7 +1080,7 @@ msgid "Site Parts"
 msgstr ""
 
 #: includes/admin/ability-category-labels.php:93
-#: includes/admin/nav.php:190
+#: includes/admin/nav.php:197
 #: includes/skills/cpt.php:25
 #: includes/skills/templates/edit.php:64
 msgid "Skills"
@@ -1180,8 +1180,8 @@ msgid "%s Dashboard"
 msgstr ""
 
 #: includes/admin/admin-bar.php:149
-#: includes/admin/nav.php:54
-#: includes/admin/nav.php:208
+#: includes/admin/nav.php:55
+#: includes/admin/nav.php:215
 #: includes/skills/templates/edit.php:211
 msgid "Settings"
 msgstr ""
@@ -1197,7 +1197,7 @@ msgstr ""
 
 #: includes/admin/approvals.php:40
 #: includes/admin/approvals.php:201
-#: includes/admin/nav.php:311
+#: includes/admin/nav.php:318
 msgid "Approval rules"
 msgstr ""
 
@@ -1514,8 +1514,8 @@ msgstr ""
 #: includes/admin/features.php:194
 #: includes/admin/home.php:1197
 #: includes/admin/pro-upsell.php:455
-#: includes/admin/screens.php:987
-#: includes/admin/screens.php:1244
+#: includes/admin/screens.php:992
+#: includes/admin/screens.php:1253
 #: includes/prompt-library/admin.php:230
 msgid "Pro"
 msgstr ""
@@ -1568,14 +1568,14 @@ msgstr ""
 
 #: includes/admin/changes/changes.php:564
 #: includes/admin/home.php:1070
-#: includes/admin/screens.php:427
+#: includes/admin/screens.php:432
 msgid "Can be undone"
 msgstr ""
 
 #: includes/admin/changes/changes.php:565
 #: includes/admin/home.php:1071
 #: includes/admin/notifications.php:224
-#: includes/admin/screens.php:428
+#: includes/admin/screens.php:433
 msgid "Undone"
 msgstr ""
 
@@ -2568,7 +2568,7 @@ msgstr ""
 
 #: includes/admin/connect/agent-prompt.php:135
 #: includes/admin/connect/agent-prompt.php:229
-#: includes/admin/screens.php:1462
+#: includes/admin/screens.php:1471
 msgid "Hide"
 msgstr ""
 
@@ -2672,7 +2672,7 @@ msgid "Copied!"
 msgstr ""
 
 #: includes/admin/connect/agent-prompt.php:228
-#: includes/admin/screens.php:1462
+#: includes/admin/screens.php:1471
 msgid "Show"
 msgstr ""
 
@@ -3346,7 +3346,7 @@ msgstr ""
 #: includes/admin/connect/tokens-panel.php:684
 #: includes/admin/connect/tokens-panel.php:686
 #: includes/admin/dashboard.php:424
-#: includes/admin/screens.php:377
+#: includes/admin/screens.php:382
 #: includes/oauth/connected-apps.php:314
 msgid "Never"
 msgstr ""
@@ -3970,8 +3970,8 @@ msgstr ""
 #: includes/admin/home.php:811
 #: includes/admin/home.php:1088
 #: includes/admin/notifications.php:149
-#: includes/admin/screens.php:375
-#: includes/admin/ui.php:403
+#: includes/admin/screens.php:380
+#: includes/admin/ui.php:404
 #: includes/preview/admin.php:221
 #, php-format
 msgid "%s ago"
@@ -4082,7 +4082,7 @@ msgid "First seen"
 msgstr ""
 
 #: includes/admin/dashboard.php:791
-#: includes/admin/screens.php:372
+#: includes/admin/screens.php:377
 msgid "Last seen"
 msgstr ""
 
@@ -4454,7 +4454,7 @@ msgstr ""
 #: includes/admin/home.php:344
 #: includes/admin/home.php:775
 #: includes/admin/instructions.php:338
-#: includes/admin/screens.php:636
+#: includes/admin/screens.php:641
 msgid "On"
 msgstr ""
 
@@ -4467,7 +4467,7 @@ msgid "Plugin"
 msgstr ""
 
 #: includes/admin/features.php:173
-#: includes/admin/nav.php:188
+#: includes/admin/nav.php:195
 msgid "Abilities"
 msgstr ""
 
@@ -4550,7 +4550,7 @@ msgstr ""
 
 #: includes/admin/held-mail.php:136
 #: includes/admin/home.php:537
-#: includes/admin/screens.php:515
+#: includes/admin/screens.php:520
 msgid "No email is held."
 msgstr ""
 
@@ -4694,7 +4694,7 @@ msgid "Allow or keep off"
 msgstr ""
 
 #: includes/admin/home.php:227
-#: includes/admin/ui.php:312
+#: includes/admin/ui.php:313
 msgid "Cloud needs attention"
 msgstr ""
 
@@ -4737,13 +4737,13 @@ msgid "%1$s, %2$s."
 msgstr ""
 
 #: includes/admin/home.php:310
-#: includes/admin/ui.php:432
+#: includes/admin/ui.php:433
 msgid "Nothing needs you right now."
 msgstr ""
 
 #. translators: %d: number of things waiting
 #: includes/admin/home.php:313
-#: includes/admin/ui.php:435
+#: includes/admin/ui.php:436
 #, php-format
 msgid "%d thing needs you."
 msgid_plural "%d things need you."
@@ -5246,7 +5246,7 @@ msgid "Save context"
 msgstr ""
 
 #: includes/admin/nav.php:47
-#: includes/admin/nav.php:181
+#: includes/admin/nav.php:188
 msgid "Home"
 msgstr ""
 
@@ -5264,71 +5264,79 @@ msgstr ""
 msgid "Build"
 msgstr ""
 
-#: includes/admin/nav.php:53
+#: includes/admin/nav.php:52
+msgid "Growth"
+msgstr ""
+
+#: includes/admin/nav.php:54
 msgid "Site care"
 msgstr ""
 
-#: includes/admin/nav.php:85
+#: includes/admin/nav.php:86
 msgid "Is everything all right?"
 msgstr ""
 
-#: includes/admin/nav.php:86
+#: includes/admin/nav.php:87
 msgid "How do I let my AI app in, and who has access?"
 msgstr ""
 
-#: includes/admin/nav.php:87
+#: includes/admin/nav.php:88
 msgid "What did the AI do, and what is waiting for me?"
 msgstr ""
 
-#: includes/admin/nav.php:88
+#: includes/admin/nav.php:89
 msgid "What may the AI do, and what does it know?"
 msgstr ""
 
-#: includes/admin/nav.php:89
+#: includes/admin/nav.php:90
 msgid "What can I make with it?"
 msgstr ""
 
-#: includes/admin/nav.php:90
-msgid "Can I get my site back if something goes wrong?"
-msgstr ""
-
 #: includes/admin/nav.php:91
-msgid "Is my site safe to change?"
+msgid "Who visits, and what do they buy?"
 msgstr ""
 
 #: includes/admin/nav.php:92
+msgid "Can I get my site back if something goes wrong?"
+msgstr ""
+
+#: includes/admin/nav.php:93
+msgid "Is my site safe to change?"
+msgstr ""
+
+#: includes/admin/nav.php:94
 msgid "How is the plugin set up?"
 msgstr ""
 
-#: includes/admin/nav.php:184
+#: includes/admin/nav.php:191
 msgid "Connect a client"
 msgstr ""
 
-#: includes/admin/nav.php:185
+#: includes/admin/nav.php:192
 msgid "Fix a connection"
 msgstr ""
 
-#: includes/admin/nav.php:189
+#: includes/admin/nav.php:196
 msgid "Instructions"
 msgstr ""
 
-#: includes/admin/nav.php:194
+#: includes/admin/nav.php:201
 #: includes/chat/admin.php:104
 msgid "Chat"
 msgstr ""
 
-#: includes/admin/nav.php:196
+#: includes/admin/nav.php:203
 #: includes/admin/themes.php:386
 #: includes/admin/themes.php:387
 #: includes/admin/themes.php:521
 msgid "Themes"
 msgstr ""
 
-#: includes/admin/nav.php:206
+#: includes/admin/nav.php:213
 msgid "Sandbox"
 msgstr ""
 
-#: includes/admin/nav.php:312
+#: includes/admin/nav.php:319
 msgid "Approval queue"
 msgstr ""
 
@@ -5795,85 +5803,101 @@ msgid "Check how a page changes across screen sizes before you publish it."
 msgstr ""
 
 #: includes/admin/screens.php:71
-msgid "Encrypted backups, test restores and site-to-site moves."
+msgid "Visitors, where they came from and what they did, counted on this site."
 msgstr ""
 
 #: includes/admin/screens.php:72
-msgid "Copies of this site to try changes on, merged back when ready."
+msgid "Sales, customers, refunds and where shoppers stop before they buy."
+msgstr ""
+
+#: includes/admin/screens.php:73
+msgid "Tagged links for newsletters, ads and posts, so you see which one worked."
 msgstr ""
 
 #: includes/admin/screens.php:74
-msgid "Agent access, the safety profile and how the plugin behaves."
-msgstr ""
-
-#: includes/admin/screens.php:75
-msgid "Your own name and logo in place of GoBuildWP."
+msgid "Tell ad platforms about purchases and leads from visitors who agreed."
 msgstr ""
 
 #: includes/admin/screens.php:76
-msgid "Your Pro licence and what it covers."
+msgid "Encrypted backups, test restores and site-to-site moves."
 msgstr ""
 
 #: includes/admin/screens.php:77
+msgid "Copies of this site to try changes on, merged back when ready."
+msgstr ""
+
+#: includes/admin/screens.php:79
+msgid "Agent access, the safety profile and how the plugin behaves."
+msgstr ""
+
+#: includes/admin/screens.php:80
+msgid "Your own name and logo in place of GoBuildWP."
+msgstr ""
+
+#: includes/admin/screens.php:81
+msgid "Your Pro licence and what it covers."
+msgstr ""
+
+#: includes/admin/screens.php:82
 msgid "Activate Pro on this site."
 msgstr ""
 
-#: includes/admin/screens.php:78
+#: includes/admin/screens.php:83
 msgid "Pro plans and what each one includes."
 msgstr ""
 
 #. translators: 1: AI apps that can reach the site, 2: AI apps that ever connected
-#: includes/admin/screens.php:356
+#: includes/admin/screens.php:361
 #, php-format
 msgid "%1$d of %2$d can reach this site"
 msgstr ""
 
-#: includes/admin/screens.php:362
+#: includes/admin/screens.php:367
 msgid "No AI app has connected yet."
 msgstr ""
 
 #. translators: %d: number of AI apps
-#: includes/admin/screens.php:365
+#: includes/admin/screens.php:370
 #, php-format
 msgid "%d AI app can reach this site."
 msgid_plural "%d AI apps can reach this site."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/screens.php:369
+#: includes/admin/screens.php:374
 msgid "Can reach this site"
 msgstr ""
 
-#: includes/admin/screens.php:370
+#: includes/admin/screens.php:375
 msgid "Have ever connected"
 msgstr ""
 
-#: includes/admin/screens.php:387
+#: includes/admin/screens.php:392
 msgid "The MCP server cannot start"
 msgstr ""
 
-#: includes/admin/screens.php:388
+#: includes/admin/screens.php:393
 msgid "The MCP server is loaded"
 msgstr ""
 
-#: includes/admin/screens.php:388
+#: includes/admin/screens.php:393
 msgid "Agent access is off"
 msgstr ""
 
-#: includes/admin/screens.php:391
+#: includes/admin/screens.php:396
 msgid "The MCP server cannot start, so no AI app can connect."
 msgstr ""
 
-#: includes/admin/screens.php:393
+#: includes/admin/screens.php:398
 msgid "The MCP server is loaded. If an app still cannot connect, start here."
 msgstr ""
 
-#: includes/admin/screens.php:394
+#: includes/admin/screens.php:399
 msgid "Agent access is off, so no AI app can connect until it is on."
 msgstr ""
 
 #. translators: %d: number of changes
-#: includes/admin/screens.php:409
+#: includes/admin/screens.php:414
 #, php-format
 msgid "%d in the last 24 hours"
 msgid_plural "%d in the last 24 hours"
@@ -5881,67 +5905,67 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: changes in the last day, 2: changes that can be undone
-#: includes/admin/screens.php:415
+#: includes/admin/screens.php:420
 #, php-format
 msgid "Agents made %1$d change in the last day. %2$d in the log can be undone."
 msgid_plural "Agents made %1$d changes in the last day. %2$d in the log can be undone."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/screens.php:425
-#: includes/admin/screens.php:569
+#: includes/admin/screens.php:430
+#: includes/admin/screens.php:574
 msgid "Last 24 hours"
 msgstr ""
 
-#: includes/admin/screens.php:426
+#: includes/admin/screens.php:431
 msgid "Last 7 days"
 msgstr ""
 
 #. translators: %d: number of actions waiting
 #. translators: %d: number of proposed changes
-#: includes/admin/screens.php:440
-#: includes/admin/screens.php:489
+#: includes/admin/screens.php:445
+#: includes/admin/screens.php:494
 #, php-format
 msgid "%d waiting"
 msgstr ""
 
-#: includes/admin/screens.php:445
-#: includes/admin/screens.php:823
+#: includes/admin/screens.php:450
+#: includes/admin/screens.php:828
 msgid "Nothing is waiting for you."
 msgstr ""
 
 #. translators: %d: number of actions waiting
-#: includes/admin/screens.php:448
+#: includes/admin/screens.php:453
 #, php-format
 msgid "%d action is waiting for you."
 msgid_plural "%d actions are waiting for you."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/screens.php:459
+#: includes/admin/screens.php:464
 msgid "Custom"
 msgstr ""
 
 #. translators: %s: approval level name, such as "Balanced"
-#: includes/admin/screens.php:464
+#: includes/admin/screens.php:469
 #, php-format
 msgid "Level: %s"
 msgstr ""
 
 #. translators: 1: approval level name, 2: number of active session approvals
-#: includes/admin/screens.php:470
+#: includes/admin/screens.php:475
 #, php-format
 msgid "Agents ask at the %1$s level. %2$d session approval is active."
 msgid_plural "Agents ask at the %1$s level. %2$d session approvals are active."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/screens.php:494
+#: includes/admin/screens.php:499
 msgid "No proposed change is waiting."
 msgstr ""
 
 #. translators: %d: number of proposed changes
-#: includes/admin/screens.php:497
+#: includes/admin/screens.php:502
 #, php-format
 msgid "%d proposed change is waiting for you."
 msgid_plural "%d proposed changes are waiting for you."
@@ -5949,35 +5973,35 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of held emails
-#: includes/admin/screens.php:510
+#: includes/admin/screens.php:515
 #, php-format
 msgid "%d held"
 msgstr ""
 
 #. translators: %d: number of held emails
-#: includes/admin/screens.php:518
+#: includes/admin/screens.php:523
 #, php-format
 msgid "%d email is held and has not been sent."
 msgid_plural "%d emails are held and have not been sent."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/screens.php:531
+#: includes/admin/screens.php:536
 msgid "None set up yet"
 msgstr ""
 
 #. translators: 1: active routines, 2: all routines
-#: includes/admin/screens.php:534
+#: includes/admin/screens.php:539
 #, php-format
 msgid "%1$d of %2$d active"
 msgstr ""
 
-#: includes/admin/screens.php:540
+#: includes/admin/screens.php:545
 msgid "No routine is set up yet."
 msgstr ""
 
 #. translators: 1: active routines, 2: all routines
-#: includes/admin/screens.php:543
+#: includes/admin/screens.php:548
 #, php-format
 msgid "%1$d of %2$d routine is running on schedule."
 msgid_plural "%1$d of %2$d routines are running on schedule."
@@ -5985,39 +6009,39 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of requests
-#: includes/admin/screens.php:558
+#: includes/admin/screens.php:563
 #, php-format
 msgid "%d today"
 msgstr ""
 
 #. translators: %d: number of requests
-#: includes/admin/screens.php:564
+#: includes/admin/screens.php:569
 #, php-format
 msgid "AI apps sent %d request today."
 msgid_plural "AI apps sent %d requests today."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/screens.php:568
+#: includes/admin/screens.php:573
 msgid "Today"
 msgstr ""
 
-#: includes/admin/screens.php:571
+#: includes/admin/screens.php:576
 msgid "Kept in the log"
 msgstr ""
 
-#: includes/admin/screens.php:573
+#: includes/admin/screens.php:578
 msgid "Newest requests only"
 msgstr ""
 
 #. translators: 1: tool groups on, 2: all tool groups
-#: includes/admin/screens.php:587
+#: includes/admin/screens.php:592
 #, php-format
 msgid "%1$d of %2$d groups on"
 msgstr ""
 
 #. translators: 1: tool groups on, 2: tool groups switched off
-#: includes/admin/screens.php:594
+#: includes/admin/screens.php:599
 #, php-format
 msgid "%1$d tool group is on and %2$d is switched off."
 msgid_plural "%1$d tool groups are on and %2$d are switched off."
@@ -6025,53 +6049,53 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: abilities available, 2: abilities switched off
-#: includes/admin/screens.php:611
+#: includes/admin/screens.php:616
 #, php-format
 msgid "%1$d available, %2$d switched off"
 msgstr ""
 
 #. translators: 1: abilities available, 2: abilities switched off
-#: includes/admin/screens.php:618
+#: includes/admin/screens.php:623
 #, php-format
 msgid "Agents can use %1$d ability. You switched off %2$d."
 msgid_plural "Agents can use %1$d abilities. You switched off %2$d."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/screens.php:623
+#: includes/admin/screens.php:628
 msgid "Available to agents"
 msgstr ""
 
-#: includes/admin/screens.php:624
+#: includes/admin/screens.php:629
 msgid "Switched off by you"
 msgstr ""
 
-#: includes/admin/screens.php:625
+#: includes/admin/screens.php:630
 msgid "New, held for you"
 msgstr ""
 
-#: includes/admin/screens.php:636
+#: includes/admin/screens.php:641
 msgid "Written, switched off"
 msgstr ""
 
-#: includes/admin/screens.php:636
+#: includes/admin/screens.php:641
 msgid "None written"
 msgstr ""
 
-#: includes/admin/screens.php:639
+#: includes/admin/screens.php:644
 msgid "Agents read your instructions before they start."
 msgstr ""
 
-#: includes/admin/screens.php:641
+#: includes/admin/screens.php:646
 msgid "Your instructions are written but switched off, so agents do not see them."
 msgstr ""
 
-#: includes/admin/screens.php:642
+#: includes/admin/screens.php:647
 msgid "No instructions are written yet."
 msgstr ""
 
 #. translators: %d: number of skills
-#: includes/admin/screens.php:653
+#: includes/admin/screens.php:658
 #, php-format
 msgid "%d skill"
 msgid_plural "%d skills"
@@ -6079,7 +6103,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of skills
-#: includes/admin/screens.php:659
+#: includes/admin/screens.php:664
 #, php-format
 msgid "Agents can follow %d skill on this site."
 msgid_plural "Agents can follow %d skills on this site."
@@ -6087,7 +6111,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of saved memories
-#: includes/admin/screens.php:672
+#: includes/admin/screens.php:677
 #, php-format
 msgid "%d memory"
 msgid_plural "%d memories"
@@ -6095,29 +6119,29 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of saved memories
-#: includes/admin/screens.php:678
+#: includes/admin/screens.php:683
 #, php-format
 msgid "Agents keep %d memory about this site."
 msgid_plural "Agents keep %d memories about this site."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/screens.php:689
+#: includes/admin/screens.php:694
 msgid "No design active"
 msgstr ""
 
 #. translators: %s: design name
-#: includes/admin/screens.php:694
+#: includes/admin/screens.php:699
 #, php-format
 msgid "Agents build with the %s design."
 msgstr ""
 
-#: includes/admin/screens.php:697
+#: includes/admin/screens.php:702
 msgid "No design is active, so agents use the theme as it is."
 msgstr ""
 
 #. translators: %d: number of free themes
-#: includes/admin/screens.php:708
+#: includes/admin/screens.php:713
 #, php-format
 msgid "%d free theme"
 msgid_plural "%d free themes"
@@ -6125,41 +6149,41 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: human time difference, such as "2 days"
-#: includes/admin/screens.php:723
+#: includes/admin/screens.php:728
 #, php-format
 msgid "Last backup %s ago"
 msgstr ""
 
-#: includes/admin/screens.php:726
+#: includes/admin/screens.php:731
 msgid "No backup yet"
 msgstr ""
 
 #. translators: 1: number of backups, 2: human time difference
-#: includes/admin/screens.php:731
+#: includes/admin/screens.php:736
 #, php-format
 msgid "%1$d backup is stored. The newest finished %2$s ago."
 msgid_plural "%1$d backups are stored. The newest finished %2$s ago."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/screens.php:735
+#: includes/admin/screens.php:740
 msgid "No backup has finished on this site yet."
 msgstr ""
 
 #. translators: %d: number of staging copies
-#: includes/admin/screens.php:746
+#: includes/admin/screens.php:751
 #, php-format
 msgid "%d staging copy"
 msgid_plural "%d staging copies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/screens.php:751
+#: includes/admin/screens.php:756
 msgid "There is no staging copy of this site."
 msgstr ""
 
 #. translators: %d: number of staging copies
-#: includes/admin/screens.php:754
+#: includes/admin/screens.php:759
 #, php-format
 msgid "There is %d staging copy of this site."
 msgid_plural "There are %d staging copies of this site."
@@ -6167,41 +6191,41 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: safety profile name
-#: includes/admin/screens.php:765
+#: includes/admin/screens.php:770
 #, php-format
 msgid "Profile: %s"
 msgstr ""
 
 #. translators: %s: safety profile name
-#: includes/admin/screens.php:772
+#: includes/admin/screens.php:777
 #, php-format
 msgid "Agent access is on, within the %s profile."
 msgstr ""
 
 #. translators: %s: safety profile name
-#: includes/admin/screens.php:777
+#: includes/admin/screens.php:782
 #, php-format
 msgid "Agent access is off. When it is on, agents work within the %s profile."
 msgstr ""
 
-#: includes/admin/screens.php:785
+#: includes/admin/screens.php:790
 msgid "Licence active"
 msgstr ""
 
-#: includes/admin/screens.php:785
+#: includes/admin/screens.php:790
 msgid "Licence not active"
 msgstr ""
 
-#: includes/admin/screens.php:788
+#: includes/admin/screens.php:793
 msgid "Your Pro licence is active on this site."
 msgstr ""
 
-#: includes/admin/screens.php:789
+#: includes/admin/screens.php:794
 msgid "Pro is installed, but its licence is not active on this site."
 msgstr ""
 
 #. translators: %d: changes in the last day
-#: includes/admin/screens.php:819
+#: includes/admin/screens.php:824
 #, php-format
 msgid "Agents made %d change in the last day."
 msgid_plural "Agents made %d changes in the last day."
@@ -6209,168 +6233,172 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: items waiting for a decision
-#: includes/admin/screens.php:826
+#: includes/admin/screens.php:831
 #, php-format
 msgid "%d thing is waiting for you."
 msgid_plural "%d things are waiting for you."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/screens.php:839
+#: includes/admin/screens.php:844
 msgid "No design is active yet. Start from a brief, a design or a free theme."
 msgstr ""
 
-#: includes/admin/screens.php:942
+#: includes/admin/screens.php:947
 msgid "This area has no screens you can open."
 msgstr ""
 
-#: includes/admin/screens.php:995
+#: includes/admin/screens.php:1000
 msgid "Needs an active Pro licence"
 msgstr ""
 
-#: includes/admin/screens.php:1025
+#: includes/admin/screens.php:1030
 msgid "Your starting point: whether agents can act on this site, what they did recently and anything waiting for you. Nothing on this screen changes the site by itself."
 msgstr ""
 
-#: includes/admin/screens.php:1029
+#: includes/admin/screens.php:1034
 msgid "Connect an AI app such as Claude, ChatGPT or Cursor to this site over MCP, and see every app that has connected. An app can only do what agent access, the safety profile and its own sign-in allow; Cloud is optional."
 msgstr ""
 
-#: includes/admin/screens.php:1033
+#: includes/admin/screens.php:1038
 msgid "Checks why an AI app cannot connect and says what to fix. The checks only read; a repair runs only when you press its button."
 msgstr ""
 
-#: includes/admin/screens.php:1037
+#: includes/admin/screens.php:1042
 msgid "The apps you allowed to connect with your account through OAuth. Revoke an app here and it loses access."
 msgstr ""
 
-#: includes/admin/screens.php:1041
+#: includes/admin/screens.php:1046
 msgid "An app is asking to connect to this site with your account. Allow it only if you started this connection yourself; you can revoke it later under Connected Apps."
 msgstr ""
 
-#: includes/admin/screens.php:1045
+#: includes/admin/screens.php:1050
 msgid "An AI app or command-line tool showed you a sign-in code. Approve it only if you started that sign-in yourself; opening this page approves nothing."
 msgstr ""
 
-#: includes/admin/screens.php:1050
+#: includes/admin/screens.php:1055
 msgid "Every change an agent made on this site, newest first, so you can see what happened and undo it. Changes marked not reversible, such as an email that was sent, cannot be undone."
 msgstr ""
 
-#: includes/admin/screens.php:1054
+#: includes/admin/screens.php:1059
 msgid "Choose which actions always stop to ask a person, see the approvals given in live sessions, and read the log of every decision."
 msgstr ""
 
-#: includes/admin/screens.php:1058
+#: includes/admin/screens.php:1063
 msgid "An agent wants to run an action that needs a person to approve it. Check exactly what it will do, then approve or deny; nothing runs until you decide."
 msgstr ""
 
-#: includes/admin/screens.php:1062
+#: includes/admin/screens.php:1067
 msgid "Changes an agent proposed instead of making them. Nothing on the site changes until you apply one, and applying is refused if the target changed since."
 msgstr ""
 
-#: includes/admin/screens.php:1066
+#: includes/admin/screens.php:1071
 msgid "Email WordPress tried to send while an agent was working is held here instead of going out. Nothing is sent until you press Send; held email is discarded after 7 days."
 msgstr ""
 
-#: includes/admin/screens.php:1070
+#: includes/admin/screens.php:1075
 msgid "Accessibility, content and image alt-text audits that run on a schedule with no agent connected, and email the results to the administrators you choose. Routines only read the site."
 msgstr ""
 
-#: includes/admin/screens.php:1074
+#: includes/admin/screens.php:1079
 msgid "Each request an AI app sent to this site, newest first, with filters and a CSV download. Useful when an agent did something unexpected; this screen only reads."
 msgstr ""
 
-#: includes/admin/screens.php:1079
+#: includes/admin/screens.php:1084
 msgid "Switch off whole tool groups this site does not need. A group that is off does not load, so agents cannot see or call its tools."
 msgstr ""
 
-#: includes/admin/screens.php:1083
+#: includes/admin/screens.php:1088
 msgid "Every ability agents can call on this site. Switch one off and no agent can call it, whatever the safety profile allows."
 msgstr ""
 
-#: includes/admin/screens.php:1087
+#: includes/admin/screens.php:1092
 msgid "Standing instructions every agent reads before it starts, such as house style or pages not to touch. They guide agents but enforce nothing; the safety profile and approvals do that."
 msgstr ""
 
-#: includes/admin/screens.php:1091
+#: includes/admin/screens.php:1096
 msgid "Step-by-step guides agents follow for common jobs on this site. Add or edit your own so agents do the work the way you want."
 msgstr ""
 
-#: includes/admin/screens.php:1095
+#: includes/admin/screens.php:1100
 msgid "PHP plugins an agent wrote load only from this sandbox folder, where you can enable, disable or delete each one. If one crashes the site, the sandbox stops loading files until you exit safe mode."
 msgstr ""
 
-#: includes/admin/screens.php:1100
+#: includes/admin/screens.php:1105
 msgid "Ready-made briefs by industry and page builder, to copy into your AI app and start a build. Briefs marked Pro need GoBuildWP Pro."
 msgstr ""
 
-#: includes/admin/screens.php:1104
+#: includes/admin/screens.php:1109
 msgid "The design agents build with: colours, type and spacing. Pick a starter kit, edit your own or import a DESIGN.md."
 msgstr ""
 
-#: includes/admin/screens.php:1108
+#: includes/admin/screens.php:1113
 msgid "Free GoBuildWP block themes with a demo and a download. Install a theme yourself under Appearance > Themes > Add theme > Upload; this screen installs nothing."
 msgstr ""
 
-#: includes/admin/screens.php:1112
+#: includes/admin/screens.php:1117
 msgid "Talk to an agent without leaving WordPress. It uses the AI provider set up in WordPress 7 or newer and the same abilities and safety rules as any other AI app."
 msgstr ""
 
-#: includes/admin/screens.php:1116
+#: includes/admin/screens.php:1121
 msgid "A helper page: it uses the block editor to save blocks an agent sent as post content. Leave this tab open while an agent works; closing it only pauses that work."
 msgstr ""
 
-#: includes/admin/screens.php:1120
+#: includes/admin/screens.php:1125
 msgid "A helper page that takes the page screenshots an agent asked for. Keep the tab open while captures run; it changes nothing on the site."
 msgstr ""
 
-#: includes/admin/screens.php:1125
+#: includes/admin/screens.php:1130
 msgid "What your backup plugin reports about your latest backups. The free plugin makes no backups itself; Pro adds Backup & Migrate."
 msgstr ""
 
-#: includes/admin/screens.php:1130
+#: includes/admin/screens.php:1135
 msgid "Turn agent access on or off, choose the safety profile that limits what agents may do, and set how the plugin behaves. These settings apply to every connected AI app."
 msgstr ""
 
-#: includes/admin/screens.php:1135
+#: includes/admin/screens.php:1140
 msgid "Connect an AI app to this site, and fix one that cannot get through. Each card opens its screen; this overview changes nothing."
 msgstr ""
 
-#: includes/admin/screens.php:1139
+#: includes/admin/screens.php:1144
 msgid "What agents did and what is waiting for your decision: changes you can undo, approval rules, proposed changes, held email, routines and the request log. This overview changes nothing."
 msgstr ""
 
-#: includes/admin/screens.php:1143
+#: includes/admin/screens.php:1148
 msgid "Limit what agents may call (features, abilities) and shape how they work (instructions, skills, sandbox). Each card opens its screen; this overview changes nothing."
 msgstr ""
 
-#: includes/admin/screens.php:1147
+#: includes/admin/screens.php:1152
 msgid "Tools for building with an agent: briefs to copy, the design it builds with, free themes and chat inside WordPress. This overview changes nothing."
 msgstr ""
 
-#: includes/admin/screens.php:1151
+#: includes/admin/screens.php:1156
+msgid "Who visits this site, what they buy and which campaign brought them. Each card opens its screen; this overview changes nothing."
+msgstr ""
+
+#: includes/admin/screens.php:1160
 msgid "Check that a recent backup exists before an agent changes the site. Each card opens its screen; this overview changes nothing."
 msgstr ""
 
-#: includes/admin/screens.php:1155
+#: includes/admin/screens.php:1164
 msgid "Copies of the site and checks that make a change safer to try. Each card opens its screen; this overview changes nothing."
 msgstr ""
 
-#: includes/admin/screens.php:1159
+#: includes/admin/screens.php:1168
 msgid "How the plugin is set up for every connected AI app: agent access, the safety profile and, with Pro, your licence. This overview changes nothing."
 msgstr ""
 
-#: includes/admin/screens.php:1208
+#: includes/admin/screens.php:1217
 #: includes/design/templates/preview.php:46
 msgid "Learn more"
 msgstr ""
 
-#: includes/admin/screens.php:1209
+#: includes/admin/screens.php:1218
 msgid "(opens in a new tab)"
 msgstr ""
 
 #. translators: %s: number of notices
-#: includes/admin/screens.php:1453
+#: includes/admin/screens.php:1462
 #, php-format
 msgid "%s notice from other plugins"
 msgid_plural "%s notices from other plugins"
@@ -6969,60 +6997,60 @@ msgstr ""
 msgid "View Cloud connection"
 msgstr ""
 
-#: includes/admin/ui.php:285
+#: includes/admin/ui.php:286
 msgid "Cloud not connected"
 msgstr ""
 
-#: includes/admin/ui.php:319
+#: includes/admin/ui.php:320
 msgid "Cloud connected"
 msgstr ""
 
-#: includes/admin/ui.php:408
+#: includes/admin/ui.php:409
 #: includes/preview/templates/detail.php:124
 msgid "Now"
 msgstr ""
 
 #. translators: %s: brand name
-#: includes/admin/ui.php:419
+#: includes/admin/ui.php:420
 #, php-format
 msgid "%s Notifications"
 msgstr ""
 
-#: includes/admin/ui.php:423
+#: includes/admin/ui.php:424
 msgid "Notifications"
 msgstr ""
 
-#: includes/admin/ui.php:427
+#: includes/admin/ui.php:428
 msgid "Close notifications"
 msgstr ""
 
-#: includes/admin/ui.php:442
+#: includes/admin/ui.php:443
 msgid "Latest changes"
 msgstr ""
 
-#: includes/admin/ui.php:447
+#: includes/admin/ui.php:448
 msgid "View all changes"
 msgstr ""
 
-#: includes/admin/ui.php:449
+#: includes/admin/ui.php:450
 msgid "Mark changes seen"
 msgstr ""
 
 #. translators: %s: brand name
-#: includes/admin/ui.php:503
+#: includes/admin/ui.php:504
 #, php-format
 msgid "%s areas"
 msgstr ""
 
-#: includes/admin/ui.php:517
+#: includes/admin/ui.php:518
 msgid "Waiting for a decision"
 msgstr ""
 
-#: includes/admin/ui.php:544
+#: includes/admin/ui.php:545
 msgid "Overview"
 msgstr ""
 
-#: includes/admin/ui.php:547
+#: includes/admin/ui.php:548
 msgid "Screens in this area"
 msgstr ""
 

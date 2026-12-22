@@ -37,7 +37,7 @@ if (!defined('ABSPATH')) {
  * Each is named for the question it answers: Home (is everything all right),
  * Connect (how an AI app gets in, and who has access), Review (what the AI did
  * and what waits for you), Agent (what it may do and know), Build (what you can
- * make with it), Site care (is the site safe to change) and Settings.
+ * make with it), Growth (who visits and what they buy; Pro's screens), Site care (is the site safe to change) and Settings.
  *
  * @return array<string, string>
  */
@@ -49,6 +49,7 @@ function wppilot_nav_groups(): array
         'review' => __('Review', domain: 'wppilot'),
         'agent' => __('Agent', domain: 'wppilot'),
         'build' => __('Build', domain: 'wppilot'),
+        'growth' => __('Growth', domain: 'wppilot'),
         'backups' => __('Backups', domain: 'wppilot'),
         'care' => __('Site care', domain: 'wppilot'),
         'settings' => __('Settings', domain: 'wppilot'),
@@ -87,6 +88,7 @@ function wppilot_nav_area_questions(): array
         'review' => __('What did the AI do, and what is waiting for me?', domain: 'wppilot'),
         'agent' => __('What may the AI do, and what does it know?', domain: 'wppilot'),
         'build' => __('What can I make with it?', domain: 'wppilot'),
+        'growth' => __('Who visits, and what do they buy?', domain: 'wppilot'),
         'backups' => __('Can I get my site back if something goes wrong?', domain: 'wppilot'),
         'care' => __('Is my site safe to change?', domain: 'wppilot'),
         'settings' => __('How is the plugin set up?', domain: 'wppilot'),
@@ -135,6 +137,11 @@ function wppilot_nav_placement(): array
         'gbw-native-sites' => 'build',
         'wppilot-client-preview' => 'build',
         'wppilot-breakpoints' => 'build',
+
+        'wppilot-pro-insights' => 'growth',
+        'wppilot-pro-store-insights' => 'growth',
+        'wppilot-pro-campaign-links' => 'growth',
+        'wppilot-pro-ad-conversions' => 'growth',
 
         'wppilot-pro-migrate' => 'backups',
         'wppilot-backups' => 'backups',

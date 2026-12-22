@@ -258,6 +258,7 @@ function wppilot_ui_area_glyph(string $area): string
         'review' => '<path d="M8 4h8M8 4a2 2 0 0 0-2 2v0H5v15h14V6h-1a2 2 0 0 0-2-2"/><path d="m9 13 2 2 4-4.5"/>',
         'agent' => '<rect x="5" y="8" width="14" height="11" rx="3.5"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1"/><path d="M9.5 13v1M14.5 13v1"/><path d="M3 12.5v2M21 12.5v2"/>',
         'build' => '<path d="M4 20h16"/><rect x="5" y="12" width="6" height="8" rx="1"/><rect x="13" y="8" width="6" height="12" rx="1"/><path d="m6.5 8 2.5-4 2.5 4z"/>',
+        'growth' => '<path d="M4 4.5V20h16"/><path d="m7.5 15 3.5-4 3 2.5 5-6"/><path d="M15.5 7.5H19V11"/>',
         'backups' => '<path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5z"/><path d="M12 9v6"/><path d="m9.5 12.5 2.5 2.5 2.5-2.5"/>',
         'care' => '<path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6z"/><path d="M12 15.5s-3-1.8-3-4a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2.2-3 4-3 4z"/>',
         'settings' => '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
