@@ -76,6 +76,7 @@ function wppilot_ability_category_labels(): array
         'redirects' => ['Redirects', __('Redirects', domain: 'wppilot')],
         'routines' => ['Scheduled routines', __('Scheduled routines', domain: 'wppilot')],
         'safe-updates' => ['Safe updates', __('Safe updates', domain: 'wppilot')],
+        'sales-reports' => ['Sales Reports', __('Sales Reports', domain: 'wppilot')],
         'security' => ['Security', __('Security', domain: 'wppilot')],
         'security-2fa' => ['Two-factor login', __('Two-factor login', domain: 'wppilot')],
         'security-connectors' => ['Security Connectors', __('Security Connectors', domain: 'wppilot')],

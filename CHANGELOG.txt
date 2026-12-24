@@ -1,5 +1,5 @@
 v1.26.0
-* New: a Growth area in the GoBuildWP menu groups Pro 1.20.0's Insights, Store, Campaign links and Ad conversions screens. It appears only when Pro adds those screens. Their abilities have readable names and are part of the matching AI presets.
+* New: a Growth area in the GoBuildWP menu groups Pro 1.20.0's Insights, Store, Sales, Campaign links and Ad conversions screens. It appears only when Pro adds those screens. Their abilities have readable names and are part of the matching AI presets.
 * Fixed: on some admin tables the sticky header covered the first row, because overflow: hidden made the table its own scroll box. The tables now use overflow: clip.
 * Changed: test-kit-coexistence.php no longer reports WordPress's date format, WooCommerce's currency and web addresses as storage two kits share.
 

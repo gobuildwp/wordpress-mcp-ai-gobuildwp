@@ -326,6 +326,7 @@ function wppilot_mcp_preset_tokens(): array
             'customer',
             'customers',
             'store',
+            'sales-report',
             'ad-conversions',
         ],
         'design' => [

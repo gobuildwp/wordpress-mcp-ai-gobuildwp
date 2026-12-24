@@ -186,7 +186,7 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 == Changelog ==
 
 = 1.26.0 =
-* New: a Growth area in the menu for GoBuildWP Pro 1.20.0's visitor, store, campaign link and ad conversion screens. It appears only when Pro adds them.
+* New: a Growth area in the menu for GoBuildWP Pro 1.20.0's visitor, store, sales, campaign link and ad conversion screens. It appears only when Pro adds them.
 * Fixed: on some GoBuildWP tables the heading covered the first row.
 
 = 1.25.6 =

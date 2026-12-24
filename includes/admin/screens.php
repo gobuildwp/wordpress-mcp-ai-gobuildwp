@@ -70,6 +70,7 @@ function wppilot_screen_catalog(): array
 
         'wppilot-pro-insights' => ['icon' => 'chart-area', 'pro' => true, 'desc' => __('Visitors, where they came from and what they did, counted on this site.', domain: 'wppilot')],
         'wppilot-pro-store-insights' => ['icon' => 'store', 'pro' => true, 'desc' => __('Sales, customers, refunds and where shoppers stop before they buy.', domain: 'wppilot')],
+        'wppilot-pro-sales' => ['icon' => 'chart-bar', 'pro' => true, 'desc' => __('Sales of downloads, memberships, courses and donations.', domain: 'wppilot')],
         'wppilot-pro-campaign-links' => ['icon' => 'megaphone', 'pro' => true, 'desc' => __('Tagged links for newsletters, ads and posts, so you see which one worked.', domain: 'wppilot')],
         'wppilot-pro-ad-conversions' => ['icon' => 'money-alt', 'pro' => true, 'desc' => __('Tell ad platforms about purchases and leads from visitors who agreed.', domain: 'wppilot')],
 

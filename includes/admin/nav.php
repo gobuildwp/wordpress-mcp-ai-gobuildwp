@@ -140,6 +140,7 @@ function wppilot_nav_placement(): array
 
         'wppilot-pro-insights' => 'growth',
         'wppilot-pro-store-insights' => 'growth',
+        'wppilot-pro-sales' => 'growth',
         'wppilot-pro-campaign-links' => 'growth',
         'wppilot-pro-ad-conversions' => 'growth',
 
