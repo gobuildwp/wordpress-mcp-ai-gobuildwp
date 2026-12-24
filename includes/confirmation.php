@@ -118,6 +118,14 @@ function wppilot_confirm_ability_call(WP_Ability $ability, mixed $input, string 
         return ($values['confirm'] ?? null) === true ? 'argument' : wppilot_confirmation_required_error($ability);
     }
 
+    // An ability that requires `confirm` in its input refuses the identical retry an approval is for,
+    // so the missing argument is asked for before the person is.
+    $schema = $ability->get_input_schema();
+    $required = is_array($schema['required'] ?? null) ? $schema['required'] : [];
+    if (in_array('confirm', $required, strict: true) && (!is_array($input) || ($input['confirm'] ?? null) !== true)) {
+        return wppilot_confirmation_required_error($ability);
+    }
+
     $user_id = get_current_user_id();
     if ($user_id <= 0) {
         // Nothing to bind an approval to, and no person who could be asked.

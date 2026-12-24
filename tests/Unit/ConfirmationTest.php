@@ -266,6 +266,26 @@ final class ConfirmationTest extends TestCase
         self::assertSame($url, $again->get_error_data()['approval_url'], 'a retry before the person answers reuses the link');
     }
 
+    public function testAMissingRequiredConfirmIsAskedForBeforeThePersonIs(): void
+    {
+        $ability = new WP_Ability('wppilot/delete-post', [], [
+            'type' => 'object',
+            'properties' => ['post_id' => ['type' => 'integer'], 'confirm' => ['type' => 'boolean', 'enum' => [true]]],
+            'required' => ['post_id', 'confirm'],
+        ]);
+
+        foreach ([[], $this->elicitation()] as $context) {
+            $refused = wppilot_gate_ability_call($ability, ['post_id' => 3], 'mcp', $context);
+            self::assertInstanceOf(WP_Error::class, $refused);
+            self::assertSame('wppilot_confirmation_required', $refused->get_error_code());
+        }
+        self::assertEmpty(WPPilot_Test_State::$options[WPPILOT_CONFIRMATION_REQUESTS_OPTION] ?? [], 'nobody was asked yet');
+
+        $asked = wppilot_gate_ability_call($ability, ['post_id' => 3, 'confirm' => true], 'rest');
+        self::assertInstanceOf(WP_Error::class, $asked);
+        self::assertSame('wppilot_human_confirmation_required', $asked->get_error_code());
+    }
+
     public function testApprovedLinkLetsTheIdenticalRetryThroughOnce(): void
     {
         $id = $this->openRequest(['post_id' => 3]);

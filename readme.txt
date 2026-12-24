@@ -190,6 +190,7 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 * Fixed: on some GoBuildWP tables the heading covered the first row.
 * Fixed: undoing an Easy Digital Downloads product or LifterLMS course edit was refused after a sale or enrollment, and a forced undo put the old counts back. Undo now leaves the plugins' own sales, earnings and student counts alone.
 * Fixed: beside a plugin that brings a newer MCP Adapter, such as Elementor 4.4, AI apps could not read skills, `wp wppilot mcp serve` answered every message with an error, and confirmed deletes could be refused.
+* Fixed: when a person must approve changes, some calls sent without confirm=true still failed after the approval. The AI app is now told about the missing confirm before anyone is asked.
 
 = 1.25.6 =
 * Fixed: undoing a menu reorder emptied the links, titles and other settings of the menu items. It now restores only their order and nesting, and changes nothing if an item was deleted since.
