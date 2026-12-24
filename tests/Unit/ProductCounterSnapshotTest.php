@@ -22,6 +22,21 @@ final class ProductCounterSnapshotTest extends TestCase
         $this->assertTrue(wppilot_post_meta_is_live_counter('product_variation', '_wc_average_rating'));
         $this->assertFalse(wppilot_post_meta_is_live_counter('product', '_regular_price'));
         $this->assertFalse(wppilot_post_meta_is_live_counter('post', 'total_sales'));
+        $this->assertTrue(wppilot_post_meta_is_live_counter('download', '_edd_download_sales'));
+        $this->assertTrue(wppilot_post_meta_is_live_counter('course', '_llms_enrolled_students'));
+        $this->assertFalse(wppilot_post_meta_is_live_counter('download', 'edd_price'));
+        $this->assertFalse(wppilot_post_meta_is_live_counter('course', '_llms_length'));
+    }
+
+    public function test_a_change_recorded_with_shop_counters_still_matches_the_same_post(): void
+    {
+        $state = ['type' => 'post', 'post' => ['ID' => 5, 'post_type' => 'download'], 'meta' => ['edd_price' => ['3']], 'terms' => []];
+        $old = $state;
+        $old['meta']['_edd_download_sales'] = ['4'];
+        $stored = wppilot_change_digest_or_null(wppilot_change_state_digest($old));
+
+        $this->assertNotNull($stored);
+        $this->assertSame($stored['fingerprint'], wppilot_change_state_digest($state)['fingerprint'] ?? null);
     }
 
     public function test_the_fingerprint_ignores_counters_an_older_before_image_still_holds(): void

@@ -820,7 +820,7 @@ function wppilot_change_digest_or_null(?array $value): ?array
     // live digest no longer does, so the two would never match again. Drop those parts and
     // re-derive the fingerprint the same way wppilot_change_state_digest() builds it.
     $kept = $parts;
-    foreach (wppilot_session_volatile_meta_keys() as $key) {
+    foreach (array_merge(wppilot_session_volatile_meta_keys(), ...array_values(WPPILOT_SHOP_COUNTER_META)) as $key) {
         unset($kept['meta.' . $key]);
     }
     if ($kept !== $parts && $kept !== []) {

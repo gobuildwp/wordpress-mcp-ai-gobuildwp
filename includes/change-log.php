@@ -1311,16 +1311,26 @@ function wppilot_snapshot_menu_order(int $menu_id): ?array
 }
 
 /**
- * Product meta WooCommerce keeps current outside any edit: an order adds to `total_sales`, a
- * review moves the rating counts. A before-image must leave them out, or undoing a price edit a
+ * Counters the Easy Digital Downloads and LifterLMS plugins rewrite on every sale or enrollment,
+ * per post type. Their names are used by no other post type.
+ */
+const WPPILOT_SHOP_COUNTER_META = [
+    'download' => ['_edd_download_sales', '_edd_download_earnings', '_edd_download_gross_sales', '_edd_download_gross_earnings'],
+    'course' => ['_llms_enrolled_students', '_llms_average_grade', '_llms_average_progress', '_llms_temp_calc_data', '_llms_temp_calc_data_lock'],
+];
+
+/**
+ * Meta a shop or course plugin keeps current outside any edit: an order adds to `total_sales`, a
+ * review moves the rating counts, an enrollment moves the student count. A before-image must leave them out, or undoing a price edit a
  * week later writes the old sales count back over every order placed since. Listed in
  * `excluded_meta_keys` instead, so the restore neither deletes nor rewrites them and its own check
  * does not read the live count as drift. GoBuildWP Pro hides the same keys during its rollbacks.
  */
 function wppilot_post_meta_is_live_counter(string $post_type, string $key): bool
 {
-    return ($post_type === 'product' || $post_type === 'product_variation')
-        && in_array($key, ['total_sales', '_wc_review_count', '_wc_average_rating', '_wc_rating_count'], strict: true);
+    return (($post_type === 'product' || $post_type === 'product_variation')
+            && in_array($key, ['total_sales', '_wc_review_count', '_wc_average_rating', '_wc_rating_count'], strict: true))
+        || in_array($key, WPPILOT_SHOP_COUNTER_META[$post_type] ?? [], strict: true);
 }
 
 /**

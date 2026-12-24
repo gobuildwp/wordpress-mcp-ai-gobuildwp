@@ -188,6 +188,7 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 = 1.26.0 =
 * New: a Growth area in the menu for GoBuildWP Pro 1.20.0's visitor, store, sales, campaign link and ad conversion screens. It appears only when Pro adds them.
 * Fixed: on some GoBuildWP tables the heading covered the first row.
+* Fixed: undoing an Easy Digital Downloads product or LifterLMS course edit was refused after a sale or enrollment, and a forced undo put the old counts back. Undo now leaves the plugins' own sales, earnings and student counts alone.
 
 = 1.25.6 =
 * Fixed: undoing a menu reorder emptied the links, titles and other settings of the menu items. It now restores only their order and nesting, and changes nothing if an item was deleted since.
