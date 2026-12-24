@@ -166,6 +166,7 @@ require_once __DIR__ . '/includes/change-sessions.php';
 require_once __DIR__ . '/includes/restore-points.php';
 require_once __DIR__ . '/includes/clients.php';
 require_once __DIR__ . '/includes/connections.php';
+require_once __DIR__ . '/includes/mcp/response-body.php';
 require_once __DIR__ . '/includes/mcp/request-log.php';
 require_once __DIR__ . '/includes/tokens.php';
 require_once __DIR__ . '/includes/device-auth.php';

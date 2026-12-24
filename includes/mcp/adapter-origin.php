@@ -173,15 +173,73 @@ function wppilot_mcp_adapter_version(string $file): ?string
 /**
  * Whether GoBuildWP may take over the adapter's default server.
  *
- * True only when the loaded adapter is the copy GoBuildWP shipped. On a site where
- * another plugin's copy won, its default server is that plugin's, and GoBuildWP
- * registers its own server beside it instead of renaming theirs.
+ * True only when the loaded adapter is the copy GoBuildWP shipped and no other active plugin
+ * relies on that server. On a site where another plugin's copy won, its default server is that
+ * plugin's, and GoBuildWP registers its own server beside it instead of renaming theirs.
  */
 function wppilot_owns_mcp_adapter(): bool
 {
-    $origin = wppilot_mcp_adapter_origin();
+    static $shared = null;
 
-    return $origin['loaded'] && $origin['ours'];
+    $origin = wppilot_mcp_adapter_origin();
+    if (!$origin['loaded'] || !$origin['ours']) {
+        return false;
+    }
+    $shared ??= wppilot_mcp_default_server_is_shared(wppilot_active_plugin_dirs());
+
+    return !$shared;
+}
+
+/**
+ * Whether one of these plugins bundles an adapter that used to replace GoBuildWP's.
+ *
+ * GoBuildWP long shipped adapter 0.5.0, so any plugin with a newer one won and kept the
+ * default server. Elementor advertises that route as its own endpoint and lets non-administrators
+ * use it. GoBuildWP's copy can now be the newest, and winning the class arbitration must not take
+ * the route away from them.
+ *
+ * @param list<string> $plugin_dirs
+ */
+function wppilot_mcp_default_server_is_shared(array $plugin_dirs): bool
+{
+    $own = dirname(wppilot_mcp_vendor_dir());
+    foreach ($plugin_dirs as $dir) {
+        if (wp_normalize_path((string) realpath($dir)) === $own) {
+            continue;
+        }
+        // Bundled through Composer, or the standalone MCP Adapter plugin.
+        foreach (['/vendor/wordpress/mcp-adapter', ''] as $package) {
+            $file = $dir . $package . '/includes/Core/McpAdapter.php';
+            if (!is_file($file)) {
+                continue;
+            }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local PHP file, read for its version.
+            $source = (string) file_get_contents($file);
+            if (
+                preg_match('/\bconst\s+VERSION\s*=\s*[\'"]([0-9][^\'"]*)/', $source, $matches) === 1
+                && version_compare($matches[1], '0.5.0', '>')
+            ) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+/**
+ * The directories of the active plugins, network-active ones included.
+ *
+ * @return list<string>
+ */
+function wppilot_active_plugin_dirs(): array
+{
+    $files = function_exists('wp_get_active_and_valid_plugins') ? wp_get_active_and_valid_plugins() : [];
+    if (function_exists('is_multisite') && is_multisite() && function_exists('wp_get_active_network_plugins')) {
+        $files = array_merge($files, wp_get_active_network_plugins());
+    }
+
+    return array_values(array_unique(array_map('dirname', $files)));
 }
 
 /**

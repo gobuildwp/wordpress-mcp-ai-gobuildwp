@@ -279,6 +279,12 @@ final class SkillResourcesTest extends TestCase
         self::assertSame(9, $response->get_data()['id']);
         self::assertSame('text/markdown', $response->get_data()['result']['contents'][0]['mimeType']);
 
+        // Adapter 0.7 and later answer with objects instead of arrays.
+        $response = new WPPilot_Test_Rest_Response(json_decode((string) json_encode($not_found)), 404);
+        legacy_resource_read($response, null, new WPPilot_Test_Rest_Request('/mcp/wppilot', 'POST', $body));
+        self::assertSame(200, $response->get_status());
+        self::assertSame('text/markdown', $response->get_data()['result']['contents'][0]['mimeType']);
+
         // A permission failure is a different error and must survive untouched.
         $denied = ['jsonrpc' => '2.0', 'id' => 9, 'error' => ['code' => -32008, 'message' => 'Permission denied']];
         $response = new WPPilot_Test_Rest_Response($denied, 403);

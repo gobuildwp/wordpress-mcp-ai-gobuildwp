@@ -250,6 +250,7 @@ function wppilot_mcp_request_log_tool(array $message): string
  */
 function wppilot_mcp_request_log_outcome(int $status, mixed $data): array
 {
+    $data = wppilot_mcp_plain_body($data);
     $bodies = is_array($data) && array_is_list($data) ? $data : [$data];
     foreach ($bodies as $body) {
         if (!is_array($body)) {

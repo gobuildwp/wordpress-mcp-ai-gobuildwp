@@ -83,6 +83,27 @@ final class AdapterOriginTest extends TestCase
         self::assertSame('1.0.16', $version);
     }
 
+    public function test_the_default_server_is_shared_only_with_a_plugin_that_used_to_win(): void
+    {
+        $root = $this->plugin_tree(adapter_version: null);
+        $file = $root . '/vendor/wordpress/mcp-adapter/includes/Core/McpAdapter.php';
+
+        foreach (['0.5.0' => false, '0.6.1' => true, '0.7.4' => true] as $version => $shared) {
+            file_put_contents($file, "<?php\nfinal class McpAdapter {\n\tpublic const VERSION = '{$version}';\n}\n");
+            self::assertSame($shared, wppilot_mcp_default_server_is_shared([sys_get_temp_dir(), $root]), $version);
+        }
+
+        // Copies from before the constant existed are older than 0.5.0.
+        file_put_contents($file, "<?php\nfinal class McpAdapter {}\n");
+        self::assertFalse(wppilot_mcp_default_server_is_shared([$root]));
+        self::assertFalse(wppilot_mcp_default_server_is_shared([]));
+    }
+
+    public function test_gobuildwps_own_copy_does_not_count_as_sharing(): void
+    {
+        self::assertFalse(wppilot_mcp_default_server_is_shared([dirname(wppilot_mcp_vendor_dir())]));
+    }
+
     public function test_reports_no_version_when_the_classmap_is_missing(): void
     {
         $root = $this->plugin_tree(adapter_version: null);

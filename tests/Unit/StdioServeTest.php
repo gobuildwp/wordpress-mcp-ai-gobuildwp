@@ -10,6 +10,7 @@ namespace WPPilot\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 
 use function WPPilot\Cli\McpServe\handle_line;
+use function WPPilot\Cli\McpServe\wire_router;
 
 require_once dirname(__DIR__, 2) . '/includes/cli/mcp-serve.php';
 
@@ -77,6 +78,50 @@ final class StdioServeTest extends TestCase
         self::assertSame(-32700, json_decode(handle_line($router, '[{"jsonrpc":"2.0","id":1,"method":"ping"}]', $agent, 's'), true)['error']['code'], 'batches are refused');
         self::assertSame(-32600, json_decode(handle_line($router, '{"jsonrpc":"1.0","id":1,"method":"ping"}', $agent, 's'), true)['error']['code']);
         self::assertSame([], $router->calls);
+    }
+
+    /**
+     * From adapter 0.7 on the orchestrator takes the raw message and wants the initialize
+     * parameters back with every later one.
+     */
+    public function testANewerAdapterIsDrivenThroughItsOrchestrator(): void
+    {
+        $orchestrator = new class () {
+            /** @var list<array{0: string, 1: string, 2: array<string, mixed>|null}> */
+            public array $calls = [];
+
+            public function decode(string $line): \stdClass
+            {
+                return json_decode($line);
+            }
+
+            /** @return array<string, mixed> */
+            public function process(\stdClass $message, string $transport, array $metadata = [], ?array $client = null): array
+            {
+                $this->calls[] = [$message->method, $transport, $client];
+                $notification = !isset($message->id);
+
+                return [
+                    'notification' => $notification,
+                    'response' => $notification ? null : (object) ['jsonrpc' => '2.0', 'id' => $message->id, 'result' => new \stdClass()],
+                    'initializeParams' => $message->method === 'initialize' ? ['protocolVersion' => '2025-06-18'] : null,
+                ];
+            }
+        };
+        $router = wire_router($orchestrator);
+        $agent = ['method' => 'stdio', 'credential' => '', 'label' => '', 'client' => '', 'client_version' => ''];
+
+        handle_line($router, '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"capabilities":{},"clientInfo":{"name":"claude-code"}}}', $agent, 's');
+        self::assertSame('claude-code', $agent['client']);
+        self::assertSame('', handle_line($router, '{"jsonrpc":"2.0","method":"notifications/initialized"}', $agent, 's'));
+        self::assertSame('{"jsonrpc":"2.0","id":2,"result":{}}', handle_line($router, '{"jsonrpc":"2.0","id":2,"method":"ping"}', $agent, 's'));
+
+        $client = ['protocolVersion' => '2025-06-18'];
+        self::assertSame([
+            ['initialize', 'STDIO', null],
+            ['notifications/initialized', 'STDIO', $client],
+            ['ping', 'STDIO', $client],
+        ], $orchestrator->calls);
     }
 
     /**

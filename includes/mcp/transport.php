@@ -1163,7 +1163,7 @@ function repair_legacy_tool_schemas(mixed $response, WP_REST_Server $server, WP_
         return $response;
     }
 
-    $body = $response->get_data();
+    $body = \wppilot_mcp_plain_body($response->get_data());
     if (!is_array($body)) {
         return $response;
     }

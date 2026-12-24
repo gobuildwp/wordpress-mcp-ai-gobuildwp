@@ -199,6 +199,8 @@ function exposed_only_by_core_flag(array $meta): bool
  * one. Only that one refusal is reconsidered, and only on GoBuildWP's servers; every other answer
  * of the adapter's own check stands.
  *
+ * It also hides an undeclared `confirm` from that check; see without_undeclared_confirm().
+ *
  * @param array<string, mixed> $args
  * @return array<string, mixed>
  */
@@ -215,7 +217,7 @@ function bridge_meta_tool_permission(array $args, string $name): array
 
     $args['permission_callback'] = static function (mixed $input = null) use ($inner, $name): mixed {
         /** @var mixed $verdict */
-        $verdict = $inner($input);
+        $verdict = $inner($name === 'mcp-adapter/execute-ability' ? without_undeclared_confirm($input) : $input);
         if (!$verdict instanceof WP_Error || $verdict->get_error_code() !== 'ability_not_public_mcp') {
             return $verdict;
         }
@@ -230,6 +232,35 @@ function bridge_meta_tool_permission(array $args, string $name): array
     };
 
     return $args;
+}
+
+/**
+ * The execute-ability input without a `confirm` the target ability does not declare.
+ *
+ * `confirm` is GoBuildWP's own argument: agents are told to put it in `parameters`, and
+ * wppilot_safety_pre_mcp_tool_call() reads it and takes it out before the ability runs. Since
+ * 0.7.2 the adapter validates `parameters` in this permission check, which comes before that
+ * filter, so every confirmed call to an ability that allows no additional properties was refused
+ * as invalid. Only the check gets this copy: the confirmation gate still sees what was sent.
+ */
+function without_undeclared_confirm(mixed $input): mixed
+{
+    if (
+        !is_array($input)
+        || !is_string($input['ability_name'] ?? null)
+        || !is_array($input['parameters'] ?? null)
+        || !array_key_exists('confirm', $input['parameters'])
+        || !function_exists('wp_get_ability')
+        || !function_exists('wppilot_ability_schema_has_property')
+    ) {
+        return $input;
+    }
+    $ability = wp_get_ability($input['ability_name']);
+    if ($ability instanceof WP_Ability && !\wppilot_ability_schema_has_property($ability, property: 'confirm')) {
+        unset($input['parameters']['confirm']);
+    }
+
+    return $input;
 }
 
 /**

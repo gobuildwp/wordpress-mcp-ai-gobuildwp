@@ -92,7 +92,7 @@ require_once dirname(__DIR__) . '/includes/confirmation.php';
 
 // The MCP protocol layer is deliberately free of WordPress dependencies beyond
 // the ABSPATH guard, so it loads and is exercised here directly.
-foreach (['protocol', 'errors', 'headers', 'results', 'discover', 'transport', 'confirmation'] as $module) {
+foreach (['response-body', 'protocol', 'errors', 'headers', 'results', 'discover', 'transport', 'confirmation'] as $module) {
     require_once dirname(__DIR__) . '/includes/mcp/' . $module . '.php';
 }
 

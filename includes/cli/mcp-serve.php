@@ -166,12 +166,46 @@ function router(string $server_id): object|string
     if (!method_exists($server, 'create_transport_context')) {
         return 'The loaded MCP adapter is a version without the transport context this command needs. Deactivate the plugin whose older adapter copy is loaded, or use its own serve command.';
     }
+    if (method_exists('WP\\MCP\\Transport\\Infrastructure\\McpWireOrchestrator', 'process')) {
+        return wire_router(new \WP\MCP\Transport\Infrastructure\McpWireOrchestrator($server->create_transport_context()));
+    }
     $context = $server->create_transport_context();
     $router = $context->request_router ?? null;
 
     return is_object($router) && method_exists($router, 'route_request')
         ? $router
         : 'The loaded MCP adapter has no request router this command can drive.';
+}
+
+/**
+ * Drive an adapter from 0.7 on, whose router takes typed records instead of a method and params.
+ *
+ * Its orchestrator builds those records from the raw message, where an empty object and an empty
+ * list still differ, and needs the initialize parameters back on every later message.
+ */
+function wire_router(object $orchestrator): object
+{
+    return new class ($orchestrator) {
+        /** @var array<string, mixed>|null */
+        private ?array $client = null;
+
+        public function __construct(private object $orchestrator)
+        {
+        }
+
+        /** The response to one JSON-RPC message, or null when it gets none. */
+        public function handle_message(string $line): mixed
+        {
+            $processed = $this->orchestrator->process($this->orchestrator->decode($line), 'STDIO', [], $this->client);
+            if ($processed['notification']) {
+                return null;
+            }
+            // Null unless this message was an initialize that succeeded.
+            $this->client = $processed['initializeParams'] ?? $this->client;
+
+            return $processed['response'];
+        }
+    };
 }
 
 /**
@@ -222,6 +256,13 @@ function handle_line(object $router, string $line, array &$agent, string $sessio
         \wppilot_record_connection('stdio', get_current_user_id(), ['name' => $agent['client'], 'version' => $agent['client_version']]);
     }
 
+    if (method_exists($router, 'handle_message')) {
+        /** @var mixed $response */
+        $response = $router->handle_message($line);
+
+        return $response === null ? '' : encode($response);
+    }
+
     /** @var array<string, mixed> $result */
     $result = $router->route_request($method, $params, $id, 'stdio');
     if ($id === null) {
@@ -242,8 +283,7 @@ function array_is_list_like(array $value): bool
     return $value !== [] && array_keys($value) === range(0, count($value) - 1);
 }
 
-/** @param array<string, mixed> $message */
-function encode(array $message): string
+function encode(mixed $message): string
 {
     $json = wp_json_encode($message, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 

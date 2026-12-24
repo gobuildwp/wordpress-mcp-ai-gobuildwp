@@ -265,7 +265,8 @@ function wppilot_enrich_disabled_ability_error(mixed $result, mixed $args): mixe
     }
 
     $name = is_array($args) && is_string($args['ability_name'] ?? null) ? $args['ability_name'] : '';
-    if ($name === '' || ($result['error'] ?? null) !== "Ability '{$name}' not found") {
+    // Newer adapters continue the sentence with where to look instead.
+    if ($name === '' || !str_starts_with((string) ($result['error'] ?? ''), "Ability '{$name}' not found")) {
         return $result;
     }
 

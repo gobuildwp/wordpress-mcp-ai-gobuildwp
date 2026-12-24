@@ -475,7 +475,7 @@ function legacy_resource_read(mixed $response, mixed $server, mixed $request): m
         return $response;
     }
 
-    $data = $response->get_data();
+    $data = \wppilot_mcp_plain_body($response->get_data());
     if (!is_array($data) || !is_array($data['error'] ?? null) || ($data['error']['code'] ?? null) !== -32002) {
         return $response;
     }

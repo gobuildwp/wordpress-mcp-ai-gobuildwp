@@ -546,6 +546,22 @@ foreach (['wppilot/smoke-hidden', 'mcp-adapter/execute-ability', 'wppilot/nope',
 smoke_check($smoke_tool_abilities['wppilot/smoke-hidden']->ran === [], 'hidden ability ran through execute-ability');
 update_option(WPPilot\Mcp\COMPACT_TOOLS_OPTION, '0');
 
+// Adapter 0.7.2 and later validate `parameters` in execute-ability's permission check, before the
+// confirmation filter removes `confirm`; the check must not see one the ability does not declare.
+require_once dirname(__DIR__) . '/includes/mcp/legacy-access.php';
+$smoke_checked = [];
+$smoke_permission = WPPilot\Mcp\Legacy\bridge_meta_tool_permission(['permission_callback' => static function (mixed $input) use (&$smoke_checked): bool {
+    $smoke_checked[] = $input;
+
+    return true;
+}], 'mcp-adapter/execute-ability')['permission_callback'];
+$GLOBALS['smoke_tool_abilities']['wppilot/smoke-declares-confirm'] = new Smoke_Runnable_Ability('wppilot/smoke-declares-confirm', [], ['type' => 'object', 'properties' => ['confirm' => ['type' => 'boolean']]]);
+$smoke_permission(['ability_name' => 'wppilot/smoke-wipe', 'parameters' => ['id' => 4, 'confirm' => true]]);
+$smoke_permission(['ability_name' => 'wppilot/smoke-declares-confirm', 'parameters' => ['confirm' => true]]);
+$smoke_permission(['ability_name' => 'wppilot/nope', 'parameters' => ['confirm' => true]]);
+smoke_check(array_column($smoke_checked, 'parameters') === [['id' => 4], ['confirm' => true], ['confirm' => true]], 'undeclared confirm reached the permission check, or a declared one was dropped: ' . json_encode($smoke_checked));
+unset($GLOBALS['smoke_tool_abilities']['wppilot/smoke-declares-confirm']);
+
 // Strict: closed objects, every property required, optional ones nullable.
 update_option(WPPilot\Mcp\STRICT_SCHEMAS_OPTION, '1');
 $schema = $smoke_tool('wppilot_smoke_list_posts')['inputSchema'];
@@ -561,7 +577,14 @@ smoke_check($schema['properties']['cursor']['type'] === ['string', 'null'], 'alr
 smoke_check(count($schema['properties']['pick']['anyOf']) === 3, 'anyOf property not made nullable');
 $no_input = WPPilot\Mcp\strict_schema(WPPilot\Mcp\force_schema_objects(['type' => 'object', 'properties' => []]));
 smoke_check($no_input['additionalProperties'] === false && $no_input['required'] === [], 'no-input schema not closed');
-// The legacy list gets the same treatment.
+// The legacy list gets the same treatment, whether the adapter answers with arrays or, from 0.7, objects.
+$smoke_legacy_tools = ['jsonrpc' => '2.0', 'id' => 1, 'result' => ['tools' => [['name' => 'x', 'inputSchema' => ['type' => 'object', 'properties' => ['a' => ['type' => 'string']]]]]]];
+$smoke_rest_server = class_exists('WP_REST_Server') ? new WP_REST_Server() : eval('class WP_REST_Server {} return new WP_REST_Server();');
+foreach ([$smoke_legacy_tools, json_decode((string) json_encode($smoke_legacy_tools))] as $smoke_legacy_body) {
+    $smoke_legacy = new WPPilot_Test_Rest_Response($smoke_legacy_body, 200);
+    WPPilot\Mcp\repair_legacy_tool_schemas($smoke_legacy, $smoke_rest_server, new WPPilot_Test_Rest_Request('/mcp/wppilot', 'POST', []));
+    smoke_check(($smoke_legacy->get_data()['result']['tools'][0]['inputSchema']['additionalProperties'] ?? null) === false, 'legacy tools/list response not made strict');
+}
 $legacy = WPPilot\Mcp\repair_tool_list([['name' => 'x', 'inputSchema' => ['type' => 'object', 'properties' => ['a' => ['type' => 'string']]]]]);
 smoke_check(($legacy[0]['inputSchema']['additionalProperties'] ?? null) === false, 'legacy tool list not made strict');
 
@@ -585,6 +608,7 @@ WPPilot_Test_State::$current_user_id = 0;
 // ---------------------------------------------------------------------------------------------
 // 7. MCP request log.
 // ---------------------------------------------------------------------------------------------
+require_once dirname(__DIR__) . '/includes/mcp/response-body.php';
 require_once dirname(__DIR__) . '/includes/mcp/request-log.php';
 $smoke_previous_wpdb = $GLOBALS['wpdb'] ?? null;
 $GLOBALS['wpdb'] = new WPPilot_Test_Sqlite_Wpdb();
@@ -993,6 +1017,8 @@ smoke_check($GLOBALS['smoke_unregistered'] === ['acme/delete-orders', 'acme/refu
 
 // The agent hears why, and that it cannot fix it.
 $smoke_hold_error = wppilot_enrich_disabled_ability_error(['success' => false, 'error' => "Ability 'acme/refund' not found"], ['ability_name' => 'acme/refund']);
+$smoke_hold_newer = wppilot_enrich_disabled_ability_error(['success' => false, 'error' => "Ability 'acme/refund' not found on this WordPress site. Closest abilities you can call: acme/list-orders."], ['ability_name' => 'acme/refund']);
+smoke_check($smoke_hold_newer === $smoke_hold_error, 'the not-found text of adapter 0.7.1 and later is not recognised');
 smoke_check(str_contains((string) $smoke_hold_error['error'], 'held') && str_contains((string) $smoke_hold_error['error'], 'cannot allow it yourself'), 'held refusal does not say so');
 
 // Seen once is known: a later pass holds nothing new, and a held one stays held.
