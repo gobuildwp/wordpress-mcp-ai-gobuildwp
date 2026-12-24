@@ -13,7 +13,7 @@ Current releases: **GoBuildWP Free 1.26.0 / Pro 1.20.0**. Pro requires Free 1.18
 
 [![Download gobuildwp.zip](https://img.shields.io/badge/Download-gobuildwp.zip-6D28D9?style=for-the-badge)](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/latest/download/gobuildwp.zip)
 
-**GoBuildWP turns your WordPress site into an MCP server.** Connect Claude, ChatGPT, Claude Code, Codex, Cursor or any other MCP client, and an AI agent can build and edit pages, Elementor layouts, Gutenberg blocks, menus, media and SEO metadata, check PageSpeed and security, and read your WooCommerce store, all through typed WordPress abilities that your user permissions, a safety profile and an undoable change ledger still govern. The free plugin in this repository is a complete WordPress MCP server and a free Elementor MCP server. [GoBuildWP Pro](https://gobuildwp.com/pro) adds WooCommerce writes, the other page builders, SEO suites, safe updates and backups. [GoBuildWP Cloud](https://app.gobuildwp.com) is an optional hosted link for many sites. ChatGPT users can also add [GoBuildWP for ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6adbb21b3df48191bc9ee218927faf56) straight from the ChatGPT plugin directory ([how it works](#gobuildwp-for-chatgpt-add-it-from-the-chatgpt-plugin-directory)).
+**GoBuildWP turns your WordPress site into an MCP server.** Connect Claude, ChatGPT, Claude Code, Codex, Cursor or any other MCP client, and an AI agent can build and edit pages, Elementor layouts, Gutenberg blocks, menus, media and SEO metadata, check PageSpeed and security, and read your WooCommerce store, all through typed WordPress abilities that your user permissions, a safety profile and an undoable change ledger still govern. The free plugin in this repository is a complete WordPress MCP server and a free Elementor MCP server. [GoBuildWP Pro](https://gobuildwp.com/pro) adds WooCommerce writes, the other page builders, SEO suites, visitor and sales reports, safe updates and backups. [GoBuildWP Cloud](https://app.gobuildwp.com) is an optional hosted link for many sites, with SEO tools across all of them. ChatGPT users can also add [GoBuildWP for ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6adbb21b3df48191bc9ee218927faf56) straight from the ChatGPT plugin directory ([how it works](#gobuildwp-for-chatgpt-add-it-from-the-chatgpt-plugin-directory)).
 
 > **GoBuildWP was previously called WPPilot.** It is the same plugin, with the same slug and settings, and existing installs keep working.
 
@@ -21,50 +21,38 @@ Website: <https://gobuildwp.com> · Docs: <https://gobuildwp.com/docs> · Client
 
 ---
 
-## What's new in 1.25.0
+## What's new in 1.26.0
 
-A redesigned wp-admin in six languages, Elementor 4 global variables in the free plugin, and four server abilities. Full list: [CHANGELOG.txt](CHANGELOG.txt) and the [1.25.0 release notes](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/tag/v1.25.0).
+Released together with **GoBuildWP Pro 1.20.0**. Full list: [CHANGELOG.txt](CHANGELOG.txt), the [1.26.0 release notes](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/tag/v1.26.0) and the [changelog for both plugins](https://gobuildwp.com/changelog).
 
-**wp-admin**
+**In the free plugin**
 
-- **Translations.** The wp-admin screens are translated into Spanish, German, French, Japanese, Brazilian Portuguese and Italian, and follow the site or profile language. Everything an AI agent reads (ability labels, descriptions, schemas, MCP, Abilities API and Cloud responses) stays in English.
-- **New layout.** A top bar groups the screens into Home, Connect, Review, Agent, Build, Backups, Site care and Settings, each area with a hub page. The Home screen lists what needs attention (agents off or paused, approvals waiting, held email, Cloud), the site's key figures, the week's agent activity and recent changes. Other plugins' notices fold into one line on GoBuildWP screens.
-- **Admin bar switch.** An "Agents on / off" item in the admin bar turns MCP access on or off in one click, for administrators.
-- **Backups screen.** Shows what the site's own backup plugin reports (newest finished backup, one running now). The free plugin makes no backups itself; scheduled, encrypted and off-site backups are [GoBuildWP Pro](#gobuildwp-pro-integrations).
-- **White-labeling.** Settings → White-Labeling renames GoBuildWP in wp-admin (brand name, menu label, logo, support link) and can hide its Plugins rows and upgrade links. Off by default; GoBuildWP Cloud can set it for a site.
-- **MCP tool presets.** Settings → Agent access → MCP tool preset limits what agents can see and run to a set: read-only, SEO, WooCommerce, design, security or backup operations. Full is the default.
+- **Growth area.** A new area in the GoBuildWP menu holds the Insights, Store, Sales, Campaign links and Ad conversions screens of GoBuildWP Pro 1.20.0. It appears only when Pro adds them.
+- **MCP Adapter fix.** Beside a plugin that brings a newer MCP Adapter, such as Elementor 4.4, AI apps could not read skills, `wp wppilot mcp serve` answered every message with an error, and confirmed deletes could be refused.
+- **Clearer approvals.** When a person must approve changes, some calls sent without `confirm=true` still failed after the approval. The AI app is now told about the missing confirm before anyone is asked.
+- **Safer undo.** Undoing an Easy Digital Downloads product or LifterLMS course edit no longer touches the plugins' own sales, earnings and student counts.
+- **Admin tables.** On some tables the header that stays in view covered the first row.
 
-**Abilities (283 registered, up from 271)**
+**In GoBuildWP Pro 1.20.0**
 
-- **Elementor 4 global variables.** `wppilot/elementor-list-global-variables`, `create-`, `update-`, `delete-`, `restore-` and `batch-global-variables` manage colour, font and size variables. Delete is a soft delete that `restore` brings back.
-- **Site hardening.** `wppilot/harden-site` turns off XML-RPC, hides the WordPress version and blocks user enumeration (`?author=N` and the public users endpoint), with a dry run and an undo.
-- **Access logs.** `wppilot/search-access-log` (Developer profile, read-only) searches the server's access logs, plain or gzipped, with query strings left out by default.
-- **Processes.** `wppilot/list-processes` and `wppilot/kill-process` (Developer profile, Linux only, off until a filter turns them on). Kill asks for confirmation and refuses web servers, PHP-FPM and databases.
-- **File backups.** `edit-file`, `write-file` and `delete-file` now keep a `.bak` copy of each file they change (up to 10 MB) in a protected folder, pruned after 30 days or 250 MB. `wppilot/list-fs-backups` and `purge-fs-backups` are Developer-only and off unless an option or filter enables them.
+- **[Insights](https://gobuildwp.com/wordpress-analytics-without-cookies):** a visitor counter on your own site with 33 reports: pages, sources, campaigns, clicks, searches, form entries, tags, SEO scores and focus keywords. It sets no cookie and never stores an address or browser name. Off until you turn it on.
+- **[Store](https://gobuildwp.com/woocommerce-reports):** twelve WooCommerce reports, from products and coupons to refunds, returning customers and abandoned carts.
+- **[Sales](https://gobuildwp.com/wordpress-sales-reports):** revenue, best sellers, payment methods, refunds and customers from Easy Digital Downloads, MemberPress, LifterLMS and GiveWP. MemberPress was checked against a stand-in with its table layout, not a real copy.
+- **[Ad conversions](https://gobuildwp.com/wordpress-conversion-tracking):** sends purchases and leads to Google Ads, Meta, TikTok, Microsoft, Pinterest, Snapchat and LinkedIn, once per event and only with the visitor's consent. Checked against each platform's documentation and test doubles, not with live ad accounts.
+- **[Campaign links](https://gobuildwp.com/wordpress-utm-link-builder)** with saved presets, and a **[headline check](https://gobuildwp.com/wordpress-headline-analyzer)** that scores a title as you write.
+- **[Eight SEO skills](https://gobuildwp.com/wordpress-seo-skills)** for AI apps: quick wins, traffic drops, content refresh, competing pages, local, store, AI visibility and a weekly report.
 
-**Chat**
-
-- **In the editor.** A Chat drawer opens inside the block editor and the Elementor editor, with the same approve and deny steps as the full Chat screen.
-- **More providers.** Ollama and LM Studio on the same server, plus DeepSeek, Moonshot AI (Kimi) and Z.ai (GLM) with a key set in `wp-config.php`. Chat remembers each person's last model.
-- **Web pages and images.** Chat can read a public web page (private and local addresses are refused) and describe an image for a model that cannot see images.
-- **Rate limit.** 30 tool calls a minute and 500 a day per person, adjustable with constants or filters.
-
-**Connecting**
-
-- **OAuth discovery files.** A button in the Connect screen's OAuth panel writes the `/.well-known/oauth-authorization-server` and `oauth-protected-resource` files for clients that look for them at the web root.
-- **REST lockdown plugins.** Plugins that limit the REST API to logged-in users no longer block OAuth sign-in or MCP calls made with a GoBuildWP token.
-
-**Fixes**
-
-- Undo no longer fails on post meta holding objects it cannot recreate; it leaves that meta in place and names it "Not restored".
-- A one-time upload link can no longer be used twice by two requests arriving together.
-- Drafts only now also catches a `post_status` field and no longer blocks GoBuildWP's own approval records.
-- `wppilot/create-admin-access-link` is refused when MCP is off, agents are paused, Read Mode is on or the safety profile is not Developer.
-- Connected apps on the Connect screen list every app that holds a token again.
-- Uninstall also removes the new settings, file backups and their scheduled cleanup.
+An AI app can read all of these reports over MCP: [WordPress analytics for AI agents](https://gobuildwp.com/wordpress-analytics-mcp).
 
 ## Earlier releases
 
+- **1.25.6**: safer undo: menu reorders, trashed posts, site editor templates and patterns can be undone without losing links, comments or later edits.
+- **1.25.5**: clearer PageSpeed errors, faster image previews for writing alt text, and an easier Elementor widget lookup.
+- **1.25.4**: all 17 free GoBuildWP themes on the Themes screen with demos and downloads, and a short explanation with a docs link on every screen.
+- **1.25.3**: optional Cloud features (activity log, profiler, visitor concierge, agentic commerce catalog), clear errors on hosts without PHP's DOM extension, and both Elementor direction spellings accepted.
+- **1.25.2**: GoBuildWP Pro's own backups count for safe updates and Cloud; Cloud skips updates that need a newer PHP than the site has.
+- **1.25.1**: fixed the Deactivate button, which ended on "The link you followed has expired".
+- **1.25.0**: wp-admin redesigned and translated into six languages, Elementor 4 global variables, site hardening, access log search, MCP tool presets, white-labeling, a Backups screen, `.bak` copies of edited files, and Chat in the block and Elementor editors.
 - **1.24.0**: SEO abilities for crawler access in robots.txt, internal link suggestions, IndexNow and keyword clashes; CSV import, regex and 307/308/451 redirects; refused agent calls listed on the Changes screen; destructive flags corrected on four abilities.
 - **1.23.2**: Security hardening and stability fixes across OAuth, batch runs, permission guards and Windows `open_basedir` path resolution; released with GoBuildWP Pro 1.17.1.
 - **1.23.1**: Let verified GoBuildWP Cloud calls that write through a nested REST request (block themes, site header, Site Kit sharing, PageSpeed, REST bridge) succeed while keeping unsigned direct callers refused.
@@ -325,7 +313,8 @@ GoBuildWP serves both protocol revisions during the migration window: the statel
 | **Gutenberg and blocks** | **Free**: block content, staged block batches, block themes (global styles, templates, patterns, navigation), Block Notes | **Pro**: GenerateBlocks, Kadence Blocks, Spectra and Spectra One modules (each needs that plugin) | — |
 | **Other page builders** | — (Free refuses writes that a builder would ignore, instead of reporting a false success) | **Pro**: Bricks, Divi, Oxygen, Beaver Builder, Breakdance, WPBakery, Etch, Mosaic, Flatsome UX Builder, Avada, Thrive Architect, BeBuilder, Brizy and Bricksforge (each needs that builder); converting a page from one builder to another | — |
 | **WooCommerce** | **Free**: 13 abilities: catalogue, store, order and customer reads, and one product's name, description, prices and stock with undo (WooCommerce 9.0+) | **Pro**: up to 112 more: products, variations, attributes and categories, bulk edits, orders and order items, customers, reviews, shipping zones, tax rates, payment gateway and email settings, webhooks, product feeds, sales reports, and WooCommerce Subscriptions, Bookings and Memberships | — |
-| **SEO** | **Free**: one post's SEO title, description and robots in 7 SEO plugins; site content audit (broken links, orphans, missing descriptions), internal link suggestions and keyword clash check; crawler access rules in robots.txt and IndexNow; 301, 302, 307, 308, 410 and 451 redirects (exact, prefix or regex) with CSV import and export, automatic redirects on a URL change and suggestions from the 404 log | **Pro**: focus keywords, canonicals, social previews, schema, redirects in SEO and redirect plugins, bulk SEO, reviewable content-fix plans | **Cloud Pro**: SEO report from Search Console, read through each site's Site Kit |
+| **SEO** | **Free**: one post's SEO title, description and robots in 7 SEO plugins; site content audit (broken links, orphans, missing descriptions), internal link suggestions and keyword clash check; crawler access rules in robots.txt and IndexNow; 301, 302, 307, 308, 410 and 451 redirects (exact, prefix or regex) with CSV import and export, automatic redirects on a URL change and suggestions from the 404 log | **Pro**: focus keywords, canonicals, social previews, schema, redirects in SEO and redirect plugins, bulk SEO, reviewable content-fix plans, a headline check and eight SEO skills | **Cloud Pro**: an SEO score per site, Search Console through your own Google connection or each site's Site Kit, a to-do list, keyword research, rankings and indexing status. **Agency and up**: site audit, title and description fixes, AI visibility |
+| **Visitor and sales analytics** | — | **Pro**: Insights (33 visitor reports, no cookies), Store (12 WooCommerce reports), Sales (Easy Digital Downloads, MemberPress, LifterLMS, GiveWP), campaign links, and ad conversions to 7 platforms; readable by an AI app over MCP | **Cloud Pro**: visitors, conversions and sales for every site with Pro in one table |
 | **PageSpeed and performance** | **Free**: PageSpeed Insights (Lighthouse, Core Web Vitals) with no Google key; performance health checks | **Free** also clears every cache in one call. **Pro**: cache plugin abilities (settings, warm, measure) and step-by-step PageSpeed fix plans that re-measure after each change | **Cloud**: answers the free PageSpeed check when Site Kit cannot, no account needed |
 | **Security checks** | **Free**: configuration-security checks; Wordfence and Solid Security status, scan findings and lockouts | **Pro**: hardening plan you confirm, applied with before-and-after checks and rollback; IP block and unblock; start scans | — |
 | **Updates** | **Free**: update plugins and themes with explicit confirmation (recorded, not reversible) | **Pro**: safe updates: backup check, before-and-after page checks, automatic rollback, undo for 7 days | **Cloud**: see pending updates (sites on Free 1.18.0+). **Cloud Pro**: start updates from Cloud |
@@ -415,9 +404,28 @@ Where each builder keeps its layout, and what that means for an agent: [`docs/pa
 
 - **Free:** read and set one post's SEO title, meta description and robots in Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO and SmartCrawl. Each write goes through the plugin's own storage the way its editor does, and can be undone. Where a plugin cannot store something (Slim SEO has no follow flag; SEOPress has no per-post "force index"), the ability says so. The free content audit finds broken internal links, orphan pages, thin content, missing meta descriptions and structured-data problems across the site, `wppilot/list-structured-data` lists the JSON-LD one page serves, and the llms.txt kit serves a generated /llms.txt for AI search.
 - **Pro:** `wppilot/structured-data-generate` builds JSON-LD for one post (Organization, LocalBusiness, Article, Product, FAQPage, BreadcrumbList or VacationRental) from the site's own data; while an SEO plugin prints its own, the markup is stored and the answer says so. Focus keywords, canonicals, social previews, schema, redirects and bulk SEO. `wppilot/content-fix-plan` turns audit findings into reviewable fixes (link retargets, redirects, related links for orphans, drafted meta descriptions), and `wppilot/content-fix-apply` applies only the items you choose, each as its own undoable change.
-- **Cloud with Pro:** a Search Console report per site (clicks, impressions, click rate and position for top pages and queries), read through each site's own Site Kit by Google.
+- **Pro, in the editor:** a [headline check](https://gobuildwp.com/wordpress-headline-analyzer) scores a title as you write. The score is a writing aid, not a ranking prediction, and its word lists are in English. Eight [SEO skills](https://gobuildwp.com/wordpress-seo-skills) give an AI app a tested order of work.
+- **Cloud, from Care:** an SEO score per site from checks Cloud runs itself, Search Console clicks, impressions and Google AI views, a to-do list (pages losing clicks, pages competing with each other, searches just off page one), [keyword research](https://gobuildwp.com/cloud/keyword-research), daily rankings, indexing status, traffic alerts and a weekly email. Connect your own Google account once, or use each site's Site Kit.
+- **Cloud, from Agency:** a [site audit](https://gobuildwp.com/cloud/site-audit) that visits pages the way a search engine does, title and description fixes a person approves, a daily SEO review, Core Web Vitals history, accessibility checks and [AI visibility](https://gobuildwp.com/cloud/ai-visibility) (whether ChatGPT, Claude and Gemini mention your brand).
+- **Paid data stays yours:** live positions, difficulty, backlinks and Maps results are bought from a data provider with your own key, and you see the most a lookup can cost before it runs.
 
-[WordPress AI SEO automation](https://gobuildwp.com/wordpress-ai-seo-automation)
+[WordPress AI SEO plugin](https://gobuildwp.com/wordpress-ai-seo-plugin) · [WordPress AI SEO automation](https://gobuildwp.com/wordpress-ai-seo-automation) · [Cloud SEO report](https://gobuildwp.com/cloud/seo-report)
+
+## Visitor analytics and sales reports
+
+These are GoBuildWP Pro features, each off until you turn it on where it records anything.
+
+| Report | What it shows | Good to know |
+| --- | --- | --- |
+| **Insights** | 33 reports on visitors, pages, sources, campaigns, clicks, searches and form entries, with notes, CSV export, an email summary and page figures in the editor | Counted on your own site. No cookie, no stored address or browser name, consent mode included. Chosen pages can be left out |
+| **Store** | 12 WooCommerce reports: products, categories, coupons, refunds, returning customers, abandoned carts and checkout steps | Recording carts is off by default. Above 5,000 orders in the period, reports that read each order cover the newest 5,000 and say so |
+| **Sales** | Revenue, best sellers, payment methods, refunds, new and returning customers | Easy Digital Downloads, MemberPress, LifterLMS and GiveWP, one plugin or all together |
+| **Ad conversions** | Purchases and leads sent to seven ad platforms, to five of them also from the server | Only with consent, once per event. Refunds are not reported |
+| **Campaign links** | Tagged links with saved presets | Shows which email, ad or post brought a visitor |
+
+Ask your AI app questions such as "which pages lost visitors this month?" or "which coupon cost us the most?" and it reads the same reports over MCP. On GoBuildWP Cloud (Care and up), [Cloud analytics](https://gobuildwp.com/cloud/analytics) shows visitors, conversions and sales for every site with Pro in one table, and keeps only daily totals.
+
+[Analytics without cookies](https://gobuildwp.com/wordpress-analytics-without-cookies) · [Analytics for AI agents](https://gobuildwp.com/wordpress-analytics-mcp) · [WooCommerce reports](https://gobuildwp.com/woocommerce-reports) · [Sales reports](https://gobuildwp.com/wordpress-sales-reports) · [Conversion tracking](https://gobuildwp.com/wordpress-conversion-tracking)
 
 ## PageSpeed and site performance
 
@@ -481,13 +489,15 @@ Cloud has a free plan and four paid **Cloud Pro** plans, sold separately from th
 | Pending updates and backup status (sites on Free 1.18.0+) | Yes | Yes | Yes | Yes | Yes |
 | Start and schedule updates and backups, bulk actions with a dry run, safety policies pushed to sites | — | Yes | Yes | Yes | Yes |
 | Site Rescue: diagnose and recover a broken site | — | Yes | Yes | Yes | Yes |
-| SEO report from Search Console (via each site's Site Kit) | — | Yes | Yes | Yes | Yes |
+| SEO score per site, Search Console, to-do list, keyword research, rankings, indexing status | — | Yes | Yes | Yes | Yes |
+| Visitors, conversions and sales for every site (needs Pro on the site) | — | Yes | Yes | Yes | Yes |
+| Site audit, title and description fixes, daily SEO review, Core Web Vitals history, AI visibility | — | — | Yes | Yes | Yes |
 | Security Guardian: vulnerability counts | Yes | Yes | Yes | Yes | Yes |
 | Security Guardian: findings, integrity and malware scans, protection, virtual patches, security tools over MCP (read) | — | Yes | Yes | Yes | Yes |
 | Scheduled security scans | — | Weekly | Daily | Daily | Hourly |
 | Fix actions | — | Quarantine a file | All | All | All |
 | Cloud browser checks, 1-minute uptime, Cloudflare edge firewall, AI cleanups | — | — | Yes (5 cleanups/month) | Yes (20/month) | Yes (100/month) |
-| Security writes over MCP, advanced SEO | — | — | Yes | Yes | Yes |
+| Security writes over MCP | — | — | Yes | Yes | Yes |
 | Alerts | Dashboard | + Email | + Slack, Teams, webhook | + Slack, Teams, webhook | + priority alerts |
 | Client reports | — | Basic | White label | White label, emailed automatically | Client portal |
 | Single sign-on (SSO) | — | — | — | — | Yes |
@@ -496,31 +506,33 @@ Care has a 14-day trial. Pro plugin licences bought before Cloud Pro launched ke
 
 **Security Guardian** matches every connected site's plugins, themes and WordPress version against a daily vulnerability feed, so one new advisory shows every affected site without a rescan. Sites on Free 1.19.0 or newer also run background file-integrity and malware scans, and every fix goes through a human approval in Cloud and can be undone. **Site Rescue** finds why a site is down or erroring and walks through a reversible recovery.
 
+**Your AI app can use Cloud's own tools too**, not only each site's: SEO, analytics, security, health and agency operations are listed in the [Cloud tools reference](https://gobuildwp.com/docs/reference/cloud-tools).
+
 [Plans and prices](https://gobuildwp.com/cloud) · [Sign up](https://app.gobuildwp.com/register)
 
 ## GoBuildWP Pro integrations
 
-[GoBuildWP Pro](https://gobuildwp.com/pro) adds plugin-aware abilities for 89 integrations: typed operations that understand each plugin's own data model rather than writing generic content. Modules load only when their plugin is detected, and each loads in isolation, so a missing or broken plugin cannot stop the rest from registering. GoBuildWP Pro 1.19.0 can register up to 1,585 abilities of its own on top of the free plugin's 283, though a site sees only those for the plugins it runs.
+[GoBuildWP Pro](https://gobuildwp.com/pro) adds plugin-aware abilities across 124 integration families: typed operations that understand each plugin's own data model rather than writing generic content. Modules load only when their plugin is detected, and each loads in isolation, so a missing or broken plugin cannot stop the rest from registering. GoBuildWP Pro 1.20.0 can register up to 1,622 abilities of its own on top of the free plugin's 283, though a site sees only those for the plugins it runs.
 
 **Integrations**
 
 - **Page builders** (483 abilities): Elementor, Bricks, Bricksforge, Breakdance, Divi, Oxygen, Beaver Builder, WPBakery, Etch, Mosaic, Avada, Flatsome UX Builder, BeBuilder (Betheme), Thrive Architect, Brizy, Elementor addon packs; builder-to-builder conversion and HTML import
 - **Blocks and themes** (179): GenerateBlocks, Kadence Blocks, Spectra, Spectra One, Stackable, GreenShift, Otter Blocks, Astra, GeneratePress, Kadence and its pattern library, OceanWP, Blocksy, Ollie, Uncode, Neve and WoodMart (Customizer settings), Kirki, Voxel and MyListing (read), TablePress, a draft-theme sandbox
-- **Commerce and code** (195): WooCommerce with Subscriptions, Bookings and Memberships, WooCommerce reports, CartFlows, FunnelKit, FluentCart, SureCart, Easy Digital Downloads, MemberPress, AffiliateWP, Amelia, Code Snippets, Dynamic Shortcodes
+- **Commerce and code** (215): WooCommerce with Subscriptions, Bookings and Memberships, WooCommerce and Store reports, sales reports for four more plugins, CartFlows, FunnelKit, FluentCart, SureCart, Easy Digital Downloads, MemberPress, AffiliateWP, Amelia, Code Snippets, Dynamic Shortcodes
 - **Forms** (190): WPForms, Gravity Forms, Fluent Forms, Formidable Forms, Contact Form 7, Ninja Forms, Forminator, WS Form, SureForms, MetForm, Everest Forms, Flamingo, Ultimate Member, notification recipients and form tests
-- **SEO** (78): Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO, SmartCrawl, SureRank, Redirection, Site Kit by Google, bulk SEO meta, Visibility, structured data, content-fix plans
+- **SEO** (82): Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework, Slim SEO, SmartCrawl, SureRank, Redirection, Site Kit by Google, bulk SEO meta, Visibility, structured data, content-fix plans, headline check, campaign links
 - **Custom data** (157): Advanced Custom Fields, ACPT, Admin and Site Enhancements, JetEngine and Crocoblock, Meta Box, Pods, Custom Post Type UI, bulk field values
 - **Multilingual** (43): WPML, Polylang, Weglot, TranslatePress
-- **Operations** (200): Backup & Migrate, staging, safe updates with plugin version rollback, backup plugins (UpdraftPlus, BackWPup, All-in-One WP Migration), security hardening, Wordfence, Sucuri and Jetpack Protect (read), caching and PageSpeed fixes, LiteSpeed Cache, WP Mail SMTP, FluentSMTP, FluentCRM, MailPoet and CRM email sends, The Events Calendar, Events Manager, Paid Memberships Pro, Tutor LMS, LifterLMS, GiveWP, BuddyPress, content mirror and signed sync between paired sites, static export, stock images, reusable ability recipes, brand guard, a client handoff document
+- **Operations** (213): Insights visitor analytics, ad conversions, Backup & Migrate, staging, safe updates with plugin version rollback, backup plugins (UpdraftPlus, BackWPup, All-in-One WP Migration), security hardening, Wordfence, Sucuri and Jetpack Protect (read), caching and PageSpeed fixes, LiteSpeed Cache, WP Mail SMTP, FluentSMTP, FluentCRM, MailPoet and CRM email sends, The Events Calendar, Events Manager, Paid Memberships Pro, Tutor LMS, LifterLMS, GiveWP, BuddyPress, content mirror and signed sync between paired sites, static export, stock images, reusable ability recipes, brand guard, a client handoff document
 - **Core** (52): native websites, the widget and block Code Builder, brand kit, animations, agent memory, Ghost Mode, the approval queue
 
 **Beyond abilities**
 
 - **Design and review**: 300 industry design briefs, Design Studio reviews of the rendered page, page designs, theme templates with display conditions, Site Parts, split tests, working copies of a live page, client preview links without a login with client page notes, element visibility rules, breakpoint review, Word document import, a frontend editor for text, images and links on the live page
 - **Static export**: a static copy of the site, deployed to Netlify, Vercel or Cloudflare Pages
-- **Control**: approval queue with email notification, guardrails, a fresh-backup gate, per-person Chat token limits, Ghost Mode, white label for Unlimited Sites licences, Site Rescue for GoBuildWP Cloud, MCP Apps cards (approval, diff, before and after, search-replace), integration health reporting (which modules loaded, which were skipped, and why), and 106 plugin-aware skills
+- **Control**: approval queue with email notification, guardrails, a fresh-backup gate, per-person Chat token limits, Ghost Mode, white label for Unlimited Sites licences, Site Rescue for GoBuildWP Cloud, MCP Apps cards (approval, diff, before and after, search-replace), integration health reporting (which modules loaded, which were skipped, and why), and 114 plugin-aware skills
 
-How these counts are made: each group lists the distinct `wppilot/` names that Pro 1.19.0's source passes to `wp_register_ability`, assigned to the group its manifest (`includes/wppilot-manifest.php`) gives the integration, leaving out names the free plugin also registers. Design Studio (7) and integration health (1) are outside the manifest groups. Some abilities register only when a feature is present (Elementor Pro, a WooCommerce extension, Elementor 4), so a site usually sees fewer.
+How these counts are made: each group lists the distinct `wppilot/` names that Pro 1.20.0's source passes to `wp_register_ability`, assigned to the group its manifest (`includes/wppilot-manifest.php`) gives the integration, leaving out names the free plugin also registers. Design Studio (7) and integration health (1) are outside the manifest groups. Some abilities register only when a feature is present (Elementor Pro, a WooCommerce extension, Elementor 4), so a site usually sees fewer.
 
 > GoBuildWP Pro is a commercial plugin and is not distributed from this repository.
 
@@ -575,13 +587,16 @@ No. Claude, ChatGPT, Cursor and the other clients use their own model access. On
 Yes. This plugin registers 24 Elementor abilities as soon as Elementor 3.6 or newer is active, with no licence and no Pro install, including building a whole page in one call and Elementor 4 global variables. Pro adds whole multi-page websites, design specs, templates and theme parts, popups, loops, forms, dynamic tags and global classes.
 
 **Can an agent build a whole Elementor page with the free plugin?**
-Yes, one element at a time with `elementor-add-element`, `elementor-edit-element` and `elementor-set-content`, against the palette, type scale and spacing from the free design system. The single-call page builders, `elementor-build-page` and `elementor-build-from-spec`, are Pro.
+Yes. `wppilot/elementor-build-page` builds a whole page from one description, checked before anything is written and undoable as one change. You can also work one element at a time with `elementor-add-element`, `elementor-edit-element` and `elementor-set-content`. Building from a design spec (`elementor-build-from-spec`) and whole multi-page sites are Pro.
 
 **What about Bricks, Divi, Beaver Builder, Oxygen, Breakdance, WPBakery, Etch, Mosaic and Flatsome?**
 Those are GoBuildWP Pro, on the same endpoint. The builder must be installed on the site.
 
 **Is there a WooCommerce MCP server?**
 Yes. Free reads the catalogue, store settings, orders and customers and edits one product's basics with undo. Pro adds product creation, orders, refunds, coupons, bulk changes and reports.
+
+**Can an AI agent read my analytics?**
+With GoBuildWP Pro, yes: visitor, WooCommerce and sales reports counted on your own site. With GoBuildWP Cloud from the Care plan, also Search Console figures. The free plugin has no visitor counter.
 
 **Is it safe to point an agent at a production site?**
 That is what the safety model is for. Start on Read Only and verify one call before allowing writes. Production Safe blocks raw PHP, WP-CLI, filesystem, database and extension installation; destructive calls need confirmation, optionally from a person; WordPress capabilities still apply; and supported changes can be undone.
@@ -626,6 +641,10 @@ The PageSpeed check sends the tested page address and this site's address to GoB
 | Safety profiles | <https://gobuildwp.com/docs/safety-profiles> |
 | Page builder workflows | <https://gobuildwp.com/docs/page-builder-workflows> |
 | Change ledger and rollback | <https://gobuildwp.com/docs/change-ledger-and-rollback> |
+| Site analytics in Cloud | <https://gobuildwp.com/docs/cloud-site-analytics> |
+| Site audit in Cloud | <https://gobuildwp.com/docs/cloud-site-audit> |
+| Keyword research in Cloud | <https://gobuildwp.com/docs/cloud-keyword-research> |
+| Cloud tools reference | <https://gobuildwp.com/docs/reference/cloud-tools> |
 | Troubleshooting | <https://gobuildwp.com/docs/troubleshooting> |
 
 In this repository:
