@@ -30,7 +30,7 @@ if (!defined('ABSPATH')) {
 
 const WARNINGS_OPTION = 'wppilot_kit_site_issues_php_warnings';
 
-const MAX_WARNINGS = 50;
+const MAX_WARNINGS = 500;
 
 /** Distinct warnings one request keeps in memory; the rest of that request's warnings are dropped. */
 const REQUEST_WARNINGS = 20;
@@ -76,9 +76,9 @@ function register_warning_recorder(): void
 /**
  * Count one warning in memory. Returns what the request holds so far (tests read it).
  *
- * @return array<string, array{error: array{type: int, message: string, file: string, line: int}, count: int}>
+ * @return array<string, array{error: array{type: int|string, message: string, file: string, line: int}, count: int}>
  */
-function note_warning(int $type, string $message, string $file, int $line, bool $reset = false): array
+function note_warning(int|string $type, string $message, string $file, int $line, bool $reset = false): array
 {
     static $seen = [];
     static $busy = false;
@@ -86,7 +86,8 @@ function note_warning(int $type, string $message, string $file, int $line, bool 
         $seen = [];
         return [];
     }
-    if ($type === 0 || $busy || !in_array($type, WARNING_TYPES, true) || (error_reporting() & $type) === 0) {
+    $reported = is_string($type) ? in_array($type, FAILURE_TYPES, true) : in_array($type, WARNING_TYPES, true) && (error_reporting() & $type) !== 0;
+    if ($busy || !$reported) {
         return $seen;
     }
     $busy = true;
@@ -96,7 +97,7 @@ function note_warning(int $type, string $message, string $file, int $line, bool 
     if (isset($seen[$key])) {
         $seen[$key]['count']++;
     } elseif (count($seen) < REQUEST_WARNINGS) {
-        $seen[$key] = ['error' => ['type' => $type, 'message' => substr($message, 0, 2000), 'file' => $file, 'line' => $line], 'count' => 1];
+        $seen[$key] = ['error' => ['type' => $type, 'message' => substr($message, 0, MAX_DETAIL * 2), 'file' => $file, 'line' => $line], 'count' => 1];
     }
     $busy = false;
     return $seen;
@@ -152,8 +153,7 @@ function record_warnings(array $groups, string $path, int $now): bool
     if (!$stale) {
         return false;
     }
-    uasort($all, static fn(array $a, array $b): int => (int) $b['last_at'] <=> (int) $a['last_at']);
-    update_option(WARNINGS_OPTION, array_slice($all, 0, MAX_WARNINGS, true), false);
+    update_option(WARNINGS_OPTION, trim_log($all, MAX_WARNINGS), false);
     return true;
 }
 

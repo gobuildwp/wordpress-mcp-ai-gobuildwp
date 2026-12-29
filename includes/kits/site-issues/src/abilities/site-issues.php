@@ -26,7 +26,7 @@ if (Runtime\unclaimed('wppilot/site-issues')) {
             'default' => [],
             'properties' => [
                 'days' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 90, 'default' => DEFAULT_DAYS],
-                'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => MAX_ERRORS, 'default' => 20],
+                'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 50, 'default' => 20],
             ],
             'additionalProperties' => false,
         ],

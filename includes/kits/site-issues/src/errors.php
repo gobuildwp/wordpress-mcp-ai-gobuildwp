@@ -18,10 +18,10 @@ if (!defined('ABSPATH')) {
  *
  * Kept in one non-autoloaded option as a ring buffer of MAX_ERRORS entries, deduplicated by
  * message, file and line, each with a count and the first and last time it was seen. What is
- * stored is reduced on the way in: the message's first line only, trimmed; file paths relative to
- * the WordPress root, and a path outside it reduced to its file name; the request's path without
- * its query string. Cookies, headers, query strings, request bodies and stack traces are never
- * read.
+ * stored is reduced on the way in: a one-line message, plus the full text with its stack trace
+ * (detail.php) without the values passed to functions; file paths relative to the WordPress root,
+ * and a path outside it reduced to its file name; the request's path without its query string.
+ * Cookies, headers, query strings and request bodies are never read.
  */
 
 const ERRORS_OPTION = 'wppilot_kit_site_issues_php_errors';
@@ -29,7 +29,10 @@ const ERRORS_OPTION = 'wppilot_kit_site_issues_php_errors';
 /** How other kits read the log: apply_filters(ERRORS_FILTER, [], $since). */
 const ERRORS_FILTER = 'wppilot_kit_site_issues_errors';
 
-const MAX_ERRORS = 50;
+const MAX_ERRORS = 500;
+
+/** Fired from the failing request when a fatal is new, or returns after a quiet hour. */
+const NEW_FATAL_ACTION = 'wppilot_kit_site_issues_new_fatal';
 
 const MAX_MESSAGE = 300;
 
@@ -64,6 +67,7 @@ function register_recorder(): void
     add_filter('wp_php_error_message', __NAMESPACE__ . '\\on_error_message', 1, 2);
     register_shutdown_function(__NAMESPACE__ . '\\on_shutdown');
     register_warning_recorder();
+    register_failure_recorder();
 }
 
 /**
@@ -85,6 +89,7 @@ function on_shutdown(): void
     if (is_array($error) && in_array((int) ($error['type'] ?? 0), FATAL_TYPES, true)) {
         record_once($error);
     }
+    collect_db_errors();
     flush_warnings();
 }
 
@@ -102,7 +107,11 @@ function record_once(array $error): void
     $recorded = true;
     try {
         make_room($error);
-        record($error, current_path(), time());
+        $entry = record($error, current_path(), time());
+        // First time, or back after a quiet hour: worth telling a dashboard now, not on its next check.
+        if ($entry !== null && ($entry['count'] === 1 || $entry['quiet'] >= HOUR_IN_SECONDS)) {
+            do_action(NEW_FATAL_ACTION);
+        }
     } catch (\Throwable $ignored) {
         // Recording is best effort: it must never replace the site's error page with its own.
         unset($ignored);
@@ -151,7 +160,7 @@ function current_path(): string
  * Add one fatal error to the log.
  *
  * @param array<string, mixed> $error As error_get_last() returns it: type, message, file, line.
- * @return array<string, mixed>|null The stored entry, or null when it was counted but not written.
+ * @return array<string, mixed>|null The stored entry plus `quiet` (seconds since it last happened), or null when it was counted but not written.
  */
 function record(array $error, string $path, int $now): ?array
 {
@@ -174,11 +183,8 @@ function record(array $error, string $path, int $now): ?array
     }
     $entry['last_at'] = $now;
     $all[$key] = $entry;
-
-    uasort($all, static fn(array $a, array $b): int => (int) $b['last_at'] <=> (int) $a['last_at']);
-    $all = array_slice($all, 0, MAX_ERRORS, true);
-    update_option(ERRORS_OPTION, $all, false);
-    return $entry;
+    update_option(ERRORS_OPTION, trim_log($all, MAX_ERRORS), false);
+    return $entry + ['quiet' => is_array($existing) ? $now - (int) ($existing['last_at'] ?? $now) : 0];
 }
 
 /**
@@ -227,7 +233,7 @@ function errors_filter(mixed $errors, mixed $since = 0): array
  * The error as stored: no absolute paths, one line, at most MAX_MESSAGE characters.
  *
  * @param array<string, mixed> $error
- * @return array{id: string, type: string, message: string, file: string, line: int, source: string, cause: string}
+ * @return array{id: string, type: string, message: string, detail: string, file: string, line: int, source: string, cause: string}
  */
 function normalize_error(array $error): array
 {
@@ -237,8 +243,10 @@ function normalize_error(array $error): array
     $cause = cause($message);
     return [
         'id' => substr(hash('sha256', $message . '|' . $file . '|' . $line), 0, 32),
-        'type' => type_name((int) ($error['type'] ?? 0)),
-        'message' => $message,
+        'type' => is_string($error['type'] ?? null) ? $error['type'] : type_name((int) ($error['type'] ?? 0)),
+        // Masked after the id is taken, so an error keeps the id older versions gave it.
+        'message' => mask_private($message),
+        'detail' => clean_detail((string) ($error['message'] ?? '')),
         'file' => $file,
         'line' => $line,
         // Out of memory and out of time stop wherever PHP happened to be; the file names no culprit.
@@ -288,12 +296,7 @@ function clean_message(string $message): string
 {
     $message = (string) strtok(str_replace("\r", '', $message), "\n");
     $message = (string) preg_replace('/\s+Stack trace:.*$/s', '', $message);
-    // Absolute paths, POSIX or Windows, ending in a PHP-ish file name.
-    $message = (string) preg_replace_callback(
-        '~(?:[A-Za-z]:)?[\\\\/](?:[^\s\'"():,]+[\\\\/])*[^\s\'"():,\\\\/]+\.(?:php|phtml|inc)\b~',
-        static fn(array $m): string => relative_path($m[0]),
-        $message,
-    );
+    $message = relative_paths($message);
     $message = (string) preg_replace('/\b(password|passwd|pwd|secret|token|api[_-]?key|auth|key)\s*([=:])\s*(?:"[^"\r\n]*"|\'[^\'\r\n]*\'|[^\s,;&\'")]+)/i', '$1$2[redacted]', $message);
     $message = trim((string) preg_replace('/\s+/', ' ', $message));
     return mb_strlen($message) > MAX_MESSAGE ? mb_substr($message, 0, MAX_MESSAGE - 1) . '…' : $message;

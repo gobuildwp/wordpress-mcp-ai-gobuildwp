@@ -36,7 +36,7 @@ const BACKUP_STATUS_ABILITY = 'wppilot/backup-status';
 function report(array $input = []): array
 {
     $days = is_int($input['days'] ?? null) ? max(1, min(90, $input['days'])) : DEFAULT_DAYS;
-    $limit = is_int($input['limit'] ?? null) ? max(1, min(MAX_ERRORS, $input['limit'])) : 20;
+    $limit = is_int($input['limit'] ?? null) ? max(1, min(50, $input['limit'])) : 20;
     $since = time() - $days * DAY_IN_SECONDS;
 
     $errors = array_map(__NAMESPACE__ . '\\public_error', errors_since($since, $limit));
@@ -83,6 +83,7 @@ function public_error(array $entry): array
         'id' => (string) $entry['id'],
         'type' => (string) ($entry['type'] ?? ''),
         'message' => (string) ($entry['message'] ?? ''),
+        'detail' => (string) ($entry['detail'] ?? ''),
         'file' => (string) ($entry['file'] ?? ''),
         'line' => (int) ($entry['line'] ?? 0),
         'source' => (string) ($entry['source'] ?? ''),
@@ -296,5 +297,7 @@ function cloud_summary(int $recent = 10): array
         'counts' => counts($errors, $updates, $backups, $paused),
         'newest_fatal_at' => $newest > 0 ? gmdate('c', $newest) : null,
         'recent' => $items,
+        // Where both logs end now; a dashboard behind it reads the rest through export_after().
+        'errors_head' => export_head(),
     ];
 }

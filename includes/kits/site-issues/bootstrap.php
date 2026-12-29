@@ -21,9 +21,12 @@ if (!defined('ABSPATH')) {
  * that hits it. Other kits read the log through the ERRORS_FILTER, so a copy without this kit
  * simply has nothing to report.
  */
+require_once __DIR__ . '/src/detail.php';
 require_once __DIR__ . '/src/errors.php';
 require_once __DIR__ . '/src/warnings.php';
+require_once __DIR__ . '/src/failures.php';
 require_once __DIR__ . '/src/issues.php';
+require_once __DIR__ . '/src/export.php';
 
 register_recorder();
 

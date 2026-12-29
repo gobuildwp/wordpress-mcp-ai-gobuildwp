@@ -78,6 +78,12 @@ function wppilot_cloud_register_routes(): void
         'permission_callback' => 'wppilot_cloud_rest_permission',
     ]);
 
+    register_rest_route('gobuildwp/v1', '/cloud/errors', [
+        'methods' => 'GET',
+        'callback' => 'gobuildwp_cloud_rest_errors',
+        'permission_callback' => 'wppilot_cloud_rest_permission',
+    ]);
+
     register_rest_route('gobuildwp/v1', '/cloud/activity', [
         'methods' => 'GET',
         'callback' => 'gobuildwp_cloud_rest_get_activity',
@@ -256,6 +262,19 @@ function wppilot_cloud_rest_status(): WP_REST_Response|WP_Error
     }
 
     return new WP_REST_Response($status, 200);
+}
+
+/**
+ * GET /gobuildwp/v1/cloud/errors?after=<cursor>: every PHP error, warning and failed email, task,
+ * query or API call the site recorded, in full, oldest change first and at most 50 at a time.
+ */
+function gobuildwp_cloud_rest_errors(WP_REST_Request $request): WP_REST_Response|WP_Error
+{
+    if (!function_exists('WPPilot\Kits\SiteIssues\export_after')) {
+        return new WP_Error('gobuildwp_cloud_errors_unavailable', 'This site does not keep an error log.', ['status' => 404]);
+    }
+    $after = $request->get_param('after');
+    return new WP_REST_Response(\WPPilot\Kits\SiteIssues\export_after(is_string($after) ? $after : ''), 200);
 }
 
 /**

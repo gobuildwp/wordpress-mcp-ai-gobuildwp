@@ -29,7 +29,7 @@ if (!defined('ABSPATH')) {
 }
 
 /** Events the Cloud understands, most significant first. */
-const WPPILOT_CLOUD_EVENTS = ['security_live', 'backup_failed', 'backup_finished', 'update_finished', 'extension_changed', 'site_kit_changed'];
+const WPPILOT_CLOUD_EVENTS = ['security_live', 'site_error', 'backup_failed', 'backup_finished', 'update_finished', 'extension_changed', 'site_kit_changed'];
 
 /** Minimum seconds between two event pushes. */
 const WPPILOT_CLOUD_EVENT_DEBOUNCE = 30;
@@ -62,6 +62,9 @@ function wppilot_cloud_register_event_hooks(): void
     // GoBuildWP Pro's safe update, fired once per run whatever its outcome.
     add_action('wppilot_kit_safe_updates_finished', callback: 'wppilot_cloud_on_update_finished', priority: 10, accepted_args: 0);
 
+    // The site-issues kit, from a request that just hit a PHP fatal it had not seen before.
+    add_action('wppilot_kit_site_issues_new_fatal', callback: 'wppilot_cloud_on_site_error', priority: 10, accepted_args: 0);
+
     // UpdraftPlus: save_last_backup() filters the run's verdict (success 1/0) just before storing it.
     add_filter('updraftplus_save_last_backup', callback: 'wppilot_cloud_on_updraftplus_last_backup', priority: 10, accepted_args: 1);
     // BackWPup: Job::end() fires this for every job, with the job object carrying its error count.
@@ -81,6 +84,11 @@ function wppilot_cloud_register_event_hooks(): void
             add_action($prefix . $option, callback: 'wppilot_cloud_on_site_kit_changed', priority: 10, accepted_args: 0);
         }
     }
+}
+
+function wppilot_cloud_on_site_error(): void
+{
+    wppilot_cloud_note_event('site_error');
 }
 
 /**

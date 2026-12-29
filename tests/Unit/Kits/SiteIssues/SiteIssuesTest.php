@@ -135,7 +135,7 @@ final class SiteIssuesTest extends TestCase
         self::assertCount(1, get_option(S\ERRORS_OPTION));
     }
 
-    public function testTheLogKeepsTheNewestFifty(): void
+    public function testTheLogKeepsTheNewestUpToItsLimit(): void
     {
         for ($i = 0; $i < S\MAX_ERRORS + 5; $i++) {
             S\record(['type' => E_ERROR, 'message' => 'error ' . $i, 'file' => '', 'line' => $i], '/', 1_000 + $i);
@@ -143,7 +143,7 @@ final class SiteIssuesTest extends TestCase
         $stored = get_option(S\ERRORS_OPTION);
         self::assertCount(S\MAX_ERRORS, $stored);
         $newest = S\errors_since(0, 1);
-        self::assertSame('error 54', $newest[0]['message']);
+        self::assertSame('error ' . (S\MAX_ERRORS + 4), $newest[0]['message']);
         self::assertSame([], array_filter($stored, static fn(array $e): bool => $e['message'] === 'error 0'));
     }
 
