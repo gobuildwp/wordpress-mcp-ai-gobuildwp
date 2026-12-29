@@ -47,7 +47,8 @@ function clean_detail(string $raw): string
 function relative_paths(string $text): string
 {
     return (string) preg_replace_callback(
-        '~(?:[A-Za-z]:)?[\\\\/](?:[^\s\'"():,]+[\\\\/])*[^\s\'"():,\\\\/]+\.(?:php|phtml|inc)\b~',
+        // One run of path characters, tried once: a repeated folder group here took two seconds a megabyte.
+        '~(?:[A-Za-z]:)?[\\\\/][^\s\'"():,]*[^\s\'"():,\\\\/]\.(?:php|phtml|inc)\b~',
         static fn(array $m): string => relative_path($m[0]),
         $text,
     );
