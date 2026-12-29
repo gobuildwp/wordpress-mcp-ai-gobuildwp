@@ -115,12 +115,9 @@ function po_reference_kinds(string $path): array
                 $php = true;
             }
         }
-        $tmp = tempnam(sys_get_temp_dir(), 'po');
-        file_put_contents($tmp, $chunk . "\n\n");
-        foreach (array_keys(i18n_scan_read_po($tmp)) as $key) {
+        foreach (array_keys(i18n_scan_parse_po($chunk . "\n\n")) as $key) {
             $out[$key] = ['php' => $php, 'js' => $js];
         }
-        unlink($tmp);
     }
     return $out;
 }

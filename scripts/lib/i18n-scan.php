@@ -260,6 +260,12 @@ function i18n_scan_matches(string $rel, array $globs): bool
  */
 function i18n_scan_read_po(string $path): array
 {
+    return i18n_scan_parse_po((string) file_get_contents($path));
+}
+
+/** The same, from text already read. */
+function i18n_scan_parse_po(string $text): array
+{
     $entries = [];
     $cur = null;
     $field = null;
@@ -268,7 +274,7 @@ function i18n_scan_read_po(string $path): array
             $entries[($cur['context'] ?? '') . "\x04" . $cur['msgid']] = $cur;
         }
     };
-    foreach (file($path, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+    foreach (preg_split('/\r?\n/', $text) ?: [] as $line) {
         if ($line === '' || $line[0] === '#') {
             if ($line === '' && $cur !== null) {
                 $flush();
