@@ -30,7 +30,7 @@ function export_after(string $cursor = '', int $limit = EXPORT_LIMIT, ?int $now 
     wp_cache_delete(ERRORS_OPTION, 'options');
     wp_cache_delete(WARNINGS_OPTION, 'options');
     $rows = [];
-    foreach ([...array_values(stored_errors()), ...array_values(stored_warnings())] as $entry) {
+    foreach (array_merge(array_values(stored_errors()), array_values(stored_warnings())) as $entry) {
         $at = (int) $entry['last_at'];
         if ($at <= $until && ($at > $since || ($at === $since && strcmp((string) $entry['id'], $after) > 0))) {
             $rows[] = $entry;
@@ -51,7 +51,7 @@ function export_head(): string
 {
     $newest = 0;
     $id = '';
-    foreach ([...array_values(stored_errors()), ...array_values(stored_warnings())] as $entry) {
+    foreach (array_merge(array_values(stored_errors()), array_values(stored_warnings())) as $entry) {
         if ([(int) $entry['last_at'], (string) $entry['id']] > [$newest, $id]) {
             [$newest, $id] = [(int) $entry['last_at'], (string) $entry['id']];
         }
