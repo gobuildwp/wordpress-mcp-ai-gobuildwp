@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.27.0
+Stable tag: 1.27.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,12 @@ To rebuild it from source:
 The PHP dependencies under `vendor/` are installed with `composer install --no-dev` from the included `composer.json`.
 
 == Changelog ==
+
+= 1.27.1 =
+* Fixed: GoBuildWP Pro's own backups are reported to GoBuildWP Cloud on sites without another backup plugin. Cloud took those sites for having no backup.
+* Fixed: restore points failed on servers without PHP's sodium extension.
+* Fixed: a file check could be stopped by PHP's time limit when several scheduled tasks ran together.
+* Changed: a new version is offered within about an hour instead of up to 12 hours.
 
 = 1.27.0 =
 * New: errors are recorded in full, with the stack trace, and up to 500 different ones are kept. Failed emails, scheduled tasks, database queries and API requests are recorded too.
@@ -415,6 +421,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.27.1 =
+GoBuildWP Pro's own backups show in Cloud, and restore points work without the sodium extension.
 
 = 1.27.0 =
 Every error in full, and all of them in GoBuildWP Cloud.

@@ -1,3 +1,9 @@
+v1.27.1
+* Fixed: cloud/status reports GoBuildWP Pro's own backups when no other backup plugin is active. The backup-status kit does not load there, so Cloud read "no backup". Only finished backups of the whole site count.
+* Fixed: encrypting a restore point used SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE, which WordPress's sodium_compat does not define, and sodium_memzero(), which it refuses. Files written with and without the extension open in both.
+* Fixed: each security-integrity step starts its own PHP time limit. WP-Cron runs several jobs inside one limit, so a short step at the end was killed.
+* Changed: the release answer is cached for one hour instead of twelve.
+
 v1.27.0
 * New: the site-issues kit keeps every error in full: the whole message with its stack trace (up to 8,000 characters, without the values passed to functions), up to 500 different errors, and also failed emails, scheduled tasks, database queries and REST requests. Passwords, tokens, emails and card-like numbers are masked before anything is stored.
 * New: GET gobuildwp/v1/cloud/errors gives the linked Cloud every recorded error, 50 at a time from a cursor, and cloud/status says where the list ends (issues.errors_head). It needs the access token paired with Cloud.

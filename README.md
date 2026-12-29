@@ -1,7 +1,7 @@
 # GoBuildWP: WordPress MCP server and AI website builder for Claude, ChatGPT, Antigravity and Cursor
 
 <!-- current-releases:start -->
-Current releases: **GoBuildWP Free 1.27.0 / Pro 1.21.0**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
+Current releases: **GoBuildWP Free 1.27.1 / Pro 1.21.1**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
 <!-- current-releases:end -->
 
 [![Version](https://img.shields.io/github/v/release/gobuildwp/wordpress-mcp-ai-gobuildwp?color=6D28D9&label=version)](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases)
@@ -20,6 +20,15 @@ Current releases: **GoBuildWP Free 1.27.0 / Pro 1.21.0**. Pro requires Free 1.18
 Website: <https://gobuildwp.com> · Docs: <https://gobuildwp.com/docs> · Client setup guides: <https://gobuildwp.com/wordpress-mcp> · ChatGPT plugin: <https://gobuildwp.com/chatgpt> · Video tutorials: <https://www.youtube.com/@Gobuildwpai> · Release notes on X: <https://x.com/gobuildwp>
 
 ---
+
+## What's new in 1.27.1
+
+Released together with **GoBuildWP Pro 1.21.1**. Full list: [CHANGELOG.txt](CHANGELOG.txt), the [1.27.1 release notes](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/tag/v1.27.1) and the [changelog for both plugins](https://gobuildwp.com/changelog).
+
+- **Large databases (Pro).** Backups with a very large table can be checked and restored without running out of memory, and restore much faster.
+- **Backups in Cloud.** GoBuildWP Pro's own backups are reported to GoBuildWP Cloud on sites without another backup plugin.
+- **Restore points** work on servers without PHP's sodium extension.
+- **File checks** are no longer stopped by PHP's time limit when several scheduled tasks run together.
 
 ## What's new in 1.27.0
 
