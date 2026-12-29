@@ -38,6 +38,12 @@ if [ -z "$VERSION" ]; then
   exit 1
 fi
 
+# The running plugin reports this constant to Cloud: a forgotten one offers the same update for ever.
+if ! grep -qF "'WPPILOT_VERSION', value: '$VERSION'" includes/compatibility.php; then
+  echo "WPPILOT_VERSION in includes/compatibility.php is not $VERSION" >&2
+  exit 1
+fi
+
 echo "Packaging GoBuildWP $VERSION"
 
 # The MCP Registry entry carries the version too; a release must not leave it describing the last one.
@@ -95,9 +101,13 @@ make_zip() {
 # ships a plugin that fatals on activation with no later gate to catch it.
 verify_tree() {
   local dir="$1" label="$2" failed=0
-  while IFS= read -r file; do
-    php -l "$file" >/dev/null 2>&1 || { echo "Syntax error in $label: ${file#"$dir/"}" >&2; php -l "$file" >&2; failed=1; }
-  done < <(find "$dir" -name '*.php' -not -path '*/vendor/*')
+  # Eight at a time: one PHP start per file takes minutes on Windows. xargs answers 123 when any file fails.
+  find "$dir" -name '*.php' -not -path '*/vendor/*' -print0 | xargs -0 -n 1 -P 8 php -l >"$ROOT/build/lint.txt" 2>&1 || failed=1
+  if [ "$failed" -ne 0 ]; then
+    echo "Syntax error in $label:" >&2
+    grep -v '^No syntax errors\|^$' "$ROOT/build/lint.txt" >&2 || true
+  fi
+  rm -f "$ROOT/build/lint.txt"
   if [ "$failed" -ne 0 ]; then
     echo "Refusing to package $label with syntax errors." >&2
     exit 1
