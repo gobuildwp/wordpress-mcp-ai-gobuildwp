@@ -125,7 +125,7 @@ function wppilot_fetch_update_info()
     $cached = get_transient($cache_key);
 
     // "Check again" on Dashboard > Updates (update-core.php?force-check=1) asks for fresh
-    // data; without this the 12-hour cache below hid a new release until it expired.
+    // data; without this the cache below hid a new release until it expired.
     if ($cached !== false && wppilot_update_check_forced()) {
         $cached = false;
     }
@@ -144,7 +144,9 @@ function wppilot_fetch_update_info()
     }
 
     $data = wppilot_normalize_update_response($raw);
-    set_transient($cache_key, value: $data, expiration: 12 * HOUR_IN_SECONDS);
+    // An hour, as WordPress itself re-checks on the Plugins screen: with twelve, a site could not be
+    // offered a new release for half a day, and "Check updates now" in GoBuildWP Cloud could not help.
+    set_transient($cache_key, value: $data, expiration: HOUR_IN_SECONDS);
     return $data;
 }
 

@@ -74,6 +74,11 @@ function step(string $kind, array $payload, array $state): array
     }
     $limits = budgets();
     $seconds = $kind === KIND_DB ? $limits['db_seconds'] : $limits['seconds'];
+    // WP-Cron runs several jobs inside one PHP time limit; a short step at the end of a busy run
+    // was killed by the time the others had used. Start this step's limit fresh.
+    if ((int) ini_get('max_execution_time') > 0 && function_exists('set_time_limit')) {
+        @set_time_limit(max(60, $seconds * 4)); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- disabled on some hosts; the step then runs within the existing limit.
+    }
     $budget = new Budget($limits, $seconds);
     $out = new Collector($state);
     $began = microtime(true);

@@ -47,7 +47,7 @@ function wppilot_cloud_backup_summary(): ?array
     }
     $ability = wp_get_ability('wppilot/backup-status');
     if ($ability === null) {
-        return null;
+        return wppilot_cloud_own_backup_summary();
     }
 
     $status = $ability->execute([]);
@@ -96,6 +96,42 @@ function wppilot_cloud_backup_summary(): ?array
         'newest' => is_array($newest) && is_string($newest['provider'] ?? null) && is_numeric($newest['timestamp'] ?? null)
             ? ['provider' => $newest['provider'], 'timestamp' => (int) $newest['timestamp']]
             : null,
+        'running' => $running,
+    ];
+}
+
+/**
+ * GoBuildWP Pro's own backups, for a site without another backup plugin: the backup-status kit does
+ * not load there, and Cloud then took a site with a fresh GoBuildWP backup for one with none.
+ * Only a finished backup of the whole site counts, as in the kit.
+ *
+ * @return array{providers: list<array{provider: string, label: string, readable: bool, startable: bool, running: bool}>, newest: array{provider: string, timestamp: int}|null, running: bool}|null
+ */
+function wppilot_cloud_own_backup_summary(): ?array
+{
+    $records = get_option('wppilot_kit_migrate_backups', []);
+    if (!is_array($records) || $records === []) {
+        return null;
+    }
+    $newest = 0;
+    $running = false;
+    foreach ($records as $record) {
+        if (!is_array($record)) {
+            continue;
+        }
+        $status = $record['status'] ?? '';
+        if ($status === 'completed' && in_array($record['mode'] ?? '', ['full', 'incremental'], true)) {
+            $newest = max($newest, (int) ($record['completed_at'] ?? 0));
+        }
+        // A backup that has not moved for ten minutes is stuck, not running.
+        if (in_array($status, ['queued', 'running'], true) && (int) ($record['updated_at'] ?? 0) > time() - 600) {
+            $running = true;
+        }
+    }
+
+    return [
+        'providers' => [['provider' => 'gobuildwp', 'label' => 'GoBuildWP', 'readable' => true, 'startable' => false, 'running' => $running]],
+        'newest' => $newest > 0 ? ['provider' => 'gobuildwp', 'timestamp' => $newest] : null,
         'running' => $running,
     ];
 }

@@ -795,6 +795,23 @@ final class CloudPairingTest extends TestCase
         self::assertNull(wppilot_cloud_backup_summary(), 'a failing ability reads as no summary, never an error in the status answer');
     }
 
+    /** With no other backup plugin the kit does not load, but GoBuildWP Pro's own backups still count. */
+    public function testOwnBackupsAreReportedWithoutAnotherBackupPlugin(): void
+    {
+        self::assertNull(wppilot_cloud_own_backup_summary(), 'no records: nothing to report');
+        update_option('wppilot_kit_migrate_backups', [
+            'a' => ['status' => 'completed', 'mode' => 'full', 'completed_at' => 1000, 'updated_at' => 1000, 'filename' => 'secret.gbw.zip'],
+            'b' => ['status' => 'completed', 'mode' => 'database', 'completed_at' => 3000],
+            'c' => ['status' => 'failed', 'mode' => 'full', 'completed_at' => 4000],
+            'd' => ['status' => 'running', 'mode' => 'full', 'updated_at' => time() - 3600],
+        ]);
+        $summary = wppilot_cloud_own_backup_summary();
+        self::assertSame(['provider' => 'gobuildwp', 'timestamp' => 1000], $summary['newest'] ?? null, 'only a finished whole-site backup counts');
+        self::assertFalse($summary['running'], 'a backup that stopped moving is not running');
+        self::assertStringNotContainsString('secret', (string) json_encode($summary));
+        update_option('wppilot_kit_migrate_backups', []);
+    }
+
     /**
      * Why a backup is stuck reaches Cloud (1.18.4): each provider's running flag, the site's own
      * reason it can't be started, and the export Pro started - never a path, archive name or job id.

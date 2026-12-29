@@ -1771,6 +1771,12 @@ function wppilot_restore_point_size(int $bytes): string
 // ---------------------------------------------------------------- encryption
 
 /**
+ * The stream tag of every chunk but the last. WordPress's own copy of sodium has the functions but
+ * not PHP's constant for this tag, so its value (0 in libsodium) is written out.
+ */
+const WPPILOT_RESTORE_POINT_TAG_MESSAGE = 0;
+
+/**
  * The key restore points are encrypted with, derived from the auth salt in wp-config.php: whoever
  * can read that can already read the site's files. Changing the salt makes existing restore
  * points unreadable, and their undo fails closed.
@@ -1812,15 +1818,28 @@ function wppilot_restore_point_seal(string $plain, string $sealed): bool|WP_Erro
         $chunk = (string) fread($in, WPPILOT_RESTORE_POINT_CHUNK);
         $left -= strlen($chunk);
         $final = $left <= 0 || $chunk === '';
-        $tag = $final ? SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL : SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE;
+        $tag = $final ? SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL : WPPILOT_RESTORE_POINT_TAG_MESSAGE;
         $cipher = sodium_crypto_secretstream_xchacha20poly1305_push($state, $chunk, '', $tag);
         $ok = $ok && fwrite($out, pack('N', strlen($cipher)) . $cipher) === 4 + strlen($cipher);
     } while ($ok && !$final);
     fclose($in);
     $ok = fclose($out) && $ok;
-    sodium_memzero($key);
+    wppilot_restore_point_forget_key($key);
 
     return $ok ? true : wppilot_restore_point_error('wppilot_restore_point_storage', 'The encrypted restore point could not be written.');
+}
+
+/**
+ * Wipe the key from memory where PHP can. WordPress's own copy of sodium, used on servers without
+ * the extension, cannot and throws instead.
+ */
+function wppilot_restore_point_forget_key(string &$key): void
+{
+    try {
+        sodium_memzero($key);
+    } catch (\Throwable $e) {
+        $key = '';
+    }
 }
 
 /** Decrypt $sealed into $plain; refuses a file that was changed, cut short or sealed with another key. */
@@ -1865,7 +1884,7 @@ function wppilot_restore_point_unseal(string $sealed, string $plain): bool|WP_Er
     }
     fclose($in);
     fclose($out);
-    sodium_memzero($key);
+    wppilot_restore_point_forget_key($key);
 
     return $done ? true : wppilot_restore_point_error('wppilot_restore_point_corrupt', 'The restore point could not be decrypted: it was changed or cut short, or the site\'s auth salt changed since it was saved. Nothing was changed.');
 }
