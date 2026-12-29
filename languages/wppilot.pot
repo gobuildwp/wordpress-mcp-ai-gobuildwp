@@ -7,8 +7,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-24T03:17:10+00:00\n"
-"Project-Id-Version: GoBuildWP 1.26.0\n"
+"POT-Creation-Date: 2026-12-29T12:56:05+00:00\n"
+"Project-Id-Version: GoBuildWP 1.27.0\n"
 "Report-Msgid-Bugs-To: https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/issues\n"
 "X-Domain: wppilot\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -7344,131 +7344,131 @@ msgstr ""
 msgid "No changes were recorded under that group."
 msgstr ""
 
-#: includes/change-log.php:1653
+#: includes/change-log.php:1663
 msgid "Unknown rollback strategy. The plugin that recorded this change may be inactive."
 msgstr ""
 
-#: includes/change-log.php:1665
+#: includes/change-log.php:1675
 msgid "The rollback strategy returned no result."
 msgstr ""
 
-#: includes/change-log.php:1694
+#: includes/change-log.php:1704
 msgid "Created term is unknown."
 msgstr ""
 
-#: includes/change-log.php:1707
+#: includes/change-log.php:1717
 msgid "The term could not be deleted."
 msgstr ""
 
-#: includes/change-log.php:1730
+#: includes/change-log.php:1740
 msgid "Term snapshot is incomplete."
 msgstr ""
 
-#: includes/change-log.php:1748
+#: includes/change-log.php:1758
 msgid "The term could not be re-read after the restore."
 msgstr ""
 
-#: includes/change-log.php:1776
+#: includes/change-log.php:1786
 msgid "Comment snapshot is incomplete."
 msgstr ""
 
-#: includes/change-log.php:1830
+#: includes/change-log.php:1840
 msgid "The captured plugin file is missing from the change record."
 msgstr ""
 
-#: includes/change-log.php:1838
+#: includes/change-log.php:1848
 msgid "The plugin is no longer installed, so its activation state cannot be restored."
 msgstr ""
 
-#: includes/change-log.php:1876
+#: includes/change-log.php:1886
 msgid "The captured theme is missing from the change record."
 msgstr ""
 
-#: includes/change-log.php:1882
+#: includes/change-log.php:1892
 msgid "The previously active theme is no longer installed, so it cannot be restored."
 msgstr ""
 
-#: includes/change-log.php:1913
+#: includes/change-log.php:1923
 msgid "The menu no longer exists, so its order cannot be restored."
 msgstr ""
 
 #. translators: %s: comma-separated menu item IDs
-#: includes/change-log.php:1928
+#: includes/change-log.php:1938
 #, php-format
 msgid "These menu items were deleted since the reorder, so the earlier order cannot be restored: %s. Nothing was changed."
 msgstr ""
 
 #. translators: 1: number of items restored, 2: the underlying error
-#: includes/change-log.php:1945
+#: includes/change-log.php:1955
 #, php-format
 msgid "The menu order was only partially restored: %1$d items were moved before the failure (%2$s). Re-read the menu before relying on its order."
 msgstr ""
 
-#: includes/change-log.php:2061
+#: includes/change-log.php:2071
 msgid "Change record not found."
 msgstr ""
 
-#: includes/change-log.php:2065
+#: includes/change-log.php:2075
 msgid "This row records a call GoBuildWP refused. It did not run, so there is nothing to undo."
 msgstr ""
 
-#: includes/change-log.php:2071
+#: includes/change-log.php:2081
 msgid "This change was already rolled back."
 msgstr ""
 
-#: includes/change-log.php:2080
+#: includes/change-log.php:2090
 msgid "This change is not reversible."
 msgstr ""
 
-#: includes/change-log.php:2109
+#: includes/change-log.php:2119
 msgid "Rollback ran but the observed state did not match the before-image."
 msgstr ""
 
 #. translators: %s: comma-separated field names
-#: includes/change-log.php:2112
+#: includes/change-log.php:2122
 #, php-format
 msgid "Still different: %s."
 msgstr ""
 
 #. translators: %s: comma-separated custom field (post meta) names
-#: includes/change-log.php:2117
+#: includes/change-log.php:2127
 #, php-format
 msgid "Not restored, left as they are on the site: %s. Their saved values hold objects GoBuildWP does not recreate."
 msgstr ""
 
-#: includes/change-log.php:2198
+#: includes/change-log.php:2208
 msgid "Created post no longer exists."
 msgstr ""
 
-#: includes/change-log.php:2201
+#: includes/change-log.php:2211
 msgid "Could not move the created post to trash."
 msgstr ""
 
-#: includes/change-log.php:2221
+#: includes/change-log.php:2231
 msgid "The post required for rollback no longer exists."
 msgstr ""
 
-#: includes/change-log.php:2425
+#: includes/change-log.php:2435
 msgid "WooCommerce is required to restore this order status."
 msgstr ""
 
-#: includes/change-log.php:2433
+#: includes/change-log.php:2443
 msgid "The order required for rollback no longer exists."
 msgstr ""
 
-#: includes/change-log.php:2439
+#: includes/change-log.php:2449
 msgid "Order status restored by GoBuildWP rollback."
 msgstr ""
 
-#: includes/change-log.php:2456
+#: includes/change-log.php:2466
 msgid "The comment required for rollback no longer exists."
 msgstr ""
 
-#: includes/change-log.php:2486
+#: includes/change-log.php:2496
 msgid "The created comment no longer exists."
 msgstr ""
 
-#: includes/change-log.php:2492
+#: includes/change-log.php:2502
 msgid "The created comment could not be deleted."
 msgstr ""
 
@@ -9373,28 +9373,28 @@ msgstr ""
 msgid "Set: all agent endpoints are refused"
 msgstr ""
 
-#: includes/mcp/adapter-origin.php:195
+#: includes/mcp/adapter-origin.php:253
 msgid "The MCP Adapter is not loaded."
 msgstr ""
 
 #. translators: %s: the MCP Adapter version
-#: includes/mcp/adapter-origin.php:201
+#: includes/mcp/adapter-origin.php:259
 #, php-format
 msgid "Serving MCP with the adapter bundled in GoBuildWP (%s)."
 msgstr ""
 
-#: includes/mcp/adapter-origin.php:202
-#: includes/mcp/adapter-origin.php:213
+#: includes/mcp/adapter-origin.php:260
+#: includes/mcp/adapter-origin.php:271
 msgid "version unknown"
 msgstr ""
 
 #. translators: 1: plugin directory name, 2: the MCP Adapter version
-#: includes/mcp/adapter-origin.php:208
+#: includes/mcp/adapter-origin.php:266
 #, php-format
 msgid "Serving MCP with the adapter bundled in another plugin (%1$s, %2$s). Only one copy of the adapter can load, and this one won. GoBuildWP keeps its own endpoint at /wp-json/mcp/wppilot; the adapter's default server belongs to that plugin."
 msgstr ""
 
-#: includes/mcp/adapter-origin.php:212
+#: includes/mcp/adapter-origin.php:270
 msgid "unknown plugin"
 msgstr ""
 
@@ -11892,17 +11892,17 @@ msgstr ""
 msgid "Another GoBuildWP Free edition is already active. Deactivate it before activating this edition; do not uninstall it to switch editions."
 msgstr ""
 
-#: wppilot.php:361
+#: wppilot.php:362
 msgid "X"
 msgstr ""
 
 #. translators: %s: the domain the abilities were originally enabled on
-#: wppilot.php:551
+#: wppilot.php:552
 #, php-format
 msgid "GoBuildWP AI Abilities were disabled because the site domain changed (enabled on %s). Re-enable them from the Connect page if this is intentional."
 msgstr ""
 
-#: wppilot.php:746
+#: wppilot.php:747
 msgid "GoBuildWP bundles the MCP Adapter. You can safely deactivate the standalone MCP Adapter plugin."
 msgstr ""
 

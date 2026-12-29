@@ -1,3 +1,7 @@
+v1.27.0
+* New: the site-issues kit keeps every error in full: the whole message with its stack trace (up to 8,000 characters, without the values passed to functions), up to 500 different errors, and also failed emails, scheduled tasks, database queries and REST requests. Passwords, tokens, emails and card-like numbers are masked before anything is stored.
+* New: GET gobuildwp/v1/cloud/errors gives the linked Cloud every recorded error, 50 at a time from a cursor, and cloud/status says where the list ends (issues.errors_head). It needs the access token paired with Cloud.
+
 v1.26.0
 * New: a Growth area in the GoBuildWP menu groups Pro 1.20.0's Insights, Store, Sales, Campaign links and Ad conversions screens. It appears only when Pro adds those screens. Their abilities have readable names and are part of the matching AI presets.
 * Fixed: on some admin tables the sticky header covered the first row, because overflow: hidden made the table its own scroll box. The tables now use overflow: clip.

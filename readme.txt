@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.26.0
+Stable tag: 1.27.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,10 @@ To rebuild it from source:
 The PHP dependencies under `vendor/` are installed with `composer install --no-dev` from the included `composer.json`.
 
 == Changelog ==
+
+= 1.27.0 =
+* New: errors are recorded in full, with the stack trace, and up to 500 different ones are kept. Failed emails, scheduled tasks, database queries and API requests are recorded too.
+* New: a site connected to GoBuildWP Cloud shows all of them there by itself. Passwords, keys, emails and card numbers are hidden on the site first.
 
 = 1.26.0 =
 * New: a Growth area in the menu for GoBuildWP Pro 1.20.0's visitor, store, sales, campaign link and ad conversion screens. It appears only when Pro adds them.
@@ -411,6 +415,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.27.0 =
+Every error in full, and all of them in GoBuildWP Cloud.
 
 = 1.26.0 =
 Adds the Growth menu area for GoBuildWP Pro 1.20.0 and fixes table headings that covered the first row.
