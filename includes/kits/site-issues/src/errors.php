@@ -242,7 +242,8 @@ function normalize_error(array $error): array
     $message = clean_message((string) ($error['message'] ?? ''));
     $cause = cause($message);
     return [
-        'id' => substr(hash('sha256', $message . '|' . $file . '|' . $line), 0, 32),
+        // Memory runs out by a different number of bytes each time; that is still one problem.
+        'id' => substr(hash('sha256', preg_replace('/tried to allocate \d+ bytes/', 'tried to allocate', $message) . '|' . $file . '|' . $line), 0, 32),
         'type' => is_string($error['type'] ?? null) ? $error['type'] : type_name((int) ($error['type'] ?? 0)),
         // Masked after the id is taken, so an error keeps the id older versions gave it.
         'message' => mask_private($message),

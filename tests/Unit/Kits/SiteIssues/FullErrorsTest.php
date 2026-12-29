@@ -67,6 +67,13 @@ final class FullErrorsTest extends TestCase
         self::assertSame('No user [email]', $e['message']);
     }
 
+    public function testMemoryRunningOutAtTheSameLineIsOneProblem(): void
+    {
+        $id = static fn(int $asked, int $line): string => S\normalize_error(['type' => E_ERROR, 'message' => "Allowed memory size of 268435456 bytes exhausted (tried to allocate $asked bytes)", 'file' => '/x/a.php', 'line' => $line])['id'];
+        self::assertSame($id(524_288, 7), $id(557_056, 7));
+        self::assertNotSame($id(524_288, 7), $id(524_288, 8));
+    }
+
     public function testDetailsStopAtTheBudgetButEveryErrorStays(): void
     {
         $all = [];
