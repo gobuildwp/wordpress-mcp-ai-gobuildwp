@@ -39,6 +39,28 @@ const WPPILOT_CONFIRMATION_SESSION_CALLS = 25;
 
 const WPPILOT_CONFIRMATION_SESSION_MAX_CALLS = 200;
 
+/** The `ability` a page-editing approval is stored under. Not a real ability name, so nothing else can match it. */
+const WPPILOT_CONFIRMATION_PAGE_EDITING = 'page-editing';
+
+/**
+ * What "Approve page editing" covers: building and changing pages and their styles, all of it recorded
+ * and undoable. A fixed list on purpose. Anything that deletes, publishes a whole site, touches orders,
+ * customers, plugins, backups or code is not on it and keeps asking, and so does any ability added later.
+ */
+const WPPILOT_CONFIRMATION_PAGE_EDITING_ABILITIES = [
+    'wppilot/animation-remove',
+    'wppilot/beaver-builder-apply-template',
+    'wppilot/beaver-builder-set-layout',
+    'wppilot/elementor-apply-template',
+    'wppilot/elementor-build-from-spec',
+    'wppilot/elementor-build-page',
+    'wppilot/elementor-replace-text',
+    'wppilot/elementor-set-content',
+    'wppilot/gutenberg-add-pending-change',
+    'wppilot/gutenberg-write-content',
+    'wppilot/remove-featured-image',
+];
+
 /** The always-ask list is a short admin-picked list, not a second ability registry. */
 const WPPILOT_CONFIRMATION_ALWAYS_ASK_MAX = 200;
 
@@ -145,6 +167,27 @@ function wppilot_confirmation_session_allowed(array $request): bool
     );
 }
 
+/** Whether a page-editing approval may cover this ability. The site owner's own "always confirm" rules win. */
+function wppilot_confirmation_is_page_editing(string $ability_name): bool
+{
+    if (!in_array($ability_name, WPPILOT_CONFIRMATION_PAGE_EDITING_ABILITIES, strict: true) || wppilot_confirmation_is_always_ask($ability_name)) {
+        return false;
+    }
+    $rules = function_exists('wppilot_get_ability_rules') ? wppilot_get_ability_rules() : [];
+
+    return ($rules[$ability_name]['require_confirmation'] ?? false) !== true;
+}
+
+/**
+ * Whether a request may be turned into a page-editing approval.
+ *
+ * @param array<string, mixed> $request
+ */
+function wppilot_confirmation_page_editing_allowed(array $request): bool
+{
+    return wppilot_confirmation_session_allowed($request) && wppilot_confirmation_is_page_editing((string) ($request['ability'] ?? ''));
+}
+
 /**
  * Live session approvals, expired and spent ones dropped.
  *
@@ -179,11 +222,15 @@ function wppilot_confirmation_save_sessions(array $grants): void
 /**
  * Approve a pending request, and let the same agent run the same ability again without asking
  * for the session window. The call that asked is approved as well, exactly as "Approve this once".
+ * With `$page_editing` the approval covers every page-editing ability, not only the one that asked.
  */
-function wppilot_confirmation_grant_session(string $request_id, int $decided_by): bool
+function wppilot_confirmation_grant_session(string $request_id, int $decided_by, bool $page_editing = false): bool
 {
     $request = wppilot_confirmation_get_request($request_id);
     if ($request === null || ($request['status'] ?? '') !== 'pending' || !wppilot_confirmation_session_allowed($request)) {
+        return false;
+    }
+    if ($page_editing && !wppilot_confirmation_page_editing_allowed($request)) {
         return false;
     }
     // The session row below is the log entry for this decision, so decide() writes none.
@@ -195,8 +242,8 @@ function wppilot_confirmation_grant_session(string $request_id, int $decided_by)
     $now = time();
     $grant = [
         'id' => bin2hex(random_bytes(12)),
-        'ability' => (string) $request['ability'],
-        'label' => (string) ($request['label'] ?? ''),
+        'ability' => $page_editing ? WPPILOT_CONFIRMATION_PAGE_EDITING : (string) $request['ability'],
+        'label' => $page_editing ? __('Page editing', domain: 'wppilot') : (string) ($request['label'] ?? ''),
         'user_id' => (int) $request['user_id'],
         'credential' => (string) $request['credential'],
         'agent' => (string) ($request['agent'] ?? ''),
@@ -256,9 +303,10 @@ function wppilot_confirmation_claim_session(string $ability_name, string $risk, 
     /** @var array<string, mixed>|null $claimed */
     $claimed = wppilot_confirmation_locked(WPPILOT_CONFIRMATION_SESSIONS_OPTION, static function () use ($ability_name, $user_id, $credential): ?array {
         $grants = wppilot_confirmation_sessions();
+        $covers = wppilot_confirmation_is_page_editing($ability_name) ? [$ability_name, WPPILOT_CONFIRMATION_PAGE_EDITING] : array_diff([$ability_name], [WPPILOT_CONFIRMATION_PAGE_EDITING]);
         foreach ($grants as $id => $grant) {
             if (
-                ($grant['ability'] ?? null) === $ability_name
+                in_array($grant['ability'] ?? null, $covers, strict: true)
                 && (int) ($grant['user_id'] ?? 0) === $user_id
                 && is_string($grant['credential'] ?? null)
                 && hash_equals((string) $grant['credential'], $credential)

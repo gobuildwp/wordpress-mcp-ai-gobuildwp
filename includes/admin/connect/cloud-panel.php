@@ -50,9 +50,14 @@ function wppilot_cloud_error_message(string $code): string
     };
 }
 
+/** The name GoBuildWP Cloud sends with every request; a firewall rule has to match this text. */
+const WPPILOT_CLOUD_USER_AGENT = 'GoBuildWP-Cloud/1';
+
+const WPPILOT_CLOUD_FIREWALL_GUIDE = 'https://gobuildwp.com/docs/firewall-blocks-connection';
+
 /**
  * What to do about a failed connection check, from the detail GoBuildWP Cloud
- * returned (`verification_failed-{kind}[_{status}]`). Empty when there is no advice.
+ * returned (`verification_failed-{kind}[_{status}[_{firewall}]]`). Empty when there is no advice.
  */
 function wppilot_cloud_detail_hint(string $detail): string
 {
@@ -62,7 +67,22 @@ function wppilot_cloud_detail_hint(string $detail): string
     $reason = substr($detail, strlen('verification_failed-'));
 
     return match (true) {
-        str_starts_with($reason, 'unauthorized') => __('This site, or a firewall or security plugin in front of it, refused GoBuildWP Cloud\'s test request. Allow POST requests to /wp-json/mcp/ that carry an "Authorization: Bearer" header and the user agent WPPilot-Cloud/1. Connection Doctor does not test this kind of token.', domain: 'wppilot'),
+        str_ends_with($reason, '_cloudflare') => sprintf(
+            /* translators: %s: the name GoBuildWP Cloud sends with every request (a user agent) */
+            __('Cloudflare stopped GoBuildWP Cloud before it reached your site. In Cloudflare, open your domain, then Security > Security rules > Create rule > Custom rule. Set the field to User Agent, the operator to "contains" and the value to %s. Choose the action Skip, tick every option, and save. If Bot Fight Mode is on, turn it off, because a rule cannot skip it on the free Cloudflare plan. Then connect again.', domain: 'wppilot'),
+            WPPILOT_CLOUD_USER_AGENT,
+        ),
+        str_ends_with($reason, '_wordfence') => __('Wordfence stopped GoBuildWP Cloud. In wp-admin open Wordfence > Tools > Live Traffic, find the blocked request to /mcp/wppilot, and choose "Add param to firewall allowlist" or unblock it. Then connect again.', domain: 'wppilot'),
+        preg_match('/_(sucuri|imunify360|modsecurity|siteground|other)$/', $reason) === 1 => sprintf(
+            /* translators: %s: the name GoBuildWP Cloud sends with every request (a user agent) */
+            __('A firewall or bot check stopped GoBuildWP Cloud before it reached WordPress. Send this to your hosting support: "Please allow requests with the user agent %s to /index.php and /wp-json/ on my site, without a bot check." Then connect again.', domain: 'wppilot'),
+            WPPILOT_CLOUD_USER_AGENT,
+        ),
+        str_starts_with($reason, 'unauthorized') => sprintf(
+            /* translators: %s: the name GoBuildWP Cloud sends with every request (a user agent) */
+            __('This site, or a firewall or security plugin in front of it, refused GoBuildWP Cloud\'s test request. Allow the user agent %s in your firewall or security plugin, and allow POST requests that carry an "Authorization: Bearer" header. Then connect again.', domain: 'wppilot'),
+            WPPILOT_CLOUD_USER_AGENT,
+        ),
         str_starts_with($reason, 'protocol') => __('This site answered GoBuildWP Cloud\'s test request with something other than an MCP response, usually a firewall or bot-protection challenge page, a redirect, or a cached page. Exclude /wp-json/mcp/ from those, and check the Site Address in Settings > General matches the address the site is served on.', domain: 'wppilot'),
         str_starts_with($reason, 'unreachable') => __('GoBuildWP Cloud could not reach this site, or the site returned a server error. Check the site is reachable from the internet and look in the server error log.', domain: 'wppilot'),
         str_starts_with($reason, 'remote') => __('The MCP server on this site returned an error when listing its tools. Check AI Abilities are on and look in the PHP error log.', domain: 'wppilot'),
@@ -108,6 +128,7 @@ function wppilot_render_cloud_panel(): void
                     <?php $hint = wppilot_cloud_detail_hint($detail); ?>
                     <?php if ($hint !== ''): ?>
                         <br /><?php echo esc_html($hint); ?>
+                        <br /><a href="<?php echo esc_url(WPPILOT_CLOUD_FIREWALL_GUIDE); ?>" target="_blank" rel="noopener"><?php esc_html_e('See the steps with your firewall', domain: 'wppilot'); ?></a>
                     <?php endif; ?>
                 <?php endif; ?>
             </p></div>

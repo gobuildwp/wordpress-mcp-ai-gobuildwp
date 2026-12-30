@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.27.2
+Stable tag: 1.28.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,12 @@ To rebuild it from source:
 The PHP dependencies under `vendor/` are installed with `composer install --no-dev` from the included `composer.json`.
 
 == Changelog ==
+
+= 1.28.0 =
+* New: one approval for a round of page editing. On the approval screen you can approve all page editing for 30 minutes, up to 25 changes, instead of one approval per change. Deleting, users, settings and code still ask every time.
+* Improved: when a firewall such as Cloudflare or Wordfence stops the connection to GoBuildWP Cloud, the Connect screen names it and says exactly what to allow.
+* Improved: when an AI app tries to change a protected SEO field or a page template, the message says which action to use instead.
+* Fixed: the help for firewalls named the wrong GoBuildWP user agent.
 
 = 1.27.2 =
 * Fixed: undo and redo could leave a page with the wrong look. The content came back, but Elementor and Beaver Builder kept showing the styles of the other version, or none. The styles now follow the content.
@@ -427,6 +433,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.28.0 =
+Approve a round of page editing once instead of change by change, and see which firewall blocks GoBuildWP Cloud and what to allow.
 
 = 1.27.2 =
 Undo and redo bring back a page's styles as well as its content in Elementor and Beaver Builder, and work on Elementor 4.4.

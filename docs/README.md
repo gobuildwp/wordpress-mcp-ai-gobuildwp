@@ -1,7 +1,7 @@
 # GoBuildWP documentation
 
 <!-- current-releases:start -->
-Current releases: **GoBuildWP Free 1.27.2 / Pro 1.21.2**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
+Current releases: **GoBuildWP Free 1.28.0 / Pro 1.22.0**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
 <!-- current-releases:end -->
 
 

@@ -103,12 +103,12 @@ function wppilot_confirm_handle_load(): void
     $decision = is_string($_POST['wppilot_confirm_decision'] ?? null)
         ? sanitize_text_field(wp_unslash($_POST['wppilot_confirm_decision']))
         : '';
-    if ($decision !== 'approve' && $decision !== 'deny' && $decision !== 'session') {
+    if ($decision !== 'approve' && $decision !== 'deny' && $decision !== 'session' && $decision !== 'editing') {
         wp_die(esc_html__('Choose Approve or Deny.', domain: 'wppilot'), '', ['response' => 400]);
     }
 
-    $done = $decision === 'session'
-        ? wppilot_confirmation_grant_session($id, get_current_user_id())
+    $done = $decision === 'session' || $decision === 'editing'
+        ? wppilot_confirmation_grant_session($id, get_current_user_id(), page_editing: $decision === 'editing')
         : wppilot_confirmation_decide($id, approve: $decision === 'approve', decided_by: get_current_user_id());
 
     wp_safe_redirect(add_query_arg(
@@ -146,6 +146,15 @@ function wppilot_confirm_render_page(): void
             <div class="notice notice-success"><p><?php echo esc_html(sprintf(
                 /* translators: 1: minutes, 2: number of calls */
                 __('Approved for this session. Tell the agent to retry; for the next %1$d minutes it may run this ability up to %2$d times without asking. Revoke it any time under Approvals.', domain: 'wppilot'),
+                intdiv($limits['seconds'], MINUTE_IN_SECONDS),
+                $limits['calls'],
+            )); ?></p></div>
+        <?php } elseif ($decided === 'editing') {
+            $limits = wppilot_confirmation_session_limits();
+            ?>
+            <div class="notice notice-success"><p><?php echo esc_html(sprintf(
+                /* translators: 1: minutes, 2: number of calls */
+                __('Page editing approved. Tell the agent to carry on: for the next %1$d minutes it may make up to %2$d page changes without asking. It still asks before deleting anything. Stop it any time under Approvals.', domain: 'wppilot'),
                 intdiv($limits['seconds'], MINUTE_IN_SECONDS),
                 $limits['calls'],
             )); ?></p></div>
@@ -195,7 +204,15 @@ function wppilot_confirm_render_page(): void
                     <?php wp_nonce_field('wppilot_confirm_' . $id); ?>
                     <p>
                         <button type="submit" name="wppilot_confirm_decision" value="approve" class="button button-primary"><?php esc_html_e('Approve this once', domain: 'wppilot'); ?></button>
-                        <?php if (wppilot_confirmation_session_allowed($request)) {
+                        <?php if (wppilot_confirmation_page_editing_allowed($request)) {
+                            $limits = wppilot_confirmation_session_limits();
+                            ?>
+                            <button type="submit" name="wppilot_confirm_decision" value="editing" class="button"><?php echo esc_html(sprintf(
+                                /* translators: %d: minutes */
+                                __('Approve all page editing for %d minutes', domain: 'wppilot'),
+                                intdiv($limits['seconds'], MINUTE_IN_SECONDS),
+                            )); ?></button>
+                        <?php } elseif (wppilot_confirmation_session_allowed($request)) {
                             $limits = wppilot_confirmation_session_limits();
                             $session_label = sprintf(
                                 /* translators: 1: minutes, 2: number of calls */
@@ -209,7 +226,9 @@ function wppilot_confirm_render_page(): void
                         <?php } ?>
                         <button type="submit" name="wppilot_confirm_decision" value="deny" class="button"><?php esc_html_e('Deny', domain: 'wppilot'); ?></button>
                     </p>
-                    <?php if (wppilot_confirmation_session_allowed($request)) { ?>
+                    <?php if (wppilot_confirmation_page_editing_allowed($request)) { ?>
+                        <p class="description"><?php esc_html_e('Use this for a bigger job, such as building a page, so you approve once instead of at every step. It covers building and changing pages only, for this agent connection. Deleting, orders, plugins, backups and code always ask. Changes can be undone under Changes.', domain: 'wppilot'); ?></p>
+                    <?php } elseif (wppilot_confirmation_session_allowed($request)) { ?>
                         <p class="description"><?php esc_html_e('A session approval covers this ability only, for this agent connection and this WordPress user. Critical abilities and abilities on the always-ask list are never offered one.', domain: 'wppilot'); ?></p>
                     <?php } ?>
                 </form>

@@ -208,13 +208,34 @@ function wordpress_protected_meta_error(array $meta, int $post_id): ?WP_Error
         if (!$allowed) {
             return new WP_Error(
                 'protected_meta',
-                sprintf('Meta key "%s" is protected and cannot be written through this ability.', $meta_key),
+                sprintf('Meta key "%s" is protected and cannot be written through this ability.', $meta_key) . wordpress_protected_meta_hint($meta_key),
                 ['status' => 403],
             );
         }
     }
 
     return null;
+}
+
+/** Which ability writes a protected key instead, so the agent does not keep trying this one. */
+function wordpress_protected_meta_hint(string $meta_key): string
+{
+    $seo = [
+        '_yoast_wpseo_' => 'yoast-edit-post-seo',
+        'rank_math_' => 'rank-math-edit-post-seo',
+        '_aioseo_' => 'aioseo-edit-post-seo',
+        '_seopress_' => 'seopress-edit-post-seo',
+    ];
+    foreach ($seo as $prefix => $ability) {
+        if (str_starts_with($meta_key, $prefix)) {
+            return sprintf(' Use wppilot/%s for SEO titles, descriptions and keywords.', $ability);
+        }
+    }
+    if ($meta_key === '_wp_page_template') {
+        return ' A person chooses the page template in the editor, under Page > Template.';
+    }
+
+    return '';
 }
 
 /**

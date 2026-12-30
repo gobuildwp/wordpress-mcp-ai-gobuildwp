@@ -1,3 +1,9 @@
+v1.28.0
+* New: a "page editing" approval. It covers a fixed list of page-content abilities for 30 minutes and at most 25 calls, for the same connection only. Deletes, users, settings, code and apply-preview are never covered.
+* Improved: pairing with GoBuildWP Cloud explains protocol_403_cloudflare and the other firewall reasons, with the user agent to allow.
+* Improved: protected meta refusals name the ability that can make the change (SEO fields), or say that a person sets the page template in the editor.
+* Fixed: the firewall help named a user agent GoBuildWP Cloud does not send.
+
 v1.27.2
 * New: the wppilot_change_restored action fires after every undo and redo, with the restored payload and the result.
 * Fixed: undo and redo restored a page's content but not the CSS its builder compiled from it. Elementor and Beaver Builder kept serving the file of the other version, or a missing one, while the undo read as verified. The compiled styles are now dropped or rebuilt after each restore, also for Spectra, Otter, Breakdance and Oxygen 6, and after undoing Beaver Builder's, Breakdance's or Oxygen's site-wide settings. Breakdance and Oxygen follow their own save calls but were not run against a licensed copy.

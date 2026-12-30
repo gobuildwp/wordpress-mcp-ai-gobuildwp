@@ -437,7 +437,11 @@ final class CloudPairingTest extends TestCase
 
         self::assertInstanceOf(WP_Error::class, $result);
         self::assertSame(['detail' => 'verification_failed-unauthorized_403'], $result->get_error_data());
-        self::assertStringContainsString('WPPilot-Cloud/1', wppilot_cloud_detail_hint('verification_failed-unauthorized_403'));
+        self::assertStringContainsString('GoBuildWP-Cloud/1', wppilot_cloud_detail_hint('verification_failed-unauthorized_403'));
+        self::assertStringContainsString('Cloudflare', wppilot_cloud_detail_hint('verification_failed-protocol_403_cloudflare'));
+        self::assertStringContainsString('GoBuildWP-Cloud/1', wppilot_cloud_detail_hint('verification_failed-protocol_403_cloudflare'));
+        self::assertStringContainsString('Wordfence', wppilot_cloud_detail_hint('verification_failed-protocol_503_wordfence'));
+        self::assertStringContainsString('hosting support', wppilot_cloud_detail_hint('verification_failed-protocol_403_other'));
         self::assertStringContainsString('challenge page', wppilot_cloud_detail_hint('verification_failed-protocol_200'));
         self::assertSame('', wppilot_cloud_detail_hint('invalid_or_expired_code'));
     }
@@ -946,6 +950,7 @@ final class CloudPairingTest extends TestCase
     {
         self::assertSame('GoBuildWP Cloud', wppilot_client_label('wppilot-cloud'));
         self::assertSame('GoBuildWP Cloud', wppilot_client_label('WPPilot-Cloud/1 (+https://app.wppilot.co)'));
+        self::assertSame('GoBuildWP Cloud', wppilot_client_label('GoBuildWP-Cloud/1 (+https://app.gobuildwp.com)'));
         self::assertArrayNotHasKey('wppilot-cloud', wppilot_selectable_clients(), 'nothing to configure by hand');
     }
 

@@ -1,7 +1,7 @@
 # GoBuildWP: WordPress MCP server and AI website builder for Claude, ChatGPT, Antigravity and Cursor
 
 <!-- current-releases:start -->
-Current releases: **GoBuildWP Free 1.27.2 / Pro 1.21.2**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
+Current releases: **GoBuildWP Free 1.28.0 / Pro 1.22.0**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
 <!-- current-releases:end -->
 
 [![Version](https://img.shields.io/github/v/release/gobuildwp/wordpress-mcp-ai-gobuildwp?color=6D28D9&label=version)](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases)
@@ -20,6 +20,15 @@ Current releases: **GoBuildWP Free 1.27.2 / Pro 1.21.2**. Pro requires Free 1.18
 Website: <https://gobuildwp.com> · Docs: <https://gobuildwp.com/docs> · Client setup guides: <https://gobuildwp.com/wordpress-mcp> · ChatGPT plugin: <https://gobuildwp.com/chatgpt> · Video tutorials: <https://www.youtube.com/@Gobuildwpai> · Release notes on X: <https://x.com/gobuildwp>
 
 ---
+
+## What's new in 1.28.0
+
+Released together with **GoBuildWP Pro 1.22.0**. Full list: [CHANGELOG.txt](CHANGELOG.txt), the [1.28.0 release notes](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/tag/v1.28.0) and the [changelog for both plugins](https://gobuildwp.com/changelog).
+
+- **Approve page editing once.** One click on the approval screen covers page editing for 30 minutes, up to 25 changes. Deleting, users, settings and code still ask every time.
+- **Firewall help.** When Cloudflare, Wordfence or another firewall blocks GoBuildWP Cloud, the Connect screen names it and says what to allow.
+- **Clearer answers for AI apps** that try to change a protected SEO field or a page template.
+- **Lighter visitor pages (Pro).** About 4 MB less PHP memory per page.
 
 ## What's new in 1.27.2
 

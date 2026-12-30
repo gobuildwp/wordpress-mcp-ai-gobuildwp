@@ -516,11 +516,11 @@ function wppilot_client_proxy_shapes(): array
         // Not a client anyone configures: the Cloud pairs itself from the
         // Connect screen's GoBuildWP Cloud card. It introduces itself as
         // `wppilot-cloud` on initialize and in its User-Agent
-        // (`WPPilot-Cloud/1`), and the AI client behind it only in a display
+        // (`GoBuildWP-Cloud/1`; `WPPilot-Cloud/1` before the rename), and the AI client behind it only in a display
         // header, so its connections are labelled as the Cloud.
         'wppilot-cloud' => [
             'label' => 'GoBuildWP Cloud',
-            'match' => ['wppilot-cloud'],
+            'match' => ['wppilot-cloud', 'gobuildwp-cloud'],
             'oauth' => 'native',
             'methods' => ['token'],
             'note' => __('Connected through GoBuildWP Cloud with the access token it was given when the site was paired.', domain: 'wppilot'),
@@ -664,7 +664,7 @@ function wppilot_client_key(string $reported): ?string
  * "Label (reported name)" for a connection, or just the label when the reported
  * name adds nothing a person needs.
  *
- * GoBuildWP Cloud reports its User-Agent (`WPPilot-Cloud/1 (+...)`), a machine
+ * GoBuildWP Cloud reports its User-Agent (`GoBuildWP-Cloud/1 (+...)`), a machine
  * string kept so existing firewall allowlists still match; it is not shown.
  */
 function wppilot_client_display(string $label, string $reported): string
