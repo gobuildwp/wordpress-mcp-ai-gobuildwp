@@ -23,6 +23,8 @@ function get_post_status(int $post_id): string|false
     return get_post($post_id)?->post_status ?? false;
 }
 
+function clean_post_cache(int $post_id): void {}
+
 function wp_trash_post(int $post_id): WP_Post|false
 {
     $post = get_post($post_id);
