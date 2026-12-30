@@ -71,6 +71,8 @@ function wppilot_uninstall_tables(): array
         $wpdb->prefix . 'wppilot_oauth_refresh_tokens',
         $wpdb->prefix . 'wppilot_approval_log',
         $wpdb->prefix . 'wppilot_mcp_request_log',
+        // includes/telemetry/tools.php
+        $wpdb->prefix . 'wppilot_tool_counts',
     ];
 }
 
@@ -185,6 +187,8 @@ function wppilot_uninstall_options(): array
         // which never writes them; deleting an option that does not exist is a
         // no-op, so the list does not need to know which build this is.
         'wppilot_telemetry_enabled',
+        'wppilot_telemetry_tools',
+        'wppilot_telemetry_tools_schema',
         'wppilot_install_id',
         // Written only by the first-run notice that 1.6.0 shipped and 1.6.1
         // removed. Listed so an install that saw it does not keep the row.

@@ -7,8 +7,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T16:32:12+00:00\n"
-"Project-Id-Version: GoBuildWP 1.28.0\n"
+"POT-Creation-Date: 2026-12-30T18:43:47+00:00\n"
+"Project-Id-Version: GoBuildWP 1.29.0\n"
 "Report-Msgid-Bugs-To: https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/issues\n"
 "X-Domain: wppilot\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -5383,6 +5383,7 @@ msgid "Approval queue"
 msgstr ""
 
 #: includes/admin/notifications.php:126
+#: includes/telemetry/ask.php:53
 msgid "You are not allowed to do that."
 msgstr ""
 
@@ -10009,7 +10010,7 @@ msgid "OAuth records include registered client names, redirect addresses, a one-
 msgstr ""
 
 #: includes/privacy.php:49
-msgid "If anonymous usage reporting has been switched on under GoBuildWP → Settings, GoBuildWP sends a daily report to gobuildwp.com containing this site’s address, a random installation identifier, the GoBuildWP, WordPress and PHP versions, the site locale, whether GoBuildWP Pro is active, the active safety profile, and the number of recorded AI-client connections. It is off unless somebody switches it on, and it contains no usernames, no email addresses, no page or post content, and no record of what an AI client did. Switching it back off also sends a request to delete the reports already collected. Detailed reports are kept for 90 days and then reduced to daily totals, and an installation that stops reporting for 400 days is deleted."
+msgid "If anonymous usage reporting has been switched on under GoBuildWP → Settings, GoBuildWP sends a daily report to gobuildwp.com containing this site’s address, a random installation identifier, the GoBuildWP, WordPress and PHP versions, the site locale, whether GoBuildWP Pro is active, the active safety profile, and the number of recorded AI-client connections. If sending tool use is switched on as well, the report adds, per day, the name of each GoBuildWP tool used, the kind of AI app, how often, and the type of error when it failed. It is off unless somebody switches it on, and it contains no usernames, no email addresses, no page or post content, no error messages, and nothing an AI client was asked or changed. Switching it back off also sends a request to delete the reports already collected. Detailed reports are kept for 90 days and then reduced to daily totals, and an installation that stops reporting for 400 days is deleted."
 msgstr ""
 
 #: includes/privacy.php:63
@@ -10726,20 +10727,56 @@ msgstr ""
 msgid "%1$s combines skills, abilities, and more. You see only the skills relevant to the plugins you have installed. %2$sLearn more →%3$s"
 msgstr ""
 
-#: includes/telemetry/settings.php:146
+#: includes/telemetry/ask.php:34
+msgid "Help us fix problems: may GoBuildWP send usage data?"
+msgstr ""
+
+#: includes/telemetry/ask.php:36
+msgid "Once a day it would send which GoBuildWP tools were used, how often, and the type of error when one failed, with this site’s address and its GoBuildWP, WordPress and PHP versions."
+msgstr ""
+
+#: includes/telemetry/ask.php:37
+msgid "It never sends your content, your chats, names, email addresses or passwords."
+msgstr ""
+
+#: includes/telemetry/ask.php:38
+msgid "Privacy policy"
+msgstr ""
+
+#: includes/telemetry/ask.php:41
+msgid "Yes, send usage data"
+msgstr ""
+
+#: includes/telemetry/ask.php:42
+msgid "No, send nothing"
+msgstr ""
+
+#: includes/telemetry/ask.php:43
+msgid "You can change this any time in GoBuildWP, Settings."
+msgstr ""
+
+#: includes/telemetry/settings.php:150
 msgid "Anonymous usage reporting"
 msgstr ""
 
-#: includes/telemetry/settings.php:147
+#: includes/telemetry/settings.php:151
 msgid "Off unless you switch it on. Tells us which WordPress and PHP versions to keep working, and which integrations are actually used."
 msgstr ""
 
-#: includes/telemetry/settings.php:155
+#: includes/telemetry/settings.php:159
 msgid "Send anonymous usage data once a day"
 msgstr ""
 
-#: includes/telemetry/settings.php:156
+#: includes/telemetry/settings.php:160
 msgid "Sends this site's URL, the GoBuildWP, WordPress and PHP versions, your locale, whether Pro is active, your safety profile, and how many connections exist. It never sends usernames, email addresses, post content, or any record of what an agent did. Turning this off sends one final message asking us to delete what was collected."
+msgstr ""
+
+#: includes/telemetry/settings.php:170
+msgid "Also send which GoBuildWP tools are used and which fail"
+msgstr ""
+
+#: includes/telemetry/settings.php:171
+msgid "Adds, per day, the name of each GoBuildWP tool, the kind of AI app, how often it was used, and the type of error when it failed. It never sends the error text, what was asked, or anything the tool read or changed. Needs the switch above. Switching it off deletes the counts here and with us."
 msgstr ""
 
 #: includes/tokens.php:154

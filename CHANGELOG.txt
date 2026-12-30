@@ -1,3 +1,8 @@
+v1.29.0
+* New: a yes or no question on GoBuildWP's own screens about sending usage data, with a second switch under Settings, "Also send which GoBuildWP tools are used and which fail". With a yes, the daily report adds per day the tool name, the kind of AI app, the number of calls and one word for how they ended; a PHP crash may name the missing class or function. Error messages, arguments and content are never counted or sent, and tools of other plugins are counted together. Sites that already sent the versions-only report keep sending only that until somebody answers.
+* New: the wppilot_mcp_request_finished action fires after every MCP request with the row the request log keeps.
+* Changed: we count active installs from the update check, which WordPress identifies with the site address; the address is kept only as a one-way code.
+
 v1.28.0
 * New: a "page editing" approval. It covers a fixed list of page-content abilities for 30 minutes and at most 25 calls, for the same connection only. Deletes, users, settings, code and apply-preview are never covered.
 * Improved: pairing with GoBuildWP Cloud explains protocol_403_cloudflare and the other firewall reasons, with the user agent to allow.

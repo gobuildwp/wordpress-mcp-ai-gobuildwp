@@ -148,14 +148,15 @@ function wppilot_mcp_request_log_finish(mixed $response, mixed $server, WP_REST_
     if (!$response instanceof WP_REST_Response || !wppilot_mcp_request_log_is_mcp_route($request->get_route())) {
         return $response;
     }
-    if (!(bool) apply_filters('wppilot_mcp_request_log_enabled', true)) {
+    $row = wppilot_mcp_request_log_row($request, $response);
+    if ($row === null) {
         return $response;
     }
-
-    $row = wppilot_mcp_request_log_row($request, $response);
-    if ($row !== null) {
+    if ((bool) apply_filters('wppilot_mcp_request_log_enabled', true)) {
         wppilot_mcp_request_log_record($row);
     }
+    /** One finished MCP request, as the row the log keeps. */
+    do_action('wppilot_mcp_request_finished', $row);
 
     return $response;
 }

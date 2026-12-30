@@ -556,8 +556,8 @@ msgstr "以前に登録されたアビリティ"
 #: includes/admin/abilities-hub.php:291
 #: includes/admin/abilities-hub.php:718
 #: includes/admin/changes/changes.php:512
-#: includes/admin/connect/cloud-panel.php:238
-#: includes/admin/connect/cloud-panel.php:246
+#: includes/admin/connect/cloud-panel.php:259
+#: includes/admin/connect/cloud-panel.php:267
 #: includes/admin/connect/passwords.php:176
 #: includes/admin/connect/tokens-panel.php:683
 msgid "Unknown"
@@ -811,7 +811,7 @@ msgid "Protected"
 msgstr "保護済み"
 
 #: includes/admin/abilities-hub.php:1265
-#: includes/admin/connect/cloud-panel.php:194
+#: includes/admin/connect/cloud-panel.php:215
 msgid "Confirm"
 msgstr "確認"
 
@@ -1287,8 +1287,8 @@ msgstr "有効なセッション承認はありません。"
 #: includes/admin/approvals.php:317
 #: includes/admin/changes/templates/list.php:63
 #: includes/admin/changes/templates/list.php:290
-#: includes/admin/confirm.php:176
-#: includes/admin/confirm.php:258
+#: includes/admin/confirm.php:185
+#: includes/admin/confirm.php:277
 #: includes/admin/held-mail.php:143
 #: includes/preview/templates/detail.php:56
 #: includes/preview/templates/list.php:50
@@ -1300,7 +1300,7 @@ msgstr "アビリティ"
 #: includes/admin/approvals.php:318
 #: includes/admin/changes/templates/list.php:67
 #: includes/admin/changes/templates/list.php:209
-#: includes/admin/confirm.php:180
+#: includes/admin/confirm.php:189
 #: includes/admin/held-mail.php:142
 #: includes/admin/nav.php:50
 msgid "Agent"
@@ -1308,8 +1308,8 @@ msgstr "エージェント"
 
 #: includes/admin/approvals.php:251
 #: includes/admin/approvals.php:319
-#: includes/admin/confirm.php:178
-#: includes/admin/confirm.php:259
+#: includes/admin/confirm.php:187
+#: includes/admin/confirm.php:278
 msgid "Runs as"
 msgstr "実行ユーザー"
 
@@ -1603,7 +1603,7 @@ msgid "By"
 msgstr "実行者"
 
 #: includes/admin/changes/templates/detail.php:56
-#: includes/admin/confirm.php:177
+#: includes/admin/confirm.php:186
 msgid "Risk"
 msgstr "リスク"
 
@@ -1657,8 +1657,8 @@ msgstr "承認キュー内の人"
 #: includes/admin/changes/templates/detail.php:89
 #: includes/admin/changes/templates/list.php:85
 #: includes/admin/changes/templates/list.php:292
-#: includes/admin/confirm.php:183
-#: includes/admin/confirm.php:261
+#: includes/admin/confirm.php:192
+#: includes/admin/confirm.php:280
 #: includes/kits/security-2fa/src/profile.php:40
 #: includes/skills/templates/edit.php:235
 msgid "Status"
@@ -1989,61 +1989,73 @@ msgstr "承認しました。同じ呼び出しを再試行するようエージ
 msgid "Approved for this session. Tell the agent to retry; for the next %1$d minutes it may run this ability up to %2$d times without asking. Revoke it any time under Approvals."
 msgstr "このセッションについて承認しました。再試行するようエージェントに伝えてください。今後 %1$d 分間、このアビリティを確認なしで最大 %2$d 回実行できます。承認画面でいつでも取り消せます。"
 
-#: includes/admin/confirm.php:153
+#. translators: 1: minutes, 2: number of calls
+#: includes/admin/confirm.php:157
+#, php-format
+msgid "Page editing approved. Tell the agent to carry on: for the next %1$d minutes it may make up to %2$d page changes without asking. It still asks before deleting anything. Stop it any time under Approvals."
+msgstr ""
+
+#: includes/admin/confirm.php:162
 msgid "Denied. The agent will be told not to retry this call."
 msgstr "拒否しました。エージェントにはこの呼び出しを再試行しないよう伝えられます。"
 
-#: includes/admin/confirm.php:155
+#: includes/admin/confirm.php:164
 msgid "This request was already decided or has expired, so nothing changed."
 msgstr "このリクエストはすでに判断済みか期限切れのため、何も変更されませんでした。"
 
-#: includes/admin/confirm.php:159
+#: includes/admin/confirm.php:168
 msgid "This approval link has expired or does not exist. If the agent still needs to run the action, it will get a new link when it tries again."
 msgstr "この承認リンクは期限切れか存在しません。エージェントがまだ操作を実行する必要がある場合は、再試行時に新しいリンクが発行されます。"
 
-#: includes/admin/confirm.php:170
+#: includes/admin/confirm.php:179
 msgid "GoBuildWP Cloud asked for this as part of a bulk job."
 msgstr "GoBuildWP Cloud が一括ジョブの一部としてこれを要求しました。"
 
-#: includes/admin/confirm.php:171
+#: includes/admin/confirm.php:180
 msgid "See every request in this job"
 msgstr "このジョブのすべてのリクエストを表示"
 
-#: includes/admin/confirm.php:182
-#: includes/admin/confirm.php:260
+#: includes/admin/confirm.php:191
+#: includes/admin/confirm.php:279
 #: includes/admin/device.php:131
 msgid "Requested"
 msgstr "要求日時"
 
-#: includes/admin/confirm.php:185
+#: includes/admin/confirm.php:194
 msgid "Exactly what will run"
 msgstr "実行される内容"
 
-#: includes/admin/confirm.php:186
+#: includes/admin/confirm.php:195
 msgid "The approval is bound to this input. If the agent changes anything, it will need a new approval. Fields that look like secrets are masked here but run as sent."
 msgstr "承認はこの入力に紐付けられます。エージェントが何かを変更した場合は、新しい承認が必要になります。シークレットと思われるフィールドはここではマスクされていますが、送信されたとおりに実行されます。"
 
 #. translators: %s: SHA-256 hash of the input
-#: includes/admin/confirm.php:190
+#: includes/admin/confirm.php:199
 #, php-format
 msgid "Input fingerprint (SHA-256): %s"
 msgstr "入力のフィンガープリント (SHA-256): %s"
 
-#: includes/admin/confirm.php:197
+#: includes/admin/confirm.php:206
 msgid "Approve this once"
 msgstr "今回のみ承認"
 
+#. translators: %d: minutes
+#: includes/admin/confirm.php:212
+#, php-format
+msgid "Approve all page editing for %d minutes"
+msgstr ""
+
 #. translators: 1: minutes, 2: number of calls
-#: includes/admin/confirm.php:202
+#: includes/admin/confirm.php:219
 #, php-format
 msgid "Approve for %1$d minutes (up to %2$d calls)"
 msgstr "%1$d 分間承認 (最大 %2$d 回の呼び出し)"
 
-#: includes/admin/confirm.php:206
+#: includes/admin/confirm.php:223
 msgid "This lets the same agent run this ability again, with any input, without asking you, until the session runs out. Continue?"
 msgstr "セッションが終了するまで、同じエージェントがこのアビリティを任意の入力で、確認なしに再度実行できるようになります。続行しますか ?"
 
-#: includes/admin/confirm.php:210
+#: includes/admin/confirm.php:227
 #: includes/admin/device.php:157
 #: includes/chat/editor-drawer.php:137
 #: includes/oauth/consent.php:285
@@ -2051,68 +2063,72 @@ msgstr "セッションが終了するまで、同じエージェントがこの
 msgid "Deny"
 msgstr "拒否"
 
-#: includes/admin/confirm.php:213
+#: includes/admin/confirm.php:230
+msgid "Use this for a bigger job, such as building a page, so you approve once instead of at every step. It covers building and changing pages only, for this agent connection. Deleting, orders, plugins, backups and code always ask. Changes can be undone under Changes."
+msgstr ""
+
+#: includes/admin/confirm.php:232
 msgid "A session approval covers this ability only, for this agent connection and this WordPress user. Critical abilities and abilities on the always-ask list are never offered one."
 msgstr "セッション承認は、このエージェント接続とこの WordPress ユーザーについて、このアビリティのみを対象とします。重大なアビリティと「常に確認」リストにあるアビリティには提供されません。"
 
-#: includes/admin/confirm.php:235
+#: includes/admin/confirm.php:254
 msgid "Approve a GoBuildWP Cloud job"
 msgstr "GoBuildWP Cloud のジョブを承認"
 
-#: includes/admin/confirm.php:237
+#: includes/admin/confirm.php:256
 msgid "Approved. GoBuildWP Cloud runs each call on its next check, within the hour, exactly as shown and once."
 msgstr "承認しました。GoBuildWP Cloud は次回のチェック時 (1時間以内) に、表示されたとおり各呼び出しを1回だけ実行します。"
 
-#: includes/admin/confirm.php:239
+#: includes/admin/confirm.php:258
 msgid "Denied. GoBuildWP Cloud shows these calls as denied and does not run them."
 msgstr "拒否しました。GoBuildWP Cloud ではこれらの呼び出しは拒否として表示され、実行されません。"
 
-#: includes/admin/confirm.php:241
+#: includes/admin/confirm.php:260
 msgid "Nothing was waiting, so nothing changed."
 msgstr "待機中のものがなかったため、何も変更されませんでした。"
 
 #. translators: %s: Cloud job id
-#: includes/admin/confirm.php:245
+#: includes/admin/confirm.php:264
 #, php-format
 msgid "Cloud job %s. Each approval is bound to the exact input below and to what it writes to; if either changes before Cloud runs it, Cloud has to ask again."
 msgstr "Cloud ジョブ %s。各承認は以下の入力内容と書き込み先に紐付けられます。Cloud が実行する前にどちらかが変わった場合、Cloud は再度確認を求める必要があります。"
 
-#: includes/admin/confirm.php:249
+#: includes/admin/confirm.php:268
 msgid "This job has no requests on this site. They expire after a day, and a call that ran is listed until its approval lapses."
 msgstr "このジョブにはこのサイトでのリクエストがありません。リクエストは1日で期限切れとなり、実行された呼び出しは承認が失効するまで表示されます。"
 
 #. translators: %d: number of requests
-#: includes/admin/confirm.php:273
+#: includes/admin/confirm.php:292
 #, php-format
 msgid "Approve %d request"
 msgid_plural "Approve all %d requests"
 msgstr[0] "%d 件のリクエストをすべて承認"
 
-#: includes/admin/confirm.php:276
+#: includes/admin/confirm.php:295
 msgid "Deny all"
 msgstr "すべて拒否"
 
-#: includes/admin/confirm.php:295
+#: includes/admin/confirm.php:314
 msgid "Confirmation"
 msgstr "確認"
 
-#: includes/admin/confirm.php:296
+#: includes/admin/confirm.php:315
 msgid "How a destructive or critical agent call proves that a person approved it."
 msgstr "破壊的または重大なエージェントの呼び出しで、人が承認したことを証明する方法です。"
 
-#: includes/admin/confirm.php:304
+#: includes/admin/confirm.php:323
 msgid "Confirmation mode"
 msgstr "確認モード"
 
-#: includes/admin/confirm.php:305
+#: includes/admin/confirm.php:324
 msgid "Agent self-confirm: the agent sends confirm=true, which the AI model sets itself, so the agent approves its own calls. A person approves (the default on new installs): MCP and REST calls also need the person to approve the exact call, in their MCP client (an approval prompt where it supports elicitation, or an approval card where it supports MCP Apps) or on a one-time wp-admin link the agent is given. The built-in Chat and Pro's approval queue already have a person approve, and are unaffected."
 msgstr "エージェントによる自己確認: エージェントが confirm=true を送信します。これは AI モデル自身が設定するため、エージェントが自分の呼び出しを承認することになります。人が承認 (新規インストール時のデフォルト): MCP と REST の呼び出しでも、人がその呼び出しを正確に承認する必要があります。承認は MCP クライアント内 (elicitation 対応のクライアントでは承認プロンプト、MCP Apps 対応のクライアントでは承認カード)、またはエージェントに渡される1回限りの wp-admin リンクで行います。組み込みのチャットと Pro の承認キューでは、すでに人が承認するため影響を受けません。"
 
-#: includes/admin/confirm.php:311
+#: includes/admin/confirm.php:330
 msgid "Agent self-confirm (confirm=true)"
 msgstr "エージェントによる自己確認 (confirm=true)"
 
-#: includes/admin/confirm.php:312
+#: includes/admin/confirm.php:331
 msgid "A person approves"
 msgstr "人が承認"
 
@@ -2807,86 +2823,108 @@ msgstr "このサイトでは GoBuildWP Cloud に必要な署名鍵を作成で�
 msgid "Connecting to GoBuildWP Cloud failed."
 msgstr "GoBuildWP Cloud への接続に失敗しました。"
 
-#: includes/admin/connect/cloud-panel.php:65
-msgid "This site, or a firewall or security plugin in front of it, refused GoBuildWP Cloud's test request. Allow POST requests to /wp-json/mcp/ that carry an \"Authorization: Bearer\" header and the user agent WPPilot-Cloud/1. Connection Doctor does not test this kind of token."
-msgstr "このサイト、またはその前段のファイアウォールやセキュリティプラグインが、GoBuildWP Cloud のテストリクエストを拒否しました。「Authorization: Bearer」ヘッダーとユーザーエージェント WPPilot-Cloud/1 を含む /wp-json/mcp/ への POST リクエストを許可してください。接続診断ではこの種類のトークンはテストされません。"
+#. translators: %s: the name GoBuildWP Cloud sends with every request (a user agent)
+#: includes/admin/connect/cloud-panel.php:72
+#, php-format
+msgid "Cloudflare stopped GoBuildWP Cloud before it reached your site. In Cloudflare, open your domain, then Security > Security rules > Create rule > Custom rule. Set the field to User Agent, the operator to \"contains\" and the value to %s. Choose the action Skip, tick every option, and save. If Bot Fight Mode is on, turn it off, because a rule cannot skip it on the free Cloudflare plan. Then connect again."
+msgstr ""
 
-#: includes/admin/connect/cloud-panel.php:66
+#: includes/admin/connect/cloud-panel.php:75
+msgid "Wordfence stopped GoBuildWP Cloud. In wp-admin open Wordfence > Tools > Live Traffic, find the blocked request to /mcp/wppilot, and choose \"Add param to firewall allowlist\" or unblock it. Then connect again."
+msgstr ""
+
+#. translators: %s: the name GoBuildWP Cloud sends with every request (a user agent)
+#: includes/admin/connect/cloud-panel.php:78
+#, php-format
+msgid "A firewall or bot check stopped GoBuildWP Cloud before it reached WordPress. Send this to your hosting support: \"Please allow requests with the user agent %s to /index.php and /wp-json/ on my site, without a bot check.\" Then connect again."
+msgstr ""
+
+#. translators: %s: the name GoBuildWP Cloud sends with every request (a user agent)
+#: includes/admin/connect/cloud-panel.php:83
+#, php-format
+msgid "This site, or a firewall or security plugin in front of it, refused GoBuildWP Cloud's test request. Allow the user agent %s in your firewall or security plugin, and allow POST requests that carry an \"Authorization: Bearer\" header. Then connect again."
+msgstr ""
+
+#: includes/admin/connect/cloud-panel.php:86
 msgid "This site answered GoBuildWP Cloud's test request with something other than an MCP response, usually a firewall or bot-protection challenge page, a redirect, or a cached page. Exclude /wp-json/mcp/ from those, and check the Site Address in Settings > General matches the address the site is served on."
 msgstr "このサイトは GoBuildWP Cloud のテストリクエストに MCP 以外の応答を返しました。通常はファイアウォールやボット対策のチャレンジページ、リダイレクト、キャッシュされたページです。それらから /wp-json/mcp/ を除外し、設定 > 一般のサイトアドレスが、サイトの配信アドレスと一致しているか確認してください。"
 
-#: includes/admin/connect/cloud-panel.php:67
+#: includes/admin/connect/cloud-panel.php:87
 msgid "GoBuildWP Cloud could not reach this site, or the site returned a server error. Check the site is reachable from the internet and look in the server error log."
 msgstr "GoBuildWP Cloud がこのサイトにアクセスできなかったか、サイトがサーバーエラーを返しました。サイトがインターネットからアクセス可能か確認し、サーバーのエラーログを確認してください。"
 
-#: includes/admin/connect/cloud-panel.php:68
+#: includes/admin/connect/cloud-panel.php:88
 msgid "The MCP server on this site returned an error when listing its tools. Check AI Abilities are on and look in the PHP error log."
 msgstr "このサイトの MCP サーバーが、ツールの一覧取得時にエラーを返しました。AI アビリティがオンになっているか確認し、PHP のエラーログを確認してください。"
 
-#: includes/admin/connect/cloud-panel.php:88
+#: includes/admin/connect/cloud-panel.php:108
 msgid "This site is connected to GoBuildWP Cloud."
 msgstr "このサイトは GoBuildWP Cloud に接続されています。"
 
-#: includes/admin/connect/cloud-panel.php:89
+#: includes/admin/connect/cloud-panel.php:109
 msgid "Disconnected from GoBuildWP Cloud. Its access token was revoked."
 msgstr "GoBuildWP Cloud から切断しました。そのアクセストークンは取り消されました。"
 
-#: includes/admin/connect/cloud-panel.php:90
+#: includes/admin/connect/cloud-panel.php:110
 msgid "Saved."
 msgstr "保存しました。"
 
-#: includes/admin/connect/cloud-panel.php:91
+#: includes/admin/connect/cloud-panel.php:111
 msgid "Connection cancelled. Nothing was changed on this site."
 msgstr "接続をキャンセルしました。このサイトでは何も変更されていません。"
 
 #. translators: %s: machine-readable error code returned by GoBuildWP Cloud
-#: includes/admin/connect/cloud-panel.php:105
+#: includes/admin/connect/cloud-panel.php:125
 #, php-format
 msgid "GoBuildWP Cloud said: %s"
 msgstr "GoBuildWP Cloud の応答: %s"
 
-#: includes/admin/connect/cloud-panel.php:133
+#: includes/admin/connect/cloud-panel.php:131
+msgid "See the steps with your firewall"
+msgstr ""
+
+#: includes/admin/connect/cloud-panel.php:154
 msgid "Connect this site to your GoBuildWP Cloud workspace once, and every AI client connected to the workspace can reach it - no credential to paste into each one."
 msgstr "このサイトを GoBuildWP Cloud のワークスペースに一度接続すれば、ワークスペースに接続されたすべての AI クライアントがアクセスできます。それぞれに認証情報を貼り付ける必要はありません。"
 
-#: includes/admin/connect/cloud-panel.php:137
+#: includes/admin/connect/cloud-panel.php:158
 msgid "You sign in to GoBuildWP Cloud and choose the access level there, then confirm it here. This site creates an access token for the Cloud and gives it only to the Cloud; your safety profile, confirmations and change log still apply to every call."
 msgstr "GoBuildWP Cloud にサインインしてアクセスレベルを選択し、ここで確認します。このサイトは Cloud 用のアクセストークンを作成して Cloud にのみ渡します。安全プロファイル、確認、変更履歴は引き続きすべての呼び出しに適用されます。"
 
-#: includes/admin/connect/cloud-panel.php:144
+#: includes/admin/connect/cloud-panel.php:165
 #: includes/admin/notifications.php:240
 msgid "Connect to GoBuildWP Cloud"
 msgstr "GoBuildWP Cloud に接続"
 
 #. translators: 1: masked GoBuildWP Cloud account email, 2: safety profile label, 3: WordPress username
-#: includes/admin/connect/cloud-panel.php:168
+#: includes/admin/connect/cloud-panel.php:189
 #, php-format
 msgid "Connect this site to GoBuildWP Cloud account %1$s with %2$s access as WordPress user %3$s"
 msgstr "このサイトを GoBuildWP Cloud アカウント %1$s に、%2$s アクセスで WordPress ユーザー %3$s として接続"
 
 #. translators: %s: workspace name
-#: includes/admin/connect/cloud-panel.php:175
+#: includes/admin/connect/cloud-panel.php:196
 #, php-format
 msgid "Workspace: %s"
 msgstr "ワークスペース: %s"
 
 #. translators: %s: site label chosen in GoBuildWP Cloud
-#: includes/admin/connect/cloud-panel.php:178
+#: includes/admin/connect/cloud-panel.php:199
 #, php-format
 msgid "Site label: %s"
 msgstr "サイトラベル: %s"
 
 #. translators: %s: abilities the token may use
-#: includes/admin/connect/cloud-panel.php:182
+#: includes/admin/connect/cloud-panel.php:203
 #, php-format
 msgid "May use: %s"
 msgstr "使用可能: %s"
 
-#: includes/admin/connect/cloud-panel.php:185
+#: includes/admin/connect/cloud-panel.php:206
 msgid "An access token that does not expire is created for GoBuildWP Cloud. Disconnect here at any time to revoke it."
 msgstr "GoBuildWP Cloud 用に、有効期限のないアクセストークンが作成されます。ここでいつでも切断して取り消せます。"
 
-#: includes/admin/connect/cloud-panel.php:200
+#: includes/admin/connect/cloud-panel.php:221
 #: includes/admin/deactivate-dialog.php:114
 #: includes/design/templates/edit.php:64
 #: includes/design/templates/import.php:77
@@ -2897,68 +2935,68 @@ msgstr "GoBuildWP Cloud 用に、有効期限のないアクセストークン�
 msgid "Cancel"
 msgstr "キャンセル"
 
-#: includes/admin/connect/cloud-panel.php:224
+#: includes/admin/connect/cloud-panel.php:245
 msgid "See your first scan in GoBuildWP Cloud"
 msgstr "GoBuildWP Cloud で最初のスキャン結果を見る"
 
-#: includes/admin/connect/cloud-panel.php:224
+#: includes/admin/connect/cloud-panel.php:245
 msgid "Open this site in GoBuildWP Cloud"
 msgstr "GoBuildWP Cloud でこのサイトを開く"
 
-#: includes/admin/connect/cloud-panel.php:227
+#: includes/admin/connect/cloud-panel.php:248
 msgid "Updates, backups and known vulnerabilities, checked in about a minute."
 msgstr "更新、バックアップ、既知の脆弱性を約1分でチェックします。"
 
-#: includes/admin/connect/cloud-panel.php:231
+#: includes/admin/connect/cloud-panel.php:252
 msgid "Cloud Pro adds Security Guardian fixes, Site Rescue, scheduled updates, bulk actions and alerts across all your sites."
 msgstr "Cloud Pro では、Security Guardian による修正、Site Rescue、予約更新、一括操作、全サイトのアラートが追加されます。"
 
-#: includes/admin/connect/cloud-panel.php:232
+#: includes/admin/connect/cloud-panel.php:253
 #: includes/admin/pro-upsell.php:527
 #: includes/admin/pro-upsell.php:577
 msgid "See Cloud Pro plans"
 msgstr "Cloud Pro のプランを見る"
 
-#: includes/admin/connect/cloud-panel.php:237
+#: includes/admin/connect/cloud-panel.php:258
 msgid "Account"
 msgstr "アカウント"
 
-#: includes/admin/connect/cloud-panel.php:241
+#: includes/admin/connect/cloud-panel.php:262
 msgid "Site ID"
 msgstr "サイト ID"
 
-#: includes/admin/connect/cloud-panel.php:245
+#: includes/admin/connect/cloud-panel.php:266
 #: includes/admin/connect/page.php:877
 #: includes/admin/home.php:358
 #: includes/admin/home.php:782
 msgid "Connected"
 msgstr "接続済み"
 
-#: includes/admin/connect/cloud-panel.php:251
+#: includes/admin/connect/cloud-panel.php:272
 msgid "Disconnect from GoBuildWP Cloud? Its access token is revoked and AI clients using this site through the Cloud lose access."
 msgstr "GoBuildWP Cloud から切断しますか ? アクセストークンは取り消され、Cloud 経由でこのサイトを使用している AI クライアントはアクセスできなくなります。"
 
-#: includes/admin/connect/cloud-panel.php:255
+#: includes/admin/connect/cloud-panel.php:276
 msgid "Disconnect"
 msgstr "切断"
 
-#: includes/admin/connect/cloud-panel.php:268
+#: includes/admin/connect/cloud-panel.php:289
 msgid "Safety settings from GoBuildWP Cloud"
 msgstr "GoBuildWP Cloud からの安全設定"
 
-#: includes/admin/connect/cloud-panel.php:270
+#: includes/admin/connect/cloud-panel.php:291
 msgid "Let your GoBuildWP Cloud workspace apply one safety policy to all its sites: the safety profile, the approval mode, and which abilities are switched off or need a confirmation. Developer Full Access can never be set from the Cloud, and blocks you set here are never lifted by it."
 msgstr "GoBuildWP Cloud のワークスペースから、すべてのサイトに1つの安全ポリシー (安全プロファイル、承認モード、無効化または確認が必要なアビリティ) を適用できるようにします。開発者フルアクセスは Cloud から設定できず、ここで設定したブロックが Cloud によって解除されることはありません。"
 
-#: includes/admin/connect/cloud-panel.php:277
+#: includes/admin/connect/cloud-panel.php:298
 msgid "GoBuildWP Cloud may make these settings stricter"
 msgstr "GoBuildWP Cloud がこれらの設定を厳しくすることを許可"
 
-#: includes/admin/connect/cloud-panel.php:279
+#: includes/admin/connect/cloud-panel.php:300
 msgid "…and may also loosen them (never above Production Safe)"
 msgstr "…緩めることも許可 (本番環境セーフより上にはしない)"
 
-#: includes/admin/connect/cloud-panel.php:281
+#: includes/admin/connect/cloud-panel.php:302
 #: includes/admin/features.php:202
 #: includes/design/templates/edit.php:60
 #: includes/skills/templates/edit.php:247
@@ -2966,7 +3004,7 @@ msgid "Save"
 msgstr "保存"
 
 #. translators: 1: policy name, 2: date and time
-#: includes/admin/connect/cloud-panel.php:288
+#: includes/admin/connect/cloud-panel.php:309
 #, php-format
 msgid "Managed by GoBuildWP Cloud: policy \"%1$s\", last applied %2$s. Changes made here may be replaced the next time the policy is pushed."
 msgstr "GoBuildWP Cloud による管理: ポリシー「%1$s」、最終適用 %2$s。ここで行った変更は、次回ポリシーが配信されたときに置き換えられる場合があります。"
@@ -5318,6 +5356,7 @@ msgid "Approval queue"
 msgstr "承認キュー"
 
 #: includes/admin/notifications.php:126
+#: includes/telemetry/ask.php:53
 msgid "You are not allowed to do that."
 msgstr "この操作を行う権限がありません。"
 
@@ -7210,6 +7249,10 @@ msgstr "管理アクセスを変更"
 msgid "Chose to delete designs and skills on uninstall"
 msgstr "アンインストール時にデザインとスキルを削除する設定を選択"
 
+#: includes/approvals/session.php:246
+msgid "Page editing"
+msgstr ""
+
 #: includes/bootstrap-functions.php:17
 msgid "GoBuildWP is installed without its bundled vendor directory. This usually means the GitHub/source ZIP was installed instead of the GoBuildWP release build ZIP. The MCP Adapter cannot load, so GoBuildWP will not register an MCP endpoint. Install the GoBuildWP release build ZIP before using GoBuildWP."
 msgstr "GoBuildWP が同梱の vendor ディレクトリなしでインストールされています。通常、GoBuildWP のリリースビルド ZIP ではなく GitHub/ソースの ZIP をインストールした場合に起こります。MCP Adapter を読み込めないため、GoBuildWP は MCP エンドポイントを登録しません。GoBuildWP を使う前に、GoBuildWP のリリースビルド ZIP をインストールしてください。"
@@ -7292,131 +7335,131 @@ msgstr "AI エージェントが PHP コードを実行し、ファイルシス�
 msgid "No changes were recorded under that group."
 msgstr "そのグループに記録された変更はありません。"
 
-#: includes/change-log.php:1653
+#: includes/change-log.php:1663
 msgid "Unknown rollback strategy. The plugin that recorded this change may be inactive."
 msgstr "不明なロールバック方式です。この変更を記録したプラグインが無効になっている可能性があります。"
 
-#: includes/change-log.php:1665
+#: includes/change-log.php:1675
 msgid "The rollback strategy returned no result."
 msgstr "ロールバック方式から結果が返されませんでした。"
 
-#: includes/change-log.php:1694
+#: includes/change-log.php:1704
 msgid "Created term is unknown."
 msgstr "作成されたタームが不明です。"
 
-#: includes/change-log.php:1707
+#: includes/change-log.php:1717
 msgid "The term could not be deleted."
 msgstr "タームを削除できませんでした。"
 
-#: includes/change-log.php:1730
+#: includes/change-log.php:1740
 msgid "Term snapshot is incomplete."
 msgstr "タームのスナップショットが不完全です。"
 
-#: includes/change-log.php:1748
+#: includes/change-log.php:1758
 msgid "The term could not be re-read after the restore."
 msgstr "復元後にタームを再読み込みできませんでした。"
 
-#: includes/change-log.php:1776
+#: includes/change-log.php:1786
 msgid "Comment snapshot is incomplete."
 msgstr "コメントのスナップショットが不完全です。"
 
-#: includes/change-log.php:1830
+#: includes/change-log.php:1840
 msgid "The captured plugin file is missing from the change record."
 msgstr "記録されたプラグインファイルが変更記録にありません。"
 
-#: includes/change-log.php:1838
+#: includes/change-log.php:1848
 msgid "The plugin is no longer installed, so its activation state cannot be restored."
 msgstr "プラグインがインストールされていないため、有効化の状態を復元できません。"
 
-#: includes/change-log.php:1876
+#: includes/change-log.php:1886
 msgid "The captured theme is missing from the change record."
 msgstr "記録されたテーマが変更記録にありません。"
 
-#: includes/change-log.php:1882
+#: includes/change-log.php:1892
 msgid "The previously active theme is no longer installed, so it cannot be restored."
 msgstr "以前有効だったテーマがインストールされていないため、復元できません。"
 
-#: includes/change-log.php:1913
+#: includes/change-log.php:1923
 msgid "The menu no longer exists, so its order cannot be restored."
 msgstr "メニューが存在しないため、並び順を復元できません。"
 
 #. translators: %s: comma-separated menu item IDs
-#: includes/change-log.php:1928
+#: includes/change-log.php:1938
 #, php-format
 msgid "These menu items were deleted since the reorder, so the earlier order cannot be restored: %s. Nothing was changed."
 msgstr ""
 
 #. translators: 1: number of items restored, 2: the underlying error
-#: includes/change-log.php:1945
+#: includes/change-log.php:1955
 #, php-format
 msgid "The menu order was only partially restored: %1$d items were moved before the failure (%2$s). Re-read the menu before relying on its order."
 msgstr "メニューの並び順は一部のみ復元されました: 失敗するまでに%1$d項目を移動しました (%2$s)。並び順を前提にする前にメニューを再読み込みしてください。"
 
-#: includes/change-log.php:2061
+#: includes/change-log.php:2071
 msgid "Change record not found."
 msgstr "変更記録が見つかりません。"
 
-#: includes/change-log.php:2065
+#: includes/change-log.php:2075
 msgid "This row records a call GoBuildWP refused. It did not run, so there is nothing to undo."
 msgstr "この行は GoBuildWP が拒否した呼び出しの記録です。実行されていないため、元に戻すものはありません。"
 
-#: includes/change-log.php:2071
+#: includes/change-log.php:2081
 msgid "This change was already rolled back."
 msgstr "この変更はすでにロールバックされています。"
 
-#: includes/change-log.php:2080
+#: includes/change-log.php:2090
 msgid "This change is not reversible."
 msgstr "この変更は元に戻せません。"
 
-#: includes/change-log.php:2109
+#: includes/change-log.php:2119
 msgid "Rollback ran but the observed state did not match the before-image."
 msgstr "ロールバックは実行されましたが、確認した状態が変更前の状態と一致しませんでした。"
 
 #. translators: %s: comma-separated field names
-#: includes/change-log.php:2112
+#: includes/change-log.php:2122
 #, php-format
 msgid "Still different: %s."
 msgstr "まだ異なる項目: %s。"
 
 #. translators: %s: comma-separated custom field (post meta) names
-#: includes/change-log.php:2117
+#: includes/change-log.php:2127
 #, php-format
 msgid "Not restored, left as they are on the site: %s. Their saved values hold objects GoBuildWP does not recreate."
 msgstr "復元されず、サイト上の状態のまま残した項目: %s。保存された値に GoBuildWP が再作成しないオブジェクトが含まれています。"
 
-#: includes/change-log.php:2198
+#: includes/change-log.php:2226
 msgid "Created post no longer exists."
 msgstr "作成された投稿は存在しません。"
 
-#: includes/change-log.php:2201
+#: includes/change-log.php:2229
 msgid "Could not move the created post to trash."
 msgstr "作成された投稿をゴミ箱に移動できませんでした。"
 
-#: includes/change-log.php:2221
+#: includes/change-log.php:2249
 msgid "The post required for rollback no longer exists."
 msgstr "ロールバックに必要な投稿が存在しません。"
 
-#: includes/change-log.php:2425
+#: includes/change-log.php:2496
 msgid "WooCommerce is required to restore this order status."
 msgstr "この注文ステータスを復元するには WooCommerce が必要です。"
 
-#: includes/change-log.php:2433
+#: includes/change-log.php:2504
 msgid "The order required for rollback no longer exists."
 msgstr "ロールバックに必要な注文が存在しません。"
 
-#: includes/change-log.php:2439
+#: includes/change-log.php:2510
 msgid "Order status restored by GoBuildWP rollback."
 msgstr "GoBuildWP のロールバックにより注文ステータスを復元しました。"
 
-#: includes/change-log.php:2456
+#: includes/change-log.php:2527
 msgid "The comment required for rollback no longer exists."
 msgstr "ロールバックに必要なコメントが存在しません。"
 
-#: includes/change-log.php:2486
+#: includes/change-log.php:2557
 msgid "The created comment no longer exists."
 msgstr "作成されたコメントは存在しません。"
 
-#: includes/change-log.php:2492
+#: includes/change-log.php:2563
 msgid "The created comment could not be deleted."
 msgstr "作成されたコメントを削除できませんでした。"
 
@@ -7430,19 +7473,19 @@ msgstr "この種類の変更には復元処理が登録されていないため
 msgid "This session holds %1$d changes; one run handles at most %2$d. Undo it in parts from the Changes screen (filter by session and date), or change by change with wppilot/rollback-change."
 msgstr "このセッションには%1$d件の変更があります。1回の実行で処理できるのは最大%2$d件です。変更画面で分割して元に戻すか (セッションと日付で絞り込み)、wppilot/rollback-change で1件ずつ元に戻してください。"
 
-#: includes/change-sessions.php:1086
+#: includes/change-sessions.php:1091
 msgid "Pass a session_id from wppilot/list-sessions."
 msgstr "wppilot/list-sessions で取得した session_id を渡してください。"
 
-#: includes/change-sessions.php:1089
+#: includes/change-sessions.php:1094
 msgid "No changes were recorded under that session. List sessions with wppilot/list-sessions."
 msgstr "そのセッションで記録された変更はありません。wppilot/list-sessions でセッションを一覧表示してください。"
 
-#: includes/change-sessions.php:1092
+#: includes/change-sessions.php:1097
 msgid "Another undo or redo of this session is running. Wait for it to finish, then list the session again."
 msgstr "このセッションの別の元に戻す/やり直し処理が実行中です。完了を待ってから、セッションを再度一覧表示してください。"
 
-#: includes/change-sessions.php:1491
+#: includes/change-sessions.php:1496
 msgid "No changes were recorded under that session."
 msgstr "そのセッションで記録された変更はありません。"
 
@@ -9313,28 +9356,28 @@ msgstr "GoBuildWP エージェントアクセス"
 msgid "Set: all agent endpoints are refused"
 msgstr "設定済み: すべてのエージェントのエンドポイントが拒否されます"
 
-#: includes/mcp/adapter-origin.php:195
+#: includes/mcp/adapter-origin.php:253
 msgid "The MCP Adapter is not loaded."
 msgstr "MCP アダプターが読み込まれていません。"
 
 #. translators: %s: the MCP Adapter version
-#: includes/mcp/adapter-origin.php:201
+#: includes/mcp/adapter-origin.php:259
 #, php-format
 msgid "Serving MCP with the adapter bundled in GoBuildWP (%s)."
 msgstr "GoBuildWP に同梱されたアダプター (%s) で MCP を提供しています。"
 
-#: includes/mcp/adapter-origin.php:202
-#: includes/mcp/adapter-origin.php:213
+#: includes/mcp/adapter-origin.php:260
+#: includes/mcp/adapter-origin.php:271
 msgid "version unknown"
 msgstr "バージョン不明"
 
 #. translators: 1: plugin directory name, 2: the MCP Adapter version
-#: includes/mcp/adapter-origin.php:208
+#: includes/mcp/adapter-origin.php:266
 #, php-format
 msgid "Serving MCP with the adapter bundled in another plugin (%1$s, %2$s). Only one copy of the adapter can load, and this one won. GoBuildWP keeps its own endpoint at /wp-json/mcp/wppilot; the adapter's default server belongs to that plugin."
 msgstr "別のプラグイン (%1$s、%2$s) に同梱されたアダプターで MCP を提供しています。アダプターは 1 つしか読み込めないため、そちらが優先されました。GoBuildWP は /wp-json/mcp/wppilot に独自のエンドポイントを保持し、アダプターのデフォルトサーバーはそのプラグインに属します。"
 
-#: includes/mcp/adapter-origin.php:212
+#: includes/mcp/adapter-origin.php:270
 msgid "unknown plugin"
 msgstr "不明なプラグイン"
 
@@ -9905,8 +9948,8 @@ msgid "OAuth records include registered client names, redirect addresses, a one-
 msgstr "OAuth の記録には、登録されたクライアント名、リダイレクト先のアドレス、登録時 IP の一方向ハッシュ、ユーザーに紐づく認可記録、有効期限、取り消し状態が含まれます。アクセストークンは作成したユーザーに紐づけて、一方向ダイジェストとして名前、末尾4文字、作成日時・最終使用日時・有効期限とともに保存されます。トークン自体は保存されず、エクスポートもできません。サイト管理者は接続済みアプリケーションや個々のアクセストークンを取り消せます。WordPress の個人データのエクスポートおよび消去ツールには、ユーザーのメールアドレスに関連する GoBuildWP の記録が含まれます。"
 
 #: includes/privacy.php:49
-msgid "If anonymous usage reporting has been switched on under GoBuildWP → Settings, GoBuildWP sends a daily report to gobuildwp.com containing this site’s address, a random installation identifier, the GoBuildWP, WordPress and PHP versions, the site locale, whether GoBuildWP Pro is active, the active safety profile, and the number of recorded AI-client connections. It is off unless somebody switches it on, and it contains no usernames, no email addresses, no page or post content, and no record of what an AI client did. Switching it back off also sends a request to delete the reports already collected. Detailed reports are kept for 90 days and then reduced to daily totals, and an installation that stops reporting for 400 days is deleted."
-msgstr "GoBuildWP → 設定で匿名の利用状況レポートがオンになっている場合、GoBuildWP は gobuildwp.com に毎日レポートを送信します。内容は、このサイトのアドレス、ランダムなインストール識別子、GoBuildWP・WordPress・PHP のバージョン、サイトの言語、GoBuildWP Pro が有効かどうか、有効な安全プロファイル、記録された AI クライアント接続の数です。誰かがオンにしない限りオフで、ユーザー名、メールアドレス、ページや投稿のコンテンツ、AI クライアントが行った操作の記録は含まれません。再度オフにすると、収集済みのレポートを削除するリクエストも送信されます。詳細なレポートは90日間保持されたあと日別の合計に集約され、400日間レポートが届かないインストールは削除されます。"
+msgid "If anonymous usage reporting has been switched on under GoBuildWP → Settings, GoBuildWP sends a daily report to gobuildwp.com containing this site’s address, a random installation identifier, the GoBuildWP, WordPress and PHP versions, the site locale, whether GoBuildWP Pro is active, the active safety profile, and the number of recorded AI-client connections. If sending tool use is switched on as well, the report adds, per day, the name of each GoBuildWP tool used, the kind of AI app, how often, and the type of error when it failed. It is off unless somebody switches it on, and it contains no usernames, no email addresses, no page or post content, no error messages, and nothing an AI client was asked or changed. Switching it back off also sends a request to delete the reports already collected. Detailed reports are kept for 90 days and then reduced to daily totals, and an installation that stops reporting for 400 days is deleted."
+msgstr "GoBuildWP → 設定 で匿名の利用状況レポートがオンになっている場合、GoBuildWP は毎日 gobuildwp.com にレポートを送信します。内容は、このサイトのアドレス、ランダムなインストール識別子、GoBuildWP・WordPress・PHP のバージョン、サイトの言語、GoBuildWP Pro が有効かどうか、有効な安全プロファイル、記録された AI クライアント接続の数です。ツールの利用状況の送信もオンの場合は、使用された GoBuildWP の各ツールの名前、AI アプリの種類、回数、失敗した場合のエラーの種類が日ごとに追加されます。誰かがオンにしない限りオフで、ユーザー名、メールアドレス、固定ページや投稿の内容、エラーメッセージ、AI クライアントへの依頼や変更の内容は含まれません。オフに戻すと、収集済みのレポートの削除依頼も送信されます。詳細なレポートは90日間保存された後、日ごとの合計にまとめられ、400日間レポートのないインストールは削除されます。"
 
 #: includes/privacy.php:63
 #: includes/privacy.php:74
@@ -10621,21 +10664,57 @@ msgstr "編集不可"
 msgid "%1$s combines skills, abilities, and more. You see only the skills relevant to the plugins you have installed. %2$sLearn more →%3$s"
 msgstr "%1$s はスキル、アビリティなどをまとめたものです。表示されるのは、インストール済みのプラグインに関係するスキルだけです。%2$s詳細はこちら →%3$s"
 
-#: includes/telemetry/settings.php:146
+#: includes/telemetry/ask.php:34
+msgid "Help us fix problems: may GoBuildWP send usage data?"
+msgstr "問題の修正にご協力ください。GoBuildWP が利用データを送信してもよいですか？"
+
+#: includes/telemetry/ask.php:36
+msgid "Once a day it would send which GoBuildWP tools were used, how often, and the type of error when one failed, with this site’s address and its GoBuildWP, WordPress and PHP versions."
+msgstr "1日1回、使用された GoBuildWP のツールとその回数、失敗した場合はエラーの種類を、このサイトのアドレスと GoBuildWP、WordPress、PHP のバージョンとともに送信します。"
+
+#: includes/telemetry/ask.php:37
+msgid "It never sends your content, your chats, names, email addresses or passwords."
+msgstr "コンテンツ、チャット、名前、メールアドレス、パスワードが送信されることはありません。"
+
+#: includes/telemetry/ask.php:38
+msgid "Privacy policy"
+msgstr ""
+
+#: includes/telemetry/ask.php:41
+msgid "Yes, send usage data"
+msgstr "はい、利用データを送信します"
+
+#: includes/telemetry/ask.php:42
+msgid "No, send nothing"
+msgstr "いいえ、何も送信しません"
+
+#: includes/telemetry/ask.php:43
+msgid "You can change this any time in GoBuildWP, Settings."
+msgstr "この設定は GoBuildWP の「設定」でいつでも変更できます。"
+
+#: includes/telemetry/settings.php:150
 msgid "Anonymous usage reporting"
 msgstr "匿名の利用状況レポート"
 
-#: includes/telemetry/settings.php:147
+#: includes/telemetry/settings.php:151
 msgid "Off unless you switch it on. Tells us which WordPress and PHP versions to keep working, and which integrations are actually used."
 msgstr "オンにしない限りオフです。どの WordPress と PHP のバージョンへの対応を続けるべきか、どの連携機能が実際に使われているかを私たちに知らせます。"
 
-#: includes/telemetry/settings.php:155
+#: includes/telemetry/settings.php:159
 msgid "Send anonymous usage data once a day"
 msgstr "匿名の利用データを1日1回送信する"
 
-#: includes/telemetry/settings.php:156
+#: includes/telemetry/settings.php:160
 msgid "Sends this site's URL, the GoBuildWP, WordPress and PHP versions, your locale, whether Pro is active, your safety profile, and how many connections exist. It never sends usernames, email addresses, post content, or any record of what an agent did. Turning this off sends one final message asking us to delete what was collected."
 msgstr "このサイトの URL、GoBuildWP・WordPress・PHP のバージョン、ロケール、Pro が有効かどうか、安全プロファイル、接続数を送信します。ユーザー名、メールアドレス、投稿の内容、エージェントが行った操作の記録は一切送信しません。オフにすると、収集済みのデータの削除を依頼する最後のメッセージが1回送信されます。"
+
+#: includes/telemetry/settings.php:170
+msgid "Also send which GoBuildWP tools are used and which fail"
+msgstr "使用された GoBuildWP のツールと失敗したツールも送信する"
+
+#: includes/telemetry/settings.php:171
+msgid "Adds, per day, the name of each GoBuildWP tool, the kind of AI app, how often it was used, and the type of error when it failed. It never sends the error text, what was asked, or anything the tool read or changed. Needs the switch above. Switching it off deletes the counts here and with us."
+msgstr "GoBuildWP の各ツールの名前、AI アプリの種類、使用回数、失敗した場合のエラーの種類を日ごとに追加します。エラーの本文、依頼の内容、ツールが読み取ったり変更したりした内容は送信しません。上のスイッチが必要です。オフにすると、このサイトと当社側の集計が削除されます。"
 
 #: includes/tokens.php:154
 msgid "Only a user who can manage GoBuildWP can hold an access token."
@@ -11829,17 +11908,17 @@ msgstr "GoBuildWP は2つの Free エディションを同時に読み込めま�
 msgid "Another GoBuildWP Free edition is already active. Deactivate it before activating this edition; do not uninstall it to switch editions."
 msgstr "別の GoBuildWP Free エディションがすでに有効です。このエディションを有効化する前にそちらを無効化してください。エディションを切り替えるためにアンインストールしないでください。"
 
-#: wppilot.php:361
+#: wppilot.php:363
 msgid "X"
 msgstr "X"
 
 #. translators: %s: the domain the abilities were originally enabled on
-#: wppilot.php:551
+#: wppilot.php:553
 #, php-format
 msgid "GoBuildWP AI Abilities were disabled because the site domain changed (enabled on %s). Re-enable them from the Connect page if this is intentional."
 msgstr "サイトのドメインが変更されたため、GoBuildWP の AI アビリティは無効になりました (%s で有効化されていました)。意図した変更であれば、「接続」ページから再度有効にしてください。"
 
-#: wppilot.php:746
+#: wppilot.php:748
 msgid "GoBuildWP bundles the MCP Adapter. You can safely deactivate the standalone MCP Adapter plugin."
 msgstr "GoBuildWP には MCP アダプターが同梱されています。単体の MCP Adapter プラグインは無効化しても問題ありません。"
 

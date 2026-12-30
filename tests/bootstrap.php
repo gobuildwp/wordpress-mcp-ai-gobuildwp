@@ -64,6 +64,7 @@ wppilot_load_wordpress_abilities();
 // semantics it depends on are a WordPress quirk rather than anything visible in
 // this plugin's own code.
 require_once dirname(__DIR__) . '/includes/telemetry/settings.php';
+require_once dirname(__DIR__) . '/includes/telemetry/tools.php';
 require_once dirname(__DIR__) . '/includes/telemetry/send.php';
 require_once dirname(__DIR__) . '/includes/lifecycle.php';
 

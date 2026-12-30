@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.28.0
+Stable tag: 1.29.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -104,9 +104,9 @@ The PageSpeed check ability runs only when an agent calls it, and tests only pag
 
 **Google Fonts.** When a design's heading or body font is not installed on your computer, the design preview in the admin offers a "Preview with Google Fonts" button. Only if you press it does your browser load that font from Google Fonts (fonts.googleapis.com and fonts.gstatic.com), sending your IP address and browser details to Google. Google Fonts' privacy information: https://developers.google.com/fonts/faq/privacy.
 
-GoBuildWP is distributed from gobuildwp.com and GitHub releases, not the WordPress.org directory, so it checks gobuildwp.com for plugin updates rather than the directory API. The update check sends the plugin version, and WordPress's default user agent with the WordPress version and site address.
+GoBuildWP is distributed from gobuildwp.com and GitHub releases, not the WordPress.org directory, so it checks gobuildwp.com for plugin updates rather than the directory API. The update check sends the plugin version, and WordPress's default user agent with the WordPress version and site address. We count active installs from it and keep the site address only as a one-way code.
 
-Builds downloaded from gobuildwp.com can send anonymous usage data to gobuildwp.com once a day, but only if you switch it on under **GoBuildWP > Settings > Anonymous usage reporting**. It is off until then: nothing is sent, and there is no notice asking. Switching it back off also asks us to delete what was already collected. When on, it sends a random install ID, this site's URL, the GoBuildWP, GoBuildWP Pro, WordPress and PHP versions, your locale, whether the site is a multisite, your safety profile, whether AI abilities are switched on, and how many connections exist. It never sends usernames, email addresses, page or post content, or any record of what an agent did. Reports are kept in detail for 90 days and then reduced to daily totals; an install that stops reporting for 400 days is deleted.
+Builds downloaded from gobuildwp.com can send anonymous usage data to gobuildwp.com once a day, but only if you say yes to the question on GoBuildWP's own screens or switch it on under **GoBuildWP > Settings > Anonymous usage reporting**. It is off until then, and no answer means nothing is sent. Switching it back off also asks us to delete what was already collected. When on, it sends a random install ID, this site's URL, the GoBuildWP, GoBuildWP Pro, WordPress and PHP versions, your locale, whether the site is a multisite, your safety profile, whether AI abilities are switched on, and how many connections exist. With the second switch, which the same question covers, it also sends per day the name of each GoBuildWP tool used, the kind of AI app, how often, and the type of error when it failed. It never sends usernames, email addresses, page or post content, error messages, or anything an agent was asked or changed. Reports are kept in detail for 90 days and then reduced to daily totals; an install that stops reporting for 400 days is deleted.
 
 == Installation ==
 
@@ -184,6 +184,10 @@ To rebuild it from source:
 The PHP dependencies under `vendor/` are installed with `composer install --no-dev` from the included `composer.json`.
 
 == Changelog ==
+
+= 1.29.0 =
+* New: a yes or no question on GoBuildWP's own screens asks whether the site may send usage data: which GoBuildWP tools are used, how often, and the type of error when one fails. Nothing is sent without a yes. It never sends your content, your chats, names, emails or passwords, and you can change your answer in Settings.
+* Changed: active installs are now counted from the update check. We keep the site address only as a one-way code.
 
 = 1.28.0 =
 * New: one approval for a round of page editing. On the approval screen you can approve all page editing for 30 minutes, up to 25 changes, instead of one approval per change. Deleting, users, settings and code still ask every time.
@@ -433,6 +437,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.29.0 =
+Asks once whether the site may send usage data (tools used and types of error). Nothing is sent without a yes.
 
 = 1.28.0 =
 Approve a round of page editing once instead of change by change, and see which firewall blocks GoBuildWP Cloud and what to allow.

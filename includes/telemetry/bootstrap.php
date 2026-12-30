@@ -12,15 +12,17 @@ if (!defined('ABSPATH')) {
 }
 
 require_once __DIR__ . '/settings.php';
+require_once __DIR__ . '/tools.php';
 require_once __DIR__ . '/send.php';
+require_once __DIR__ . '/ask.php';
 
 /**
  * Wire up anonymous usage reporting.
  *
- * Opt-in: nothing is sent until an administrator switches it on under GoBuildWP >
- * Settings. There is deliberately no first-run notice — a plugin that reports
- * only when asked has nothing to disclose on activation, and the settings row
- * and the privacy policy text carry the full description of what is sent.
+ * Opt-in: nothing is sent until an administrator says yes, to the question on
+ * GoBuildWP's own screens (ask.php) or under GoBuildWP > Settings. No answer
+ * means no. The question, the settings rows and the privacy policy text each
+ * say what is sent.
  *
  * This entire directory is deleted from the wordpress.org build by
  * scripts/package.sh, and wppilot.php guards the require with file_exists() so
@@ -30,6 +32,9 @@ require_once __DIR__ . '/send.php';
 
 add_action(CRON_HOOK, __NAMESPACE__ . '\send');
 add_filter('wppilot_settings_sections', __NAMESPACE__ . '\register_setting');
+add_action('wppilot_mcp_request_finished', __NAMESPACE__ . '\count_tool');
+add_action('admin_notices', __NAMESPACE__ . '\render_question');
+add_action('admin_post_' . ASK_ACTION, __NAMESPACE__ . '\handle_answer');
 
 /**
  * Keep the schedule in step with the switch.

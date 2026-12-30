@@ -14,9 +14,9 @@ if (!defined('ABSPATH')) {
 /**
  * Anonymous usage reporting: the switch, the identity, and the settings row.
  *
- * Opt-in. Nothing leaves the site until an administrator turns the toggle on,
- * so there is no first-run notice to argue with and no window in which a site
- * reports before anyone has been told it would.
+ * Opt-in. Nothing leaves the site until an administrator says yes, here or in
+ * the question in ask.php. There is no window in which a site reports before
+ * anyone has been told it would.
  *
  * This whole directory is also removed from the wordpress.org build by
  * scripts/package.sh — that build physically cannot phone home, rather than
@@ -127,6 +127,10 @@ function set_enabled(bool $on): void
     if ($was) {
         send('opt-out');
     }
+    // The tool counts ride on the daily report. Its opt-out already asks for all of it to be deleted.
+    if (get_option(OPTION_TOOLS, default_value: null) !== null) {
+        set_tools_enabled(false);
+    }
 }
 
 /**
@@ -160,9 +164,24 @@ function register_setting(mixed $sections): mixed
                 'value' => enabled(),
                 'state' => enabled() ? 'armed' : 'ready',
             ],
+            [
+                'type' => 'toggle',
+                'name' => OPTION_TOOLS,
+                'label' => __('Also send which GoBuildWP tools are used and which fail', domain: 'wppilot'),
+                'help' => __(
+                    'Adds, per day, the name of each GoBuildWP tool, the kind of AI app, how often it was used, and the type of error when it failed. It never sends the error text, what was asked, or anything the tool read or changed. Needs the switch above. Switching it off deletes the counts here and with us.',
+                    domain: 'wppilot',
+                ),
+                'value' => tools_enabled(),
+                'state' => tools_enabled() ? 'armed' : 'ready',
+            ],
         ],
         'save' => static function (array $post): void {
-            set_enabled(isset($post[OPTION_ENABLED]));
+            $on = isset($post[OPTION_ENABLED]);
+            set_enabled($on);
+            if ($on) {
+                set_tools_enabled(isset($post[OPTION_TOOLS]));
+            }
         },
     ];
 

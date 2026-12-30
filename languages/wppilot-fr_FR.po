@@ -557,8 +557,8 @@ msgstr "Capacité enregistrée précédemment"
 #: includes/admin/abilities-hub.php:291
 #: includes/admin/abilities-hub.php:718
 #: includes/admin/changes/changes.php:512
-#: includes/admin/connect/cloud-panel.php:238
-#: includes/admin/connect/cloud-panel.php:246
+#: includes/admin/connect/cloud-panel.php:259
+#: includes/admin/connect/cloud-panel.php:267
 #: includes/admin/connect/passwords.php:176
 #: includes/admin/connect/tokens-panel.php:683
 msgid "Unknown"
@@ -812,7 +812,7 @@ msgid "Protected"
 msgstr "Protégée"
 
 #: includes/admin/abilities-hub.php:1265
-#: includes/admin/connect/cloud-panel.php:194
+#: includes/admin/connect/cloud-panel.php:215
 msgid "Confirm"
 msgstr "Confirmer"
 
@@ -1288,8 +1288,8 @@ msgstr "Aucune approbation de session n’est active."
 #: includes/admin/approvals.php:317
 #: includes/admin/changes/templates/list.php:63
 #: includes/admin/changes/templates/list.php:290
-#: includes/admin/confirm.php:176
-#: includes/admin/confirm.php:258
+#: includes/admin/confirm.php:185
+#: includes/admin/confirm.php:277
 #: includes/admin/held-mail.php:143
 #: includes/preview/templates/detail.php:56
 #: includes/preview/templates/list.php:50
@@ -1301,7 +1301,7 @@ msgstr "Capacité"
 #: includes/admin/approvals.php:318
 #: includes/admin/changes/templates/list.php:67
 #: includes/admin/changes/templates/list.php:209
-#: includes/admin/confirm.php:180
+#: includes/admin/confirm.php:189
 #: includes/admin/held-mail.php:142
 #: includes/admin/nav.php:50
 msgid "Agent"
@@ -1309,8 +1309,8 @@ msgstr "Agent"
 
 #: includes/admin/approvals.php:251
 #: includes/admin/approvals.php:319
-#: includes/admin/confirm.php:178
-#: includes/admin/confirm.php:259
+#: includes/admin/confirm.php:187
+#: includes/admin/confirm.php:278
 msgid "Runs as"
 msgstr "S’exécute en tant que"
 
@@ -1604,7 +1604,7 @@ msgid "By"
 msgstr "Par"
 
 #: includes/admin/changes/templates/detail.php:56
-#: includes/admin/confirm.php:177
+#: includes/admin/confirm.php:186
 msgid "Risk"
 msgstr "Risque"
 
@@ -1658,8 +1658,8 @@ msgstr "Une personne, dans la file d’approbation"
 #: includes/admin/changes/templates/detail.php:89
 #: includes/admin/changes/templates/list.php:85
 #: includes/admin/changes/templates/list.php:292
-#: includes/admin/confirm.php:183
-#: includes/admin/confirm.php:261
+#: includes/admin/confirm.php:192
+#: includes/admin/confirm.php:280
 #: includes/kits/security-2fa/src/profile.php:40
 #: includes/skills/templates/edit.php:235
 msgid "Status"
@@ -1996,61 +1996,73 @@ msgstr "Approuvé. Demandez à l’agent de réessayer le même appel ; l’appr
 msgid "Approved for this session. Tell the agent to retry; for the next %1$d minutes it may run this ability up to %2$d times without asking. Revoke it any time under Approvals."
 msgstr "Approuvé pour cette session. Demandez à l’agent de réessayer ; pendant les %1$d prochaines minutes, il peut exécuter cette capacité jusqu’à %2$d fois sans demander. Révoquez-la à tout moment sous Approbations."
 
-#: includes/admin/confirm.php:153
+#. translators: 1: minutes, 2: number of calls
+#: includes/admin/confirm.php:157
+#, php-format
+msgid "Page editing approved. Tell the agent to carry on: for the next %1$d minutes it may make up to %2$d page changes without asking. It still asks before deleting anything. Stop it any time under Approvals."
+msgstr ""
+
+#: includes/admin/confirm.php:162
 msgid "Denied. The agent will be told not to retry this call."
 msgstr "Refusé. L’agent sera informé de ne pas réessayer cet appel."
 
-#: includes/admin/confirm.php:155
+#: includes/admin/confirm.php:164
 msgid "This request was already decided or has expired, so nothing changed."
 msgstr "Cette demande a déjà été tranchée ou a expiré, rien n’a donc changé."
 
-#: includes/admin/confirm.php:159
+#: includes/admin/confirm.php:168
 msgid "This approval link has expired or does not exist. If the agent still needs to run the action, it will get a new link when it tries again."
 msgstr "Ce lien d’approbation a expiré ou n’existe pas. Si l’agent doit encore exécuter l’action, il recevra un nouveau lien lorsqu’il réessaiera."
 
-#: includes/admin/confirm.php:170
+#: includes/admin/confirm.php:179
 msgid "GoBuildWP Cloud asked for this as part of a bulk job."
 msgstr "GoBuildWP Cloud l’a demandé dans le cadre d’une tâche groupée."
 
-#: includes/admin/confirm.php:171
+#: includes/admin/confirm.php:180
 msgid "See every request in this job"
 msgstr "Voir toutes les demandes de cette tâche"
 
-#: includes/admin/confirm.php:182
-#: includes/admin/confirm.php:260
+#: includes/admin/confirm.php:191
+#: includes/admin/confirm.php:279
 #: includes/admin/device.php:131
 msgid "Requested"
 msgstr "Demandé"
 
-#: includes/admin/confirm.php:185
+#: includes/admin/confirm.php:194
 msgid "Exactly what will run"
 msgstr "Exactement ce qui sera exécuté"
 
-#: includes/admin/confirm.php:186
+#: includes/admin/confirm.php:195
 msgid "The approval is bound to this input. If the agent changes anything, it will need a new approval. Fields that look like secrets are masked here but run as sent."
 msgstr "L’approbation est liée à cette entrée. Si l’agent modifie quoi que ce soit, il aura besoin d’une nouvelle approbation. Les champs qui ressemblent à des secrets sont masqués ici mais exécutés tels qu’envoyés."
 
 #. translators: %s: SHA-256 hash of the input
-#: includes/admin/confirm.php:190
+#: includes/admin/confirm.php:199
 #, php-format
 msgid "Input fingerprint (SHA-256): %s"
 msgstr "Empreinte de l’entrée (SHA-256) : %s"
 
-#: includes/admin/confirm.php:197
+#: includes/admin/confirm.php:206
 msgid "Approve this once"
 msgstr "Approuver une fois"
 
+#. translators: %d: minutes
+#: includes/admin/confirm.php:212
+#, php-format
+msgid "Approve all page editing for %d minutes"
+msgstr ""
+
 #. translators: 1: minutes, 2: number of calls
-#: includes/admin/confirm.php:202
+#: includes/admin/confirm.php:219
 #, php-format
 msgid "Approve for %1$d minutes (up to %2$d calls)"
 msgstr "Approuver pour %1$d minutes (jusqu’à %2$d appels)"
 
-#: includes/admin/confirm.php:206
+#: includes/admin/confirm.php:223
 msgid "This lets the same agent run this ability again, with any input, without asking you, until the session runs out. Continue?"
 msgstr "Cela permet au même agent d’exécuter à nouveau cette capacité, avec n’importe quelle entrée, sans vous demander, jusqu’à la fin de la session. Continuer ?"
 
-#: includes/admin/confirm.php:210
+#: includes/admin/confirm.php:227
 #: includes/admin/device.php:157
 #: includes/chat/editor-drawer.php:137
 #: includes/oauth/consent.php:285
@@ -2058,69 +2070,73 @@ msgstr "Cela permet au même agent d’exécuter à nouveau cette capacité, ave
 msgid "Deny"
 msgstr "Refuser"
 
-#: includes/admin/confirm.php:213
+#: includes/admin/confirm.php:230
+msgid "Use this for a bigger job, such as building a page, so you approve once instead of at every step. It covers building and changing pages only, for this agent connection. Deleting, orders, plugins, backups and code always ask. Changes can be undone under Changes."
+msgstr ""
+
+#: includes/admin/confirm.php:232
 msgid "A session approval covers this ability only, for this agent connection and this WordPress user. Critical abilities and abilities on the always-ask list are never offered one."
 msgstr "Une approbation de session ne couvre que cette capacité, pour cette connexion d’agent et cet utilisateur WordPress. Elle n’est jamais proposée pour les capacités critiques ni pour celles de la liste « toujours demander »."
 
-#: includes/admin/confirm.php:235
+#: includes/admin/confirm.php:254
 msgid "Approve a GoBuildWP Cloud job"
 msgstr "Approuver une tâche GoBuildWP Cloud"
 
-#: includes/admin/confirm.php:237
+#: includes/admin/confirm.php:256
 msgid "Approved. GoBuildWP Cloud runs each call on its next check, within the hour, exactly as shown and once."
 msgstr "Approuvé. GoBuildWP Cloud exécute chaque appel lors de sa prochaine vérification, dans l’heure, exactement comme affiché et une seule fois."
 
-#: includes/admin/confirm.php:239
+#: includes/admin/confirm.php:258
 msgid "Denied. GoBuildWP Cloud shows these calls as denied and does not run them."
 msgstr "Refusé. GoBuildWP Cloud affiche ces appels comme refusés et ne les exécute pas."
 
-#: includes/admin/confirm.php:241
+#: includes/admin/confirm.php:260
 msgid "Nothing was waiting, so nothing changed."
 msgstr "Rien n’était en attente, rien n’a donc changé."
 
 #. translators: %s: Cloud job id
-#: includes/admin/confirm.php:245
+#: includes/admin/confirm.php:264
 #, php-format
 msgid "Cloud job %s. Each approval is bound to the exact input below and to what it writes to; if either changes before Cloud runs it, Cloud has to ask again."
 msgstr "Tâche Cloud %s. Chaque approbation est liée à l’entrée exacte ci-dessous et à ce sur quoi elle écrit ; si l’un ou l’autre change avant que Cloud ne l’exécute, Cloud devra redemander."
 
-#: includes/admin/confirm.php:249
+#: includes/admin/confirm.php:268
 msgid "This job has no requests on this site. They expire after a day, and a call that ran is listed until its approval lapses."
 msgstr "Cette tâche n’a aucune demande sur ce site. Elles expirent au bout d’un jour, et un appel exécuté reste listé jusqu’à l’expiration de son approbation."
 
 #. translators: %d: number of requests
-#: includes/admin/confirm.php:273
+#: includes/admin/confirm.php:292
 #, php-format
 msgid "Approve %d request"
 msgid_plural "Approve all %d requests"
 msgstr[0] "Approuver %d demande"
 msgstr[1] "Approuver les %d demandes"
 
-#: includes/admin/confirm.php:276
+#: includes/admin/confirm.php:295
 msgid "Deny all"
 msgstr "Tout refuser"
 
-#: includes/admin/confirm.php:295
+#: includes/admin/confirm.php:314
 msgid "Confirmation"
 msgstr "Confirmation"
 
-#: includes/admin/confirm.php:296
+#: includes/admin/confirm.php:315
 msgid "How a destructive or critical agent call proves that a person approved it."
 msgstr "Comment un appel d’agent destructif ou critique prouve qu’une personne l’a approuvé."
 
-#: includes/admin/confirm.php:304
+#: includes/admin/confirm.php:323
 msgid "Confirmation mode"
 msgstr "Mode de confirmation"
 
-#: includes/admin/confirm.php:305
+#: includes/admin/confirm.php:324
 msgid "Agent self-confirm: the agent sends confirm=true, which the AI model sets itself, so the agent approves its own calls. A person approves (the default on new installs): MCP and REST calls also need the person to approve the exact call, in their MCP client (an approval prompt where it supports elicitation, or an approval card where it supports MCP Apps) or on a one-time wp-admin link the agent is given. The built-in Chat and Pro's approval queue already have a person approve, and are unaffected."
 msgstr "Autoconfirmation de l’agent : l’agent envoie confirm=true, que le modèle d’IA définit lui-même, donc l’agent approuve ses propres appels. Une personne approuve (par défaut sur les nouvelles installations) : les appels MCP et REST nécessitent aussi que la personne approuve l’appel exact, dans son client MCP (une invite d’approbation lorsqu’il prend en charge l’élicitation, ou une carte d’approbation lorsqu’il prend en charge les MCP Apps) ou via un lien wp-admin à usage unique fourni à l’agent. Le Chat intégré et la file d’approbation de Pro font déjà approuver par une personne et ne sont pas concernés."
 
-#: includes/admin/confirm.php:311
+#: includes/admin/confirm.php:330
 msgid "Agent self-confirm (confirm=true)"
 msgstr "Autoconfirmation de l’agent (confirm=true)"
 
-#: includes/admin/confirm.php:312
+#: includes/admin/confirm.php:331
 msgid "A person approves"
 msgstr "Une personne approuve"
 
@@ -2815,86 +2831,108 @@ msgstr "Ce site ne peut pas créer la clé de signature dont GoBuildWP Cloud a b
 msgid "Connecting to GoBuildWP Cloud failed."
 msgstr "La connexion à GoBuildWP Cloud a échoué."
 
-#: includes/admin/connect/cloud-panel.php:65
-msgid "This site, or a firewall or security plugin in front of it, refused GoBuildWP Cloud's test request. Allow POST requests to /wp-json/mcp/ that carry an \"Authorization: Bearer\" header and the user agent WPPilot-Cloud/1. Connection Doctor does not test this kind of token."
-msgstr "Ce site, ou un pare-feu ou une extension de sécurité placé devant lui, a refusé la requête de test de GoBuildWP Cloud. Autorisez les requêtes POST vers /wp-json/mcp/ qui portent un en-tête « Authorization: Bearer » et l’agent utilisateur WPPilot-Cloud/1. Diagnostic de connexion ne teste pas ce type de jeton."
+#. translators: %s: the name GoBuildWP Cloud sends with every request (a user agent)
+#: includes/admin/connect/cloud-panel.php:72
+#, php-format
+msgid "Cloudflare stopped GoBuildWP Cloud before it reached your site. In Cloudflare, open your domain, then Security > Security rules > Create rule > Custom rule. Set the field to User Agent, the operator to \"contains\" and the value to %s. Choose the action Skip, tick every option, and save. If Bot Fight Mode is on, turn it off, because a rule cannot skip it on the free Cloudflare plan. Then connect again."
+msgstr ""
 
-#: includes/admin/connect/cloud-panel.php:66
+#: includes/admin/connect/cloud-panel.php:75
+msgid "Wordfence stopped GoBuildWP Cloud. In wp-admin open Wordfence > Tools > Live Traffic, find the blocked request to /mcp/wppilot, and choose \"Add param to firewall allowlist\" or unblock it. Then connect again."
+msgstr ""
+
+#. translators: %s: the name GoBuildWP Cloud sends with every request (a user agent)
+#: includes/admin/connect/cloud-panel.php:78
+#, php-format
+msgid "A firewall or bot check stopped GoBuildWP Cloud before it reached WordPress. Send this to your hosting support: \"Please allow requests with the user agent %s to /index.php and /wp-json/ on my site, without a bot check.\" Then connect again."
+msgstr ""
+
+#. translators: %s: the name GoBuildWP Cloud sends with every request (a user agent)
+#: includes/admin/connect/cloud-panel.php:83
+#, php-format
+msgid "This site, or a firewall or security plugin in front of it, refused GoBuildWP Cloud's test request. Allow the user agent %s in your firewall or security plugin, and allow POST requests that carry an \"Authorization: Bearer\" header. Then connect again."
+msgstr ""
+
+#: includes/admin/connect/cloud-panel.php:86
 msgid "This site answered GoBuildWP Cloud's test request with something other than an MCP response, usually a firewall or bot-protection challenge page, a redirect, or a cached page. Exclude /wp-json/mcp/ from those, and check the Site Address in Settings > General matches the address the site is served on."
 msgstr "Ce site a répondu à la requête de test de GoBuildWP Cloud par autre chose qu’une réponse MCP, généralement une page de défi d’un pare-feu ou d’une protection anti-bots, une redirection ou une page en cache. Excluez /wp-json/mcp/ de ces mécanismes, et vérifiez que l’adresse du site dans Réglages > Général correspond à l’adresse à laquelle le site est servi."
 
-#: includes/admin/connect/cloud-panel.php:67
+#: includes/admin/connect/cloud-panel.php:87
 msgid "GoBuildWP Cloud could not reach this site, or the site returned a server error. Check the site is reachable from the internet and look in the server error log."
 msgstr "GoBuildWP Cloud n’a pas pu joindre ce site, ou le site a renvoyé une erreur serveur. Vérifiez que le site est accessible depuis Internet et consultez le journal d’erreurs du serveur."
 
-#: includes/admin/connect/cloud-panel.php:68
+#: includes/admin/connect/cloud-panel.php:88
 msgid "The MCP server on this site returned an error when listing its tools. Check AI Abilities are on and look in the PHP error log."
 msgstr "Le serveur MCP de ce site a renvoyé une erreur lors de la liste de ses outils. Vérifiez que les capacités IA sont activées et consultez le journal d’erreurs PHP."
 
-#: includes/admin/connect/cloud-panel.php:88
+#: includes/admin/connect/cloud-panel.php:108
 msgid "This site is connected to GoBuildWP Cloud."
 msgstr "Ce site est connecté à GoBuildWP Cloud."
 
-#: includes/admin/connect/cloud-panel.php:89
+#: includes/admin/connect/cloud-panel.php:109
 msgid "Disconnected from GoBuildWP Cloud. Its access token was revoked."
 msgstr "Déconnecté de GoBuildWP Cloud. Son jeton d’accès a été révoqué."
 
-#: includes/admin/connect/cloud-panel.php:90
+#: includes/admin/connect/cloud-panel.php:110
 msgid "Saved."
 msgstr "Enregistré."
 
-#: includes/admin/connect/cloud-panel.php:91
+#: includes/admin/connect/cloud-panel.php:111
 msgid "Connection cancelled. Nothing was changed on this site."
 msgstr "Connexion annulée. Rien n’a été modifié sur ce site."
 
 #. translators: %s: machine-readable error code returned by GoBuildWP Cloud
-#: includes/admin/connect/cloud-panel.php:105
+#: includes/admin/connect/cloud-panel.php:125
 #, php-format
 msgid "GoBuildWP Cloud said: %s"
 msgstr "GoBuildWP Cloud a répondu : %s"
 
-#: includes/admin/connect/cloud-panel.php:133
+#: includes/admin/connect/cloud-panel.php:131
+msgid "See the steps with your firewall"
+msgstr ""
+
+#: includes/admin/connect/cloud-panel.php:154
 msgid "Connect this site to your GoBuildWP Cloud workspace once, and every AI client connected to the workspace can reach it - no credential to paste into each one."
 msgstr "Connectez ce site une seule fois à votre espace de travail GoBuildWP Cloud, et chaque client IA connecté à cet espace pourra l’atteindre, sans identifiant à coller dans chacun."
 
-#: includes/admin/connect/cloud-panel.php:137
+#: includes/admin/connect/cloud-panel.php:158
 msgid "You sign in to GoBuildWP Cloud and choose the access level there, then confirm it here. This site creates an access token for the Cloud and gives it only to the Cloud; your safety profile, confirmations and change log still apply to every call."
 msgstr "Vous vous connectez à GoBuildWP Cloud et y choisissez le niveau d’accès, puis vous le confirmez ici. Ce site crée un jeton d’accès pour le Cloud et ne le donne qu’au Cloud ; votre profil de sécurité, vos confirmations et votre journal des modifications s’appliquent toujours à chaque appel."
 
-#: includes/admin/connect/cloud-panel.php:144
+#: includes/admin/connect/cloud-panel.php:165
 #: includes/admin/notifications.php:240
 msgid "Connect to GoBuildWP Cloud"
 msgstr "Se connecter à GoBuildWP Cloud"
 
 #. translators: 1: masked GoBuildWP Cloud account email, 2: safety profile label, 3: WordPress username
-#: includes/admin/connect/cloud-panel.php:168
+#: includes/admin/connect/cloud-panel.php:189
 #, php-format
 msgid "Connect this site to GoBuildWP Cloud account %1$s with %2$s access as WordPress user %3$s"
 msgstr "Connecter ce site au compte GoBuildWP Cloud %1$s avec l’accès %2$s en tant qu’utilisateur WordPress %3$s"
 
 #. translators: %s: workspace name
-#: includes/admin/connect/cloud-panel.php:175
+#: includes/admin/connect/cloud-panel.php:196
 #, php-format
 msgid "Workspace: %s"
 msgstr "Espace de travail : %s"
 
 #. translators: %s: site label chosen in GoBuildWP Cloud
-#: includes/admin/connect/cloud-panel.php:178
+#: includes/admin/connect/cloud-panel.php:199
 #, php-format
 msgid "Site label: %s"
 msgstr "Libellé du site : %s"
 
 #. translators: %s: abilities the token may use
-#: includes/admin/connect/cloud-panel.php:182
+#: includes/admin/connect/cloud-panel.php:203
 #, php-format
 msgid "May use: %s"
 msgstr "Peut utiliser : %s"
 
-#: includes/admin/connect/cloud-panel.php:185
+#: includes/admin/connect/cloud-panel.php:206
 msgid "An access token that does not expire is created for GoBuildWP Cloud. Disconnect here at any time to revoke it."
 msgstr "Un jeton d’accès sans expiration est créé pour GoBuildWP Cloud. Déconnectez-vous ici à tout moment pour le révoquer."
 
-#: includes/admin/connect/cloud-panel.php:200
+#: includes/admin/connect/cloud-panel.php:221
 #: includes/admin/deactivate-dialog.php:114
 #: includes/design/templates/edit.php:64
 #: includes/design/templates/import.php:77
@@ -2905,68 +2943,68 @@ msgstr "Un jeton d’accès sans expiration est créé pour GoBuildWP Cloud. Dé
 msgid "Cancel"
 msgstr "Annuler"
 
-#: includes/admin/connect/cloud-panel.php:224
+#: includes/admin/connect/cloud-panel.php:245
 msgid "See your first scan in GoBuildWP Cloud"
 msgstr "Voir votre première analyse dans GoBuildWP Cloud"
 
-#: includes/admin/connect/cloud-panel.php:224
+#: includes/admin/connect/cloud-panel.php:245
 msgid "Open this site in GoBuildWP Cloud"
 msgstr "Ouvrir ce site dans GoBuildWP Cloud"
 
-#: includes/admin/connect/cloud-panel.php:227
+#: includes/admin/connect/cloud-panel.php:248
 msgid "Updates, backups and known vulnerabilities, checked in about a minute."
 msgstr "Mises à jour, sauvegardes et vulnérabilités connues, vérifiées en une minute environ."
 
-#: includes/admin/connect/cloud-panel.php:231
+#: includes/admin/connect/cloud-panel.php:252
 msgid "Cloud Pro adds Security Guardian fixes, Site Rescue, scheduled updates, bulk actions and alerts across all your sites."
 msgstr "Cloud Pro ajoute les correctifs Security Guardian, Site Rescue, les mises à jour planifiées, les actions groupées et les alertes sur tous vos sites."
 
-#: includes/admin/connect/cloud-panel.php:232
+#: includes/admin/connect/cloud-panel.php:253
 #: includes/admin/pro-upsell.php:527
 #: includes/admin/pro-upsell.php:577
 msgid "See Cloud Pro plans"
 msgstr "Voir les offres Cloud Pro"
 
-#: includes/admin/connect/cloud-panel.php:237
+#: includes/admin/connect/cloud-panel.php:258
 msgid "Account"
 msgstr "Compte"
 
-#: includes/admin/connect/cloud-panel.php:241
+#: includes/admin/connect/cloud-panel.php:262
 msgid "Site ID"
 msgstr "ID du site"
 
-#: includes/admin/connect/cloud-panel.php:245
+#: includes/admin/connect/cloud-panel.php:266
 #: includes/admin/connect/page.php:877
 #: includes/admin/home.php:358
 #: includes/admin/home.php:782
 msgid "Connected"
 msgstr "Connecté"
 
-#: includes/admin/connect/cloud-panel.php:251
+#: includes/admin/connect/cloud-panel.php:272
 msgid "Disconnect from GoBuildWP Cloud? Its access token is revoked and AI clients using this site through the Cloud lose access."
 msgstr "Se déconnecter de GoBuildWP Cloud ? Son jeton d’accès est révoqué et les clients IA qui utilisent ce site via le Cloud perdent l’accès."
 
-#: includes/admin/connect/cloud-panel.php:255
+#: includes/admin/connect/cloud-panel.php:276
 msgid "Disconnect"
 msgstr "Déconnecter"
 
-#: includes/admin/connect/cloud-panel.php:268
+#: includes/admin/connect/cloud-panel.php:289
 msgid "Safety settings from GoBuildWP Cloud"
 msgstr "Réglages de sécurité depuis GoBuildWP Cloud"
 
-#: includes/admin/connect/cloud-panel.php:270
+#: includes/admin/connect/cloud-panel.php:291
 msgid "Let your GoBuildWP Cloud workspace apply one safety policy to all its sites: the safety profile, the approval mode, and which abilities are switched off or need a confirmation. Developer Full Access can never be set from the Cloud, and blocks you set here are never lifted by it."
 msgstr "Laissez votre espace de travail GoBuildWP Cloud appliquer une même politique de sécurité à tous ses sites : le profil de sécurité, le mode d’approbation, et les capacités désactivées ou nécessitant une confirmation. Accès complet développeur ne peut jamais être défini depuis le Cloud, et les blocages que vous définissez ici ne sont jamais levés par lui."
 
-#: includes/admin/connect/cloud-panel.php:277
+#: includes/admin/connect/cloud-panel.php:298
 msgid "GoBuildWP Cloud may make these settings stricter"
 msgstr "GoBuildWP Cloud peut rendre ces réglages plus stricts"
 
-#: includes/admin/connect/cloud-panel.php:279
+#: includes/admin/connect/cloud-panel.php:300
 msgid "…and may also loosen them (never above Production Safe)"
 msgstr "… et peut aussi les assouplir (jamais au-delà de Production sécurisée)"
 
-#: includes/admin/connect/cloud-panel.php:281
+#: includes/admin/connect/cloud-panel.php:302
 #: includes/admin/features.php:202
 #: includes/design/templates/edit.php:60
 #: includes/skills/templates/edit.php:247
@@ -2974,7 +3012,7 @@ msgid "Save"
 msgstr "Enregistrer"
 
 #. translators: 1: policy name, 2: date and time
-#: includes/admin/connect/cloud-panel.php:288
+#: includes/admin/connect/cloud-panel.php:309
 #, php-format
 msgid "Managed by GoBuildWP Cloud: policy \"%1$s\", last applied %2$s. Changes made here may be replaced the next time the policy is pushed."
 msgstr "Géré par GoBuildWP Cloud : politique « %1$s », appliquée pour la dernière fois le %2$s. Les modifications faites ici peuvent être remplacées lors du prochain envoi de la politique."
@@ -5342,6 +5380,7 @@ msgid "Approval queue"
 msgstr "File d’approbation"
 
 #: includes/admin/notifications.php:126
+#: includes/telemetry/ask.php:53
 msgid "You are not allowed to do that."
 msgstr "Vous n’avez pas l’autorisation de faire cela."
 
@@ -7259,6 +7298,10 @@ msgstr "Accès à la gestion modifié"
 msgid "Chose to delete designs and skills on uninstall"
 msgstr "Suppression des designs et des compétences à la désinstallation choisie"
 
+#: includes/approvals/session.php:246
+msgid "Page editing"
+msgstr ""
+
 #: includes/bootstrap-functions.php:17
 msgid "GoBuildWP is installed without its bundled vendor directory. This usually means the GitHub/source ZIP was installed instead of the GoBuildWP release build ZIP. The MCP Adapter cannot load, so GoBuildWP will not register an MCP endpoint. Install the GoBuildWP release build ZIP before using GoBuildWP."
 msgstr "GoBuildWP est installé sans son répertoire vendor intégré. Cela signifie généralement que le ZIP GitHub/source a été installé au lieu du ZIP de version de GoBuildWP. L’adaptateur MCP ne peut pas se charger, donc GoBuildWP n’enregistrera pas de point de terminaison MCP. Installez le ZIP de version de GoBuildWP avant d’utiliser GoBuildWP."
@@ -7341,131 +7384,131 @@ msgstr "Les agents IA pourront exécuter du code PHP et accéder au système de 
 msgid "No changes were recorded under that group."
 msgstr "Aucune modification n’a été enregistrée dans ce groupe."
 
-#: includes/change-log.php:1653
+#: includes/change-log.php:1663
 msgid "Unknown rollback strategy. The plugin that recorded this change may be inactive."
 msgstr "Stratégie d’annulation inconnue. L’extension qui a enregistré cette modification est peut-être inactive."
 
-#: includes/change-log.php:1665
+#: includes/change-log.php:1675
 msgid "The rollback strategy returned no result."
 msgstr "La stratégie d’annulation n’a renvoyé aucun résultat."
 
-#: includes/change-log.php:1694
+#: includes/change-log.php:1704
 msgid "Created term is unknown."
 msgstr "Le terme créé est inconnu."
 
-#: includes/change-log.php:1707
+#: includes/change-log.php:1717
 msgid "The term could not be deleted."
 msgstr "Le terme n’a pas pu être supprimé."
 
-#: includes/change-log.php:1730
+#: includes/change-log.php:1740
 msgid "Term snapshot is incomplete."
 msgstr "L’instantané du terme est incomplet."
 
-#: includes/change-log.php:1748
+#: includes/change-log.php:1758
 msgid "The term could not be re-read after the restore."
 msgstr "Le terme n’a pas pu être relu après la restauration."
 
-#: includes/change-log.php:1776
+#: includes/change-log.php:1786
 msgid "Comment snapshot is incomplete."
 msgstr "L’instantané du commentaire est incomplet."
 
-#: includes/change-log.php:1830
+#: includes/change-log.php:1840
 msgid "The captured plugin file is missing from the change record."
 msgstr "Le fichier d’extension capturé est absent de l’enregistrement de la modification."
 
-#: includes/change-log.php:1838
+#: includes/change-log.php:1848
 msgid "The plugin is no longer installed, so its activation state cannot be restored."
 msgstr "L’extension n’est plus installée, son état d’activation ne peut donc pas être restauré."
 
-#: includes/change-log.php:1876
+#: includes/change-log.php:1886
 msgid "The captured theme is missing from the change record."
 msgstr "Le thème capturé est absent de l’enregistrement de la modification."
 
-#: includes/change-log.php:1882
+#: includes/change-log.php:1892
 msgid "The previously active theme is no longer installed, so it cannot be restored."
 msgstr "Le thème précédemment actif n’est plus installé, il ne peut donc pas être restauré."
 
-#: includes/change-log.php:1913
+#: includes/change-log.php:1923
 msgid "The menu no longer exists, so its order cannot be restored."
 msgstr "Le menu n’existe plus, son ordre ne peut donc pas être restauré."
 
 #. translators: %s: comma-separated menu item IDs
-#: includes/change-log.php:1928
+#: includes/change-log.php:1938
 #, php-format
 msgid "These menu items were deleted since the reorder, so the earlier order cannot be restored: %s. Nothing was changed."
 msgstr ""
 
 #. translators: 1: number of items restored, 2: the underlying error
-#: includes/change-log.php:1945
+#: includes/change-log.php:1955
 #, php-format
 msgid "The menu order was only partially restored: %1$d items were moved before the failure (%2$s). Re-read the menu before relying on its order."
 msgstr "L’ordre du menu n’a été que partiellement restauré : %1$d éléments ont été déplacés avant l’échec (%2$s). Relisez le menu avant de vous fier à son ordre."
 
-#: includes/change-log.php:2061
+#: includes/change-log.php:2071
 msgid "Change record not found."
 msgstr "Enregistrement de modification introuvable."
 
-#: includes/change-log.php:2065
+#: includes/change-log.php:2075
 msgid "This row records a call GoBuildWP refused. It did not run, so there is nothing to undo."
 msgstr "Cette ligne enregistre un appel refusé par GoBuildWP. Il n’a pas été exécuté, il n’y a donc rien à annuler."
 
-#: includes/change-log.php:2071
+#: includes/change-log.php:2081
 msgid "This change was already rolled back."
 msgstr "Cette modification a déjà été annulée."
 
-#: includes/change-log.php:2080
+#: includes/change-log.php:2090
 msgid "This change is not reversible."
 msgstr "Cette modification n’est pas réversible."
 
-#: includes/change-log.php:2109
+#: includes/change-log.php:2119
 msgid "Rollback ran but the observed state did not match the before-image."
 msgstr "L’annulation s’est exécutée, mais l’état observé ne correspond pas à l’état antérieur."
 
 #. translators: %s: comma-separated field names
-#: includes/change-log.php:2112
+#: includes/change-log.php:2122
 #, php-format
 msgid "Still different: %s."
 msgstr "Toujours différent : %s."
 
 #. translators: %s: comma-separated custom field (post meta) names
-#: includes/change-log.php:2117
+#: includes/change-log.php:2127
 #, php-format
 msgid "Not restored, left as they are on the site: %s. Their saved values hold objects GoBuildWP does not recreate."
 msgstr "Non restaurés, laissés tels quels sur le site : %s. Leurs valeurs enregistrées contiennent des objets que GoBuildWP ne recrée pas."
 
-#: includes/change-log.php:2198
+#: includes/change-log.php:2226
 msgid "Created post no longer exists."
 msgstr "La publication créée n’existe plus."
 
-#: includes/change-log.php:2201
+#: includes/change-log.php:2229
 msgid "Could not move the created post to trash."
 msgstr "Impossible de mettre la publication créée à la corbeille."
 
-#: includes/change-log.php:2221
+#: includes/change-log.php:2249
 msgid "The post required for rollback no longer exists."
 msgstr "La publication nécessaire à l’annulation n’existe plus."
 
-#: includes/change-log.php:2425
+#: includes/change-log.php:2496
 msgid "WooCommerce is required to restore this order status."
 msgstr "WooCommerce est nécessaire pour restaurer l’état de cette commande."
 
-#: includes/change-log.php:2433
+#: includes/change-log.php:2504
 msgid "The order required for rollback no longer exists."
 msgstr "La commande nécessaire à l’annulation n’existe plus."
 
-#: includes/change-log.php:2439
+#: includes/change-log.php:2510
 msgid "Order status restored by GoBuildWP rollback."
 msgstr "État de la commande restauré par une annulation GoBuildWP."
 
-#: includes/change-log.php:2456
+#: includes/change-log.php:2527
 msgid "The comment required for rollback no longer exists."
 msgstr "Le commentaire nécessaire à l’annulation n’existe plus."
 
-#: includes/change-log.php:2486
+#: includes/change-log.php:2557
 msgid "The created comment no longer exists."
 msgstr "Le commentaire créé n’existe plus."
 
-#: includes/change-log.php:2492
+#: includes/change-log.php:2563
 msgid "The created comment could not be deleted."
 msgstr "Le commentaire créé n’a pas pu être supprimé."
 
@@ -7479,19 +7522,19 @@ msgstr "Aucune restauration n’est enregistrée pour ce type de modification, e
 msgid "This session holds %1$d changes; one run handles at most %2$d. Undo it in parts from the Changes screen (filter by session and date), or change by change with wppilot/rollback-change."
 msgstr "Cette session contient %1$d modifications ; une exécution en traite au maximum %2$d. Annulez-la par parties depuis l’écran Modifications (filtrez par session et par date), ou modification par modification avec wppilot/rollback-change."
 
-#: includes/change-sessions.php:1086
+#: includes/change-sessions.php:1091
 msgid "Pass a session_id from wppilot/list-sessions."
 msgstr "Indiquez un session_id issu de wppilot/list-sessions."
 
-#: includes/change-sessions.php:1089
+#: includes/change-sessions.php:1094
 msgid "No changes were recorded under that session. List sessions with wppilot/list-sessions."
 msgstr "Aucune modification n’a été enregistrée dans cette session. Listez les sessions avec wppilot/list-sessions."
 
-#: includes/change-sessions.php:1092
+#: includes/change-sessions.php:1097
 msgid "Another undo or redo of this session is running. Wait for it to finish, then list the session again."
 msgstr "Une autre annulation ou un autre rétablissement de cette session est en cours. Attendez la fin, puis listez à nouveau la session."
 
-#: includes/change-sessions.php:1491
+#: includes/change-sessions.php:1496
 msgid "No changes were recorded under that session."
 msgstr "Aucune modification n’a été enregistrée dans cette session."
 
@@ -9375,28 +9418,28 @@ msgstr "Accès des agents GoBuildWP"
 msgid "Set: all agent endpoints are refused"
 msgstr "Défini : tous les points de terminaison des agents sont refusés"
 
-#: includes/mcp/adapter-origin.php:195
+#: includes/mcp/adapter-origin.php:253
 msgid "The MCP Adapter is not loaded."
 msgstr "L’adaptateur MCP n’est pas chargé."
 
 #. translators: %s: the MCP Adapter version
-#: includes/mcp/adapter-origin.php:201
+#: includes/mcp/adapter-origin.php:259
 #, php-format
 msgid "Serving MCP with the adapter bundled in GoBuildWP (%s)."
 msgstr "MCP est servi avec l’adaptateur intégré à GoBuildWP (%s)."
 
-#: includes/mcp/adapter-origin.php:202
-#: includes/mcp/adapter-origin.php:213
+#: includes/mcp/adapter-origin.php:260
+#: includes/mcp/adapter-origin.php:271
 msgid "version unknown"
 msgstr "version inconnue"
 
 #. translators: 1: plugin directory name, 2: the MCP Adapter version
-#: includes/mcp/adapter-origin.php:208
+#: includes/mcp/adapter-origin.php:266
 #, php-format
 msgid "Serving MCP with the adapter bundled in another plugin (%1$s, %2$s). Only one copy of the adapter can load, and this one won. GoBuildWP keeps its own endpoint at /wp-json/mcp/wppilot; the adapter's default server belongs to that plugin."
 msgstr "MCP est servi avec l’adaptateur intégré à une autre extension (%1$s, %2$s). Une seule copie de l’adaptateur peut être chargée, et celle-ci l’a emporté. GoBuildWP conserve son propre point de terminaison sur /wp-json/mcp/wppilot ; le serveur par défaut de l’adaptateur appartient à cette extension."
 
-#: includes/mcp/adapter-origin.php:212
+#: includes/mcp/adapter-origin.php:270
 msgid "unknown plugin"
 msgstr "extension inconnue"
 
@@ -9969,8 +10012,8 @@ msgid "OAuth records include registered client names, redirect addresses, a one-
 msgstr "Les enregistrements OAuth comprennent les noms des clients enregistrés, les adresses de redirection, une empreinte à sens unique de l’IP d’enregistrement, des enregistrements d’autorisation liés à l’utilisateur, les dates d’expiration et l’état de révocation. Les jetons d’accès sont stockés pour l’utilisateur qui les a créés sous forme d’empreinte à sens unique, avec un nom, les quatre derniers caractères et les dates de création, de dernière utilisation et d’expiration ; le jeton lui-même n’est jamais stocké et ne peut pas être exporté. Les administrateurs du site peuvent révoquer les applications connectées et les jetons d’accès individuels. Les outils d’export et d’effacement des données personnelles de WordPress incluent les enregistrements GoBuildWP associés à une adresse e-mail d’utilisateur."
 
 #: includes/privacy.php:49
-msgid "If anonymous usage reporting has been switched on under GoBuildWP → Settings, GoBuildWP sends a daily report to gobuildwp.com containing this site’s address, a random installation identifier, the GoBuildWP, WordPress and PHP versions, the site locale, whether GoBuildWP Pro is active, the active safety profile, and the number of recorded AI-client connections. It is off unless somebody switches it on, and it contains no usernames, no email addresses, no page or post content, and no record of what an AI client did. Switching it back off also sends a request to delete the reports already collected. Detailed reports are kept for 90 days and then reduced to daily totals, and an installation that stops reporting for 400 days is deleted."
-msgstr "Si l’envoi anonyme de statistiques d’utilisation a été activé dans GoBuildWP → Réglages, GoBuildWP envoie chaque jour à gobuildwp.com un rapport contenant l’adresse de ce site, un identifiant d’installation aléatoire, les versions de GoBuildWP, WordPress et PHP, la langue du site, l’activation ou non de GoBuildWP Pro, le profil de sécurité actif et le nombre de connexions de clients IA enregistrées. Il est désactivé sauf si quelqu’un l’active, et il ne contient aucun identifiant, aucune adresse e-mail, aucun contenu de page ou d’article, ni aucune trace de ce qu’a fait un client IA. Le désactiver envoie aussi une demande de suppression des rapports déjà collectés. Les rapports détaillés sont conservés 90 jours puis réduits à des totaux quotidiens, et une installation qui cesse d’envoyer des rapports pendant 400 jours est supprimée."
+msgid "If anonymous usage reporting has been switched on under GoBuildWP → Settings, GoBuildWP sends a daily report to gobuildwp.com containing this site’s address, a random installation identifier, the GoBuildWP, WordPress and PHP versions, the site locale, whether GoBuildWP Pro is active, the active safety profile, and the number of recorded AI-client connections. If sending tool use is switched on as well, the report adds, per day, the name of each GoBuildWP tool used, the kind of AI app, how often, and the type of error when it failed. It is off unless somebody switches it on, and it contains no usernames, no email addresses, no page or post content, no error messages, and nothing an AI client was asked or changed. Switching it back off also sends a request to delete the reports already collected. Detailed reports are kept for 90 days and then reduced to daily totals, and an installation that stops reporting for 400 days is deleted."
+msgstr "Si l’envoi anonyme de données d’utilisation a été activé dans GoBuildWP → Réglages, GoBuildWP envoie chaque jour à gobuildwp.com un rapport contenant l’adresse de ce site, un identifiant d’installation aléatoire, les versions de GoBuildWP, WordPress et PHP, la langue du site, si GoBuildWP Pro est actif, le profil de sécurité actif et le nombre de connexions de clients IA enregistrées. Si l’envoi de l’utilisation des outils est aussi activé, le rapport ajoute, par jour, le nom de chaque outil GoBuildWP utilisé, le type d’app d’IA, le nombre d’utilisations et le type d’erreur en cas d’échec. Il est désactivé tant que personne ne l’active, et ne contient ni noms d’utilisateur, ni adresses e-mail, ni contenu de pages ou d’articles, ni messages d’erreur, ni rien de ce qui a été demandé à un client IA ou modifié par lui. Le désactiver envoie aussi une demande de suppression des rapports déjà recueillis. Les rapports détaillés sont conservés 90 jours puis réduits à des totaux quotidiens, et une installation qui cesse d’envoyer des rapports pendant 400 jours est supprimée."
 
 #: includes/privacy.php:63
 #: includes/privacy.php:74
@@ -10686,21 +10729,57 @@ msgstr "Non modifiable"
 msgid "%1$s combines skills, abilities, and more. You see only the skills relevant to the plugins you have installed. %2$sLearn more →%3$s"
 msgstr "%1$s regroupe des compétences, des capacités et plus encore. Vous ne voyez que les compétences pertinentes pour les extensions que vous avez installées. %2$sEn savoir plus →%3$s"
 
-#: includes/telemetry/settings.php:146
+#: includes/telemetry/ask.php:34
+msgid "Help us fix problems: may GoBuildWP send usage data?"
+msgstr "Aidez-nous à corriger les problèmes : GoBuildWP peut-il envoyer des données d’utilisation ?"
+
+#: includes/telemetry/ask.php:36
+msgid "Once a day it would send which GoBuildWP tools were used, how often, and the type of error when one failed, with this site’s address and its GoBuildWP, WordPress and PHP versions."
+msgstr "Une fois par jour, il enverrait les outils GoBuildWP utilisés, leur nombre d’utilisations et le type d’erreur en cas d’échec, avec l’adresse de ce site et ses versions de GoBuildWP, WordPress et PHP."
+
+#: includes/telemetry/ask.php:37
+msgid "It never sends your content, your chats, names, email addresses or passwords."
+msgstr "Il n’envoie jamais votre contenu, vos conversations, des noms, des adresses e-mail ni des mots de passe."
+
+#: includes/telemetry/ask.php:38
+msgid "Privacy policy"
+msgstr ""
+
+#: includes/telemetry/ask.php:41
+msgid "Yes, send usage data"
+msgstr "Oui, envoyer les données d’utilisation"
+
+#: includes/telemetry/ask.php:42
+msgid "No, send nothing"
+msgstr "Non, ne rien envoyer"
+
+#: includes/telemetry/ask.php:43
+msgid "You can change this any time in GoBuildWP, Settings."
+msgstr "Vous pouvez changer cela à tout moment dans GoBuildWP, Réglages."
+
+#: includes/telemetry/settings.php:150
 msgid "Anonymous usage reporting"
 msgstr "Rapport d’utilisation anonyme"
 
-#: includes/telemetry/settings.php:147
+#: includes/telemetry/settings.php:151
 msgid "Off unless you switch it on. Tells us which WordPress and PHP versions to keep working, and which integrations are actually used."
 msgstr "Désactivé sauf si vous l’activez. Nous indique quelles versions de WordPress et de PHP continuer à prendre en charge, et quelles intégrations sont réellement utilisées."
 
-#: includes/telemetry/settings.php:155
+#: includes/telemetry/settings.php:159
 msgid "Send anonymous usage data once a day"
 msgstr "Envoyer des données d’utilisation anonymes une fois par jour"
 
-#: includes/telemetry/settings.php:156
+#: includes/telemetry/settings.php:160
 msgid "Sends this site's URL, the GoBuildWP, WordPress and PHP versions, your locale, whether Pro is active, your safety profile, and how many connections exist. It never sends usernames, email addresses, post content, or any record of what an agent did. Turning this off sends one final message asking us to delete what was collected."
 msgstr "Envoie l’URL de ce site, les versions de GoBuildWP, WordPress et PHP, votre langue, si Pro est actif, votre profil de sécurité et le nombre de connexions existantes. N’envoie jamais de noms d’utilisateur, d’adresses e-mail, de contenu de publications, ni aucune trace de ce qu’un agent a fait. La désactivation envoie un dernier message nous demandant de supprimer ce qui a été collecté."
+
+#: includes/telemetry/settings.php:170
+msgid "Also send which GoBuildWP tools are used and which fail"
+msgstr "Envoyer aussi quels outils GoBuildWP sont utilisés et lesquels échouent"
+
+#: includes/telemetry/settings.php:171
+msgid "Adds, per day, the name of each GoBuildWP tool, the kind of AI app, how often it was used, and the type of error when it failed. It never sends the error text, what was asked, or anything the tool read or changed. Needs the switch above. Switching it off deletes the counts here and with us."
+msgstr "Ajoute, par jour, le nom de chaque outil GoBuildWP, le type d’app d’IA, son nombre d’utilisations et le type d’erreur en cas d’échec. Le texte de l’erreur, ce qui a été demandé et tout ce que l’outil a lu ou modifié ne sont jamais envoyés. Nécessite l’interrupteur ci-dessus. Le désactiver supprime les compteurs ici et chez nous."
 
 #: includes/tokens.php:154
 msgid "Only a user who can manage GoBuildWP can hold an access token."
@@ -11894,17 +11973,17 @@ msgstr "GoBuildWP ne peut pas charger deux éditions Free en même temps. Ne gar
 msgid "Another GoBuildWP Free edition is already active. Deactivate it before activating this edition; do not uninstall it to switch editions."
 msgstr "Une autre édition Free de GoBuildWP est déjà active. Désactivez-la avant d’activer cette édition ; ne la désinstallez pas pour changer d’édition."
 
-#: wppilot.php:361
+#: wppilot.php:363
 msgid "X"
 msgstr "X"
 
 #. translators: %s: the domain the abilities were originally enabled on
-#: wppilot.php:551
+#: wppilot.php:553
 #, php-format
 msgid "GoBuildWP AI Abilities were disabled because the site domain changed (enabled on %s). Re-enable them from the Connect page if this is intentional."
 msgstr "Les capacités IA de GoBuildWP ont été désactivées car le domaine du site a changé (activées sur %s). Réactivez-les depuis la page Connexion si ce changement est voulu."
 
-#: wppilot.php:746
+#: wppilot.php:748
 msgid "GoBuildWP bundles the MCP Adapter. You can safely deactivate the standalone MCP Adapter plugin."
 msgstr "GoBuildWP inclut le MCP Adapter. Vous pouvez désactiver sans risque l’extension MCP Adapter autonome."
 

@@ -25,9 +25,11 @@ if (!defined('ABSPATH')) {
  *
  * Deliberately absent, and worth stating so a future change has to argue with
  * it: no usernames, no email addresses, no post or page content, no titles, no
- * record of which abilities an agent called or what it changed, no IP address
+ * error messages, nothing an agent was asked or changed, no IP address
  * (the receiving end hashes the connecting address for rate limiting and stores
  * nothing else), no licence key.
+ *
+ * 'tools' is there only when the second switch is on; tools.php says what a count is.
  *
  * @return array<string, mixed>
  */
@@ -35,7 +37,7 @@ function payload(string $event): array
 {
     $connections = function_exists('wppilot_get_connections') ? count(wppilot_get_connections(limit: 200)) : 0;
 
-    return [
+    $report = [
         'install_id' => install_id(),
         'event' => $event,
         'site' => home_url(),
@@ -50,6 +52,12 @@ function payload(string $event): array
         'abilities_enabled' => function_exists('wppilot_is_enabled') ? (bool) wppilot_is_enabled() : false,
         'connections' => $connections,
     ];
+    $tools = $event === 'ping' ? tool_counts() : [];
+    if ($tools !== []) {
+        $report['tools'] = $tools;
+    }
+
+    return $report;
 }
 
 /**
@@ -67,7 +75,7 @@ function payload(string $event): array
  */
 function send(string $event = 'ping'): void
 {
-    if (!enabled() && $event !== 'opt-out') {
+    if (!enabled() && $event !== 'opt-out' && $event !== 'tools-off') {
         return;
     }
 
