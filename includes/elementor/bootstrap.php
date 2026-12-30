@@ -215,6 +215,69 @@ function capture_before_image(mixed $before, string $ability_name, mixed $input)
     return $post_id > 0 && function_exists('wppilot_snapshot_post') ? \wppilot_snapshot_post($post_id) : $before;
 }
 
+/**
+ * Meta Elementor derives from a page and rebuilds by itself when it is missing.
+ *
+ * @var list<string>
+ */
+const DERIVED_META = [
+    '_elementor_css',
+    '_elementor_element_cache',
+    '_elementor_page_assets',
+    '_elementor_global_class_usage_indexed',
+    '_elementor_global_class_usage_indexed_preview',
+];
+
+/**
+ * Make Elementor rebuild its compiled styles for the page an undo or a redo just restored.
+ *
+ * `_elementor_css` says "the stylesheet is on disk" and is part of the before-image, while the file
+ * itself is not. Every Elementor write deletes the file, so a restore put the note back over a
+ * missing file (the page rendered unstyled) or over the file of the edit being undone (the page kept
+ * the new look), and the undo still read as verified. Elementor trusts the note and never looks.
+ *
+ * Runs after the restore was verified, so dropping the derived meta does not read as a mismatch.
+ *
+ * @param mixed $rollback The restored payload.
+ */
+function refresh_restored_styles(mixed $rollback): void
+{
+    $post_id = \wppilot_restored_post_id($rollback);
+    if ($post_id <= 0) {
+        return;
+    }
+
+    // The active kit holds the global classes, variables and site settings, which every page's CSS uses.
+    $is_kit = $post_id === (int) get_option('elementor_active_kit', 0);
+    if (!$is_kit && !metadata_exists('post', $post_id, '_elementor_data') && !metadata_exists('post', $post_id, '_elementor_css')) {
+        return;
+    }
+
+    // Also with Elementor switched off: the note would be just as wrong when it comes back.
+    foreach (DERIVED_META as $key) {
+        delete_post_meta($post_id, $key);
+    }
+    if (!class_exists('Elementor\\Plugin')) {
+        return;
+    }
+
+    if ($is_kit) {
+        $files = \Elementor\Plugin::$instance->files_manager ?? null;
+        if (is_object($files) && method_exists($files, 'clear_cache')) {
+            $files->clear_cache();
+        }
+        return;
+    }
+
+    // An undo from the Changes screen runs without the abilities, so the machine may not be loaded.
+    require_once __DIR__ . '/helpers/wppilot-page-io.php';
+    el_clear_css_cache($post_id);
+    // Which global classes the page uses may have changed as well.
+    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Elementor's own cache-clearing action.
+    do_action('elementor/atomic-widgets/styles/clear', ['global', $post_id]);
+}
+
+add_action('wppilot_change_restored', __NAMESPACE__ . '\\refresh_restored_styles');
 add_filter('wppilot_capture_before_image', __NAMESPACE__ . '\\capture_before_image', 99, 3);
 add_action('wp_abilities_api_categories_init', __NAMESPACE__ . '\\register_category', priority: 20);
 add_action('wp_abilities_api_init', __NAMESPACE__ . '\\boot', priority: 5);

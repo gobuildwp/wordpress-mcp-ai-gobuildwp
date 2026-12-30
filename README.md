@@ -1,7 +1,7 @@
 # GoBuildWP: WordPress MCP server and AI website builder for Claude, ChatGPT, Antigravity and Cursor
 
 <!-- current-releases:start -->
-Current releases: **GoBuildWP Free 1.27.1 / Pro 1.21.1**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
+Current releases: **GoBuildWP Free 1.27.2 / Pro 1.21.2**. Pro requires Free 1.18.1 or newer; that minimum is not the latest Free release.
 <!-- current-releases:end -->
 
 [![Version](https://img.shields.io/github/v/release/gobuildwp/wordpress-mcp-ai-gobuildwp?color=6D28D9&label=version)](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases)
@@ -20,6 +20,15 @@ Current releases: **GoBuildWP Free 1.27.1 / Pro 1.21.1**. Pro requires Free 1.18
 Website: <https://gobuildwp.com> · Docs: <https://gobuildwp.com/docs> · Client setup guides: <https://gobuildwp.com/wordpress-mcp> · ChatGPT plugin: <https://gobuildwp.com/chatgpt> · Video tutorials: <https://www.youtube.com/@Gobuildwpai> · Release notes on X: <https://x.com/gobuildwp>
 
 ---
+
+## What's new in 1.27.2
+
+Works with **GoBuildWP Pro 1.21.2**. Full list: [CHANGELOG.txt](CHANGELOG.txt), the [1.27.2 release notes](https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/releases/tag/v1.27.2) and the [changelog for both plugins](https://gobuildwp.com/changelog).
+
+- **Undo and redo bring back the look too.** On Elementor and Beaver Builder the content came back but the page could keep the styles of the other version, or lose them.
+- **Elementor 4.4.** Undoing a GoBuildWP edit is no longer reported as failed after the page was put back.
+- **Viewing a page is not an edit.** Undo is no longer refused after a visit to a page with Spectra blocks or an embedded video. It is still refused when somebody really edited the page since.
+- **Redo** is no longer refused on pages with Otter blocks.
 
 ## What's new in 1.27.1
 

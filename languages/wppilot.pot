@@ -7,8 +7,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T17:33:19+00:00\n"
-"Project-Id-Version: GoBuildWP 1.27.1\n"
+"POT-Creation-Date: 2026-12-30T14:32:09+00:00\n"
+"Project-Id-Version: GoBuildWP 1.27.2\n"
 "Report-Msgid-Bugs-To: https://github.com/gobuildwp/wordpress-mcp-ai-gobuildwp/issues\n"
 "X-Domain: wppilot\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -7436,39 +7436,39 @@ msgstr ""
 msgid "Not restored, left as they are on the site: %s. Their saved values hold objects GoBuildWP does not recreate."
 msgstr ""
 
-#: includes/change-log.php:2208
+#: includes/change-log.php:2226
 msgid "Created post no longer exists."
 msgstr ""
 
-#: includes/change-log.php:2211
+#: includes/change-log.php:2229
 msgid "Could not move the created post to trash."
 msgstr ""
 
-#: includes/change-log.php:2231
+#: includes/change-log.php:2249
 msgid "The post required for rollback no longer exists."
 msgstr ""
 
-#: includes/change-log.php:2435
+#: includes/change-log.php:2496
 msgid "WooCommerce is required to restore this order status."
 msgstr ""
 
-#: includes/change-log.php:2443
+#: includes/change-log.php:2504
 msgid "The order required for rollback no longer exists."
 msgstr ""
 
-#: includes/change-log.php:2449
+#: includes/change-log.php:2510
 msgid "Order status restored by GoBuildWP rollback."
 msgstr ""
 
-#: includes/change-log.php:2466
+#: includes/change-log.php:2527
 msgid "The comment required for rollback no longer exists."
 msgstr ""
 
-#: includes/change-log.php:2496
+#: includes/change-log.php:2557
 msgid "The created comment no longer exists."
 msgstr ""
 
-#: includes/change-log.php:2502
+#: includes/change-log.php:2563
 msgid "The created comment could not be deleted."
 msgstr ""
 
@@ -7482,19 +7482,19 @@ msgstr ""
 msgid "This session holds %1$d changes; one run handles at most %2$d. Undo it in parts from the Changes screen (filter by session and date), or change by change with wppilot/rollback-change."
 msgstr ""
 
-#: includes/change-sessions.php:1086
+#: includes/change-sessions.php:1091
 msgid "Pass a session_id from wppilot/list-sessions."
 msgstr ""
 
-#: includes/change-sessions.php:1089
+#: includes/change-sessions.php:1094
 msgid "No changes were recorded under that session. List sessions with wppilot/list-sessions."
 msgstr ""
 
-#: includes/change-sessions.php:1092
+#: includes/change-sessions.php:1097
 msgid "Another undo or redo of this session is running. Wait for it to finish, then list the session again."
 msgstr ""
 
-#: includes/change-sessions.php:1491
+#: includes/change-sessions.php:1496
 msgid "No changes were recorded under that session."
 msgstr ""
 
@@ -11892,17 +11892,17 @@ msgstr ""
 msgid "Another GoBuildWP Free edition is already active. Deactivate it before activating this edition; do not uninstall it to switch editions."
 msgstr ""
 
-#: wppilot.php:362
+#: wppilot.php:363
 msgid "X"
 msgstr ""
 
 #. translators: %s: the domain the abilities were originally enabled on
-#: wppilot.php:552
+#: wppilot.php:553
 #, php-format
 msgid "GoBuildWP AI Abilities were disabled because the site domain changed (enabled on %s). Re-enable them from the Connect page if this is intentional."
 msgstr ""
 
-#: wppilot.php:747
+#: wppilot.php:748
 msgid "GoBuildWP bundles the MCP Adapter. You can safely deactivate the standalone MCP Adapter plugin."
 msgstr ""
 

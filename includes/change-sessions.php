@@ -364,7 +364,7 @@ function wppilot_change_state_digest(?array $state): ?array
         }
         // @mago-expect analysis:mixed-assignment -- Meta values stay opaque; they are only hashed.
         foreach (wppilot_string_keyed_array($state['meta'] ?? null) as $key => $value) {
-            if (!in_array($key, $volatile_meta, strict: true)) {
+            if (!in_array($key, $volatile_meta, strict: true) && !wppilot_meta_is_derived_cache($key)) {
                 $parts['meta.' . $key] = wppilot_change_part_hash($value);
             }
         }
@@ -390,7 +390,7 @@ function wppilot_change_state_digest(?array $state): ?array
         $volatile_meta = wppilot_session_volatile_meta_keys();
         // @mago-expect analysis:mixed-assignment -- Field and meta values are only hashed.
         foreach (wppilot_string_keyed_array($state['meta'] ?? null) as $key => $value) {
-            if (!in_array($key, $volatile_meta, strict: true)) {
+            if (!in_array($key, $volatile_meta, strict: true) && !wppilot_meta_is_derived_cache($key)) {
                 $parts['meta.' . $key] = wppilot_change_part_hash($value);
             }
         }
@@ -822,6 +822,11 @@ function wppilot_change_digest_or_null(?array $value): ?array
     $kept = $parts;
     foreach (array_merge(wppilot_session_volatile_meta_keys(), ...array_values(WPPILOT_SHOP_COUNTER_META)) as $key) {
         unset($kept['meta.' . $key]);
+    }
+    foreach (array_keys($kept) as $name) {
+        if (str_starts_with($name, 'meta.') && wppilot_meta_is_derived_cache(substr($name, 5))) {
+            unset($kept[$name]);
+        }
     }
     if ($kept !== $parts && $kept !== []) {
         ksort($kept, SORT_STRING);

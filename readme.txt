@@ -4,7 +4,7 @@ Tags: mcp, ai, claude, elementor, agent
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.27.1
+Stable tag: 1.27.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,12 @@ To rebuild it from source:
 The PHP dependencies under `vendor/` are installed with `composer install --no-dev` from the included `composer.json`.
 
 == Changelog ==
+
+= 1.27.2 =
+* Fixed: undo and redo could leave a page with the wrong look. The content came back, but Elementor and Beaver Builder kept showing the styles of the other version, or none. The styles now follow the content.
+* Fixed: on Elementor 4.4, undoing a GoBuildWP edit put the page back but was reported as failed.
+* Fixed: undo was refused after somebody only viewed the page, on pages with Spectra blocks or an embedded video. Undo is still refused when somebody really edited the page since.
+* Fixed: redo could be refused on pages with Otter blocks.
 
 = 1.27.1 =
 * Fixed: GoBuildWP Pro's own backups are reported to GoBuildWP Cloud on sites without another backup plugin. Cloud took those sites for having no backup.
@@ -421,6 +427,9 @@ The PHP dependencies under `vendor/` are installed with `composer install --no-d
 Earlier versions are listed in CHANGELOG.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.27.2 =
+Undo and redo bring back a page's styles as well as its content in Elementor and Beaver Builder, and work on Elementor 4.4.
 
 = 1.27.1 =
 GoBuildWP Pro's own backups show in Cloud, and restore points work without the sodium extension.

@@ -1,3 +1,9 @@
+v1.27.2
+* New: the wppilot_change_restored action fires after every undo and redo, with the restored payload and the result.
+* Fixed: undo and redo restored a page's content but not the CSS its builder compiled from it. Elementor and Beaver Builder kept serving the file of the other version, or a missing one, while the undo read as verified. The compiled styles are now dropped or rebuilt after each restore, also for Spectra, Otter, Breakdance and Oxygen 6, and after undoing Beaver Builder's, Breakdance's or Oxygen's site-wide settings. Breakdance and Oxygen follow their own save calls but were not run against a licensed copy.
+* Fixed: Elementor 4.4 stores who last wrote a page (_elementor_data_last_editor) on every write, those of a restore included, so undoing a GoBuildWP edit ended in "observed state did not match". Meta another plugin writes during a restore is now put back.
+* Fixed: caches written by a page view (Spectra's page assets, Otter's stylesheet name, Breakdance's and Divi's caches, WordPress's embed cache) no longer count as a later edit, which made undo or redo refuse. Real edits still do.
+
 v1.27.1
 * Fixed: cloud/status reports GoBuildWP Pro's own backups when no other backup plugin is active. The backup-status kit does not load there, so Cloud read "no backup". Only finished backups of the whole site count.
 * Fixed: encrypting a restore point used SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE, which WordPress's sodium_compat does not define, and sodium_memzero(), which it refuses. Files written with and without the extension open in both.

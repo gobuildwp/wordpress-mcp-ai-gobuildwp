@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Plugin Name: GoBuildWP
  * Plugin URI: https://gobuildwp.com
  * Description: WordPress MCP server with free Elementor MCP editing. Connects Claude, Codex, Cursor and other AI clients to typed WordPress abilities over MCP, with OAuth 2.1, safety profiles, change evidence and rollback.
- * Version: 1.27.1
+ * Version: 1.27.2
  * Requires at least: 6.9
  * Requires PHP: 8.0
  * Update URI: https://gobuildwp.com/wppilot/
@@ -162,6 +162,7 @@ require_once __DIR__ . '/includes/write-receipts.php';
 require_once __DIR__ . '/includes/ledger-chain.php';
 require_once __DIR__ . '/includes/ledger-chain-admin.php';
 require_once __DIR__ . '/includes/refused-calls.php';
+require_once __DIR__ . '/includes/builder-caches.php';
 require_once __DIR__ . '/includes/change-sessions.php';
 require_once __DIR__ . '/includes/restore-points.php';
 require_once __DIR__ . '/includes/clients.php';

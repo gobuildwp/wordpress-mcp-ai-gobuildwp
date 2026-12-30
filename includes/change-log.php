@@ -2198,6 +2198,24 @@ function wppilot_change_run_restore(array $rollback, array $entry): array|WP_Err
         wppilot_change_is_suppressed(false);
     }
 
+    try {
+        /**
+         * A restore ran, for an undo or a redo, and may have written to the site.
+         *
+         * For whatever a builder derives from the content and keeps elsewhere (compiled CSS files),
+         * which a restore of the content alone leaves out of step. It also fires for a restore that
+         * failed or could not be verified, because that one may have written part of the way.
+         *
+         * @param array<string, mixed>          $rollback The payload that was restored.
+         * @param array<string, mixed>|WP_Error $result   What the restore reported.
+         */
+        do_action('wppilot_change_restored', $rollback, $result);
+    } catch (Throwable $error) {
+        // The restore already happened; a listener must not turn it into a failed one.
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- The only trace of a listener that broke.
+        error_log('GoBuildWP: a listener failed after an undo: ' . $error->getMessage());
+    }
+
     return $result;
 }
 
@@ -2327,6 +2345,7 @@ function wppilot_restore_post_snapshot(array $snapshot): array|WP_Error
             append: false,
         );
     }
+    wppilot_restore_meddled_post_meta($post_id, $snapshot, $not_restored);
     // Both sides use the current, order-independent fingerprint: rows recorded before 1.15.0 carry
     // one that depended on meta order, so it is recomputed from the stored snapshot itself.
     $observed = wppilot_snapshot_post($post_id);
@@ -2348,6 +2367,48 @@ function wppilot_restore_post_snapshot(array $snapshot): array|WP_Error
         $result['mismatched'] = wppilot_post_snapshot_mismatch($snapshot, $observed);
     }
     return $result;
+}
+
+/**
+ * Put back the meta other plugins wrote while the restore was writing.
+ *
+ * Elementor 4.4 answers every write of `_elementor_data` by storing who made it in
+ * `_elementor_data_last_editor`, which decides whether the page's custom attributes are trusted. During
+ * a restore that left the person undoing next to, or instead of, the editor the page had, so the page
+ * was back and the undo still failed its verification. One pass, over the keys that differ only.
+ *
+ * @param array<string, mixed> $snapshot
+ * @param list<string> $not_restored Keys that cannot be written back.
+ */
+function wppilot_restore_meddled_post_meta(int $post_id, array $snapshot, array $not_restored): void
+{
+    $observed = wppilot_snapshot_post($post_id);
+    if (!is_array($observed) || ($observed['type'] ?? '') !== 'post') {
+        return;
+    }
+    $post_type = (string) (wppilot_string_keyed_array($snapshot['post'] ?? null)['post_type'] ?? '');
+    $leave = array_merge(
+        wppilot_string_list($snapshot['excluded_meta_keys'] ?? []),
+        wppilot_string_list($observed['excluded_meta_keys'] ?? []),
+        $not_restored,
+    );
+    $wanted = wppilot_string_keyed_array($snapshot['meta'] ?? []);
+    $found = wppilot_string_keyed_array($observed['meta'] ?? null);
+    foreach (array_unique(array_merge(array_keys($wanted), array_keys($found))) as $key) {
+        $key = (string) $key;
+        if (
+            in_array($key, $leave, strict: true)
+            || wppilot_post_meta_is_live_counter($post_type, $key)
+            || wp_json_encode($wanted[$key] ?? []) === wp_json_encode($found[$key] ?? [])
+        ) {
+            continue;
+        }
+        delete_post_meta($post_id, $key);
+        // @mago-expect analysis:mixed-assignment -- Individual post-meta values are intentionally opaque.
+        foreach (is_array($wanted[$key] ?? null) ? $wanted[$key] : [] as $value) {
+            add_post_meta($post_id, $key, wp_slash($value));
+        }
+    }
 }
 
 /**
